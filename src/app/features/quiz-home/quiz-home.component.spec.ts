@@ -7,7 +7,8 @@ describe('QuizHomeComponent', () => {
 		TestBed.configureTestingModule({ imports: [QuizHomeComponent], providers: [provideRouter([])] });
 		const fixture = TestBed.createComponent(QuizHomeComponent);
 		fixture.detectChanges();
-		expect(fixture.nativeElement.textContent).toContain('ポケモンバートル');
-		expect(fixture.nativeElement.textContent).toContain('ポケモン推理');
+		expect(fixture.nativeElement.textContent).toContain('Pokémon Bartle');
+		expect(fixture.nativeElement.textContent).toContain('タイプを当てる');
+		expect(fixture.nativeElement.textContent).toContain('ポケモンを当てる');
 	});
 });

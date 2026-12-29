@@ -28,13 +28,13 @@ export class IconButtonComponent {
 
   @Output() action = new EventEmitter<void>();
 
-  onEnter(event: KeyboardEvent) {
-    if (!event.repeat) this.action.emit();
+  onEnter(event: Event) {
+    if (!(event as KeyboardEvent).repeat) this.action.emit();
   }
 
-  onSpaceDown(event: KeyboardEvent) { event.preventDefault(); }
+  onSpaceDown(event: Event) { event.preventDefault(); }
 
-  onSpaceUp(event: KeyboardEvent) {
+  onSpaceUp(event: Event) {
     event.preventDefault();
     this.action.emit();
   }

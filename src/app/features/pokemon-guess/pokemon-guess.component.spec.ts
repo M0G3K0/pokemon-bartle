@@ -33,4 +33,30 @@ describe('PokemonGuessComponent', () => {
 		expect(component.state().guesses.length).toBe(0);
 		fixture.destroy();
 	});
+	it('preserves the current round when settings are cancelled and resets only on apply', () => {
+		const fixture = TestBed.createComponent(PokemonGuessComponent);
+		const component = fixture.componentInstance;
+		const answer = component.pool.find(item => item.name === 'クスネ')!;
+		const guess = component.pool.find(item => item.name === 'ポチエナ')!;
+		component.state.set(startGame(answer, 10, Date.now()));
+		component.updateQuery(guess.name); component.select(String(guess.id)); component.submit();
+		component.openSettings(); component.pendingLimit.set(6); component.settingsOpen.set(false);
+		expect(component.state().guesses.length).toBe(1);
+		component.openSettings(); component.pendingLimit.set(6); component.applySettings();
+		expect(component.state().limit).toBe(6);
+		expect(component.state().guesses.length).toBe(0);
+		fixture.destroy();
+	});
+	it('keeps an all-matching different Pokemon incorrect', () => {
+		const fixture = TestBed.createComponent(PokemonGuessComponent);
+		const component = fixture.componentInstance;
+		const answer = component.pool.find(item => item.name === 'サワムラー')!;
+		const guess = component.pool.find(item => item.name === 'エビワラー')!;
+		component.state.set(startGame(answer, 10, Date.now()));
+		component.updateQuery(guess.name); component.select(String(guess.id)); component.submit();
+		fixture.detectChanges();
+		expect(component.state().status).toBe('playing');
+		expect(fixture.nativeElement.textContent).toContain('エビワラー · 不正解');
+		fixture.destroy();
+	});
 });

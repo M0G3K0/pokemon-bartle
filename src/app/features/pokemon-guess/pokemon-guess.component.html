@@ -1,63 +1,89 @@
-<pb-global-header title="ポケモン推理">
-	<a actions routerLink="/" data-track-name="back-to-quiz-home">← クイズ選択へ</a>
-</pb-global-header>
-<main class="guess-game">
-	<div class="game-meta">
-		<fieldset><legend>回答回数（変更すると新しい問題になります）</legend>
-			<label><input type="radio" name="limit" [checked]="limit() === 10" (change)="setLimit(10)"> 10回</label>
-			<label><input type="radio" name="limit" [checked]="limit() === 6" (change)="setLimit(6)"> 6回</label>
-		</fieldset>
-		<p>{{ state().guesses.length }} / {{ limit() }} 回 · {{ elapsed() }}</p>
+<pb-global-header title="Pokémon Bartle" variant="sticky">
+	<div actions class="header-actions">
+		<a routerLink="/" aria-label="クイズ選択に戻る" data-track-name="back-to-quiz-home">←</a>
+		<pb-icon-button icon="help-circle" label="ヘルプ" (action)="helpOpen.set(true)"></pb-icon-button>
+		<pb-icon-button icon="settings" label="設定" (action)="openSettings()"></pb-icon-button>
 	</div>
-	<pb-card background="gray">
-		<h2>受けるタイプ相性</h2>
+</pb-global-header>
+<div class="guess-game">
+	<div class="game-meta"><h2>ポケモンを当てる</h2><p>{{ state().guesses.length }} / {{ limit() }} 回 · {{ elapsed() }}</p></div>
+	<pb-card background="gray" padding="none">
+		<h3 class="hint-heading">受けるタイプ相性</h3>
 		@for (multiplier of multipliers; track multiplier) {
 			@if (groups()[multiplier].length) {
-				<div class="hint-row"><strong>×{{ multiplier }}</strong><div class="chips">
+				<pb-effectiveness-row [multiplier]="multiplier">
 					@for (type of groups()[multiplier]; track type) {
-						<pb-label-chip [type]="type" [label]="label(type)" [withIcon]="true"></pb-label-chip>
+						<pb-label-chip [type]="type" [label]="label(type)" [iconOnly]="true"></pb-label-chip>
 					}
-				</div></div>
+				</pb-effectiveness-row>
 			}
 		}
 	</pb-card>
-	<section class="history" aria-labelledby="history-title">
-		<h2 id="history-title">回答履歴</h2>
-		<p class="legend">緑：一致　黄：近い・位置違い　灰：違う　↑↓：正解の方向</p>
-		@if (state().guesses.length === 0) { <p>まだ回答がありません。</p> }
-		@for (guess of state().guesses; track guess.id) {
-			<article class="history-row">
-				<h3>{{ guess.name }}</h3>
-				<div class="cells">
-					<div [class]="judge(state().answer, guess).generation.colour"><small>世代</small>{{ guess.generation }}{{ judge(state().answer, guess).generation.direction === 'up' ? '↑' : judge(state().answer, guess).generation.direction === 'down' ? '↓' : '' }}</div>
-					<div [class]="judge(state().answer, guess).bst.colour"><small>合計種族値</small>{{ guess.bst }}{{ judge(state().answer, guess).bst.direction === 'up' ? '↑' : judge(state().answer, guess).bst.direction === 'down' ? '↓' : '' }}</div>
-					<div [class]="judge(state().answer, guess).types[0]"><small>タイプ1</small>{{ label(guess.types[0]) }}</div>
-					<div [class]="judge(state().answer, guess).types[1]"><small>タイプ2</small>{{ label(guess.types[1]) }}</div>
-					<div [class]="judge(state().answer, guess).stage.colour"><small>進化段階</small>{{ guess.stage }}{{ judge(state().answer, guess).stage.direction === 'up' ? '↑' : judge(state().answer, guess).stage.direction === 'down' ? '↓' : '' }}</div>
-				</div>
-			</article>
-		}
-	</section>
+	<p class="status-message" role="status" aria-live="polite">{{ announcement() }}</p>
 	@if (state().status === 'playing') {
 		<section class="answer" aria-labelledby="answer-title">
-			<h2 id="answer-title">ポケモンを回答</h2>
-			<label for="search">名前や姿を検索</label>
-			<input id="search" type="search" autocomplete="off" [value]="query()" (input)="updateQuery($any($event.target).value)" placeholder="名前を入力">
+			<h3 id="answer-title">ポケモンを回答</h3>
+			<pb-form-field controlId="search" label="名前や姿を検索">
+				<input id="search" type="search" autocomplete="off" [value]="query()" (input)="updateQuery($any($event.target).value)" placeholder="名前を入力">
+			</pb-form-field>
 			@if (query().trim()) {
-				<label for="candidates">候補を選択</label>
-				<select id="candidates" size="5" [value]="selection() ?? ''" (change)="select($any($event.target).value)">
-					<option value="" disabled>候補を選んでください</option>
-					@for (item of matches(); track item.id) { <option [value]="item.id">{{ item.name }}</option> }
-				</select>
+				<pb-form-field controlId="candidates" label="候補を選択" [hint]="matches().length + '件の候補'">
+					<select id="candidates" size="5" aria-describedby="candidates-hint" [value]="selection() ?? ''" (change)="select($any($event.target).value)">
+						<option value="" disabled>候補を選んでください</option>
+						@for (item of matches(); track item.id) { <option [value]="item.id">{{ item.name }}</option> }
+					</select>
+				</pb-form-field>
 				@if (!matches().length) { <p>候補がありません。回答済みの候補は表示されません。</p> }
 			}
 			<button pb-button type="button" data-track-name="submit-pokemon-guess" [attr.disabled]="selection() === null ? '' : null" (click)="submit()">回答する</button>
 		</section>
 	} @else {
-		<section class="result" aria-live="polite">
-			<h2>{{ state().status === 'won' ? '正解！' : '残念！' }}</h2>
+		<section class="result">
+			<h3 id="result-title" tabindex="-1">{{ state().status === 'won' ? '正解！' : '残念！' }}</h3>
 			<p>正解：{{ state().answer.name }}</p><p>回答 {{ state().guesses.length }} / {{ limit() }} 回 · {{ elapsed() }}</p>
 			<button pb-button type="button" data-track-name="next-pokemon-guess" (click)="next()">次の問題</button>
 		</section>
 	}
-</main>
+	<section class="history" aria-labelledby="history-title">
+		<h3 id="history-title">回答履歴</h3>
+		@if (state().guesses.length === 0) { <p>まだ回答がありません。</p> }
+		@else {
+			<table><thead><tr><th scope="col">世代</th><th scope="col">合計</th><th scope="col">タイプ1</th><th scope="col">タイプ2</th><th scope="col">段階</th></tr></thead>
+				@for (guess of state().guesses; track guess.id) {
+					<tbody>
+						<tr class="name-row"><th colspan="5" scope="rowgroup">{{ guess.name }} · {{ judge(state().answer, guess).correct ? '正解' : '不正解' }}</th></tr>
+						<tr>
+							<td><pb-feedback-cell label="世代" [state]="judge(state().answer, guess).generation.colour" [value]="'' + guess.generation" [direction]="judge(state().answer, guess).generation.direction"></pb-feedback-cell></td>
+							<td><pb-feedback-cell label="合計種族値" [state]="judge(state().answer, guess).bst.colour" [value]="'' + guess.bst" [direction]="judge(state().answer, guess).bst.direction"></pb-feedback-cell></td>
+							<td><pb-feedback-cell label="タイプ1" [state]="judge(state().answer, guess).types[0]" [value]="label(guess.types[0])" [iconType]="guess.types[0]"></pb-feedback-cell></td>
+							<td><pb-feedback-cell label="タイプ2" [state]="judge(state().answer, guess).types[1]" [value]="label(guess.types[1])" [iconType]="guess.types[1] || ''"></pb-feedback-cell></td>
+							<td><pb-feedback-cell label="進化段階" [state]="judge(state().answer, guess).stage.colour" [value]="'' + guess.stage" [direction]="judge(state().answer, guess).stage.direction"></pb-feedback-cell></td>
+						</tr>
+					</tbody>
+				}
+			</table>
+		}
+	</section>
+</div>
+<pb-modal [isOpen]="helpOpen()" title="遊び方" (close)="helpOpen.set(false)">
+	<p>相手が受けるタイプ相性を手掛かりに、ポケモンと姿を当てましょう。等倍は表示せず、特性や持ち物は考慮しません。</p>
+	<p>○は一致、△は近い、×は違う。世代と進化段階は差1、合計種族値は差1〜50が近い判定です。↑は正解が大きく、↓は小さいことを示します。</p>
+	<p>タイプは順番も判定します。別の位置にあるタイプは△です。全て一致していても別のポケモンや姿は不正解です。</p>
+	<h3>タイプの記号</h3>
+	<ul class="type-key">
+		@for (type of types; track type) {
+			<li><pb-label-chip [type]="type" [label]="label(type)" [iconOnly]="true"></pb-label-chip> {{ label(type) }}</li>
+		}
+	</ul>
+</pb-modal>
+<pb-modal [isOpen]="settingsOpen()" title="設定" [showFooter]="true" (close)="settingsOpen.set(false)">
+	<fieldset><legend>回答回数</legend>
+		<label><input type="radio" name="limit" [checked]="pendingLimit() === 10" (change)="pendingLimit.set(10)"> 10回</label>
+		<label><input type="radio" name="limit" [checked]="pendingLimit() === 6" (change)="pendingLimit.set(6)"> 6回</label>
+	</fieldset>
+	<p>回数を変更すると新しい問題になります。</p>
+	<div footer class="settings-actions">
+		<button pb-button color="secondary" type="button" data-track-name="cancel-guess-settings" (click)="settingsOpen.set(false)">取消</button>
+		<button pb-button type="button" data-track-name="apply-guess-settings" (click)="applySettings()">{{ pendingLimit() === limit() ? '適用' : '変更して新しい問題を始める' }}</button>
+	</div>
+</pb-modal>
