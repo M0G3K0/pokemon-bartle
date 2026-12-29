@@ -19,16 +19,19 @@
 					<tbody>
 						<tr class="guess-row">
 							<th scope="row" class="pokemon-cell" [attr.title]="guess.name">
-								<img [src]="'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/' + guess.pokemonId + '.png'"
-									alt="" width="40" height="40" loading="lazy" referrerpolicy="no-referrer" (error)="$any($event.target).style.visibility = 'hidden'">
-								<span>{{ guess.name }}</span>
+								@if (missingSprites().has(guess.id)) {
+									<span class="sprite-fallback">{{ displayName(guess.name) }}</span>
+								} @else {
+									<img [src]="'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/' + guess.pokemonId + '.png'"
+										[alt]="displayName(guess.name)" width="64" height="64" loading="lazy" referrerpolicy="no-referrer" (error)="markSpriteMissing(guess.id)">
+								}
 								<span class="visually-hidden">{{ judge(state().answer, guess).correct ? '正解' : '不正解' }}</span>
 							</th>
-							<td><pb-feedback-cell label="世代" [state]="judge(state().answer, guess).generation.colour" [value]="'' + guess.generation" [direction]="judge(state().answer, guess).generation.direction"></pb-feedback-cell></td>
-							<td><pb-feedback-cell label="合計種族値" [state]="judge(state().answer, guess).bst.colour" [value]="'' + guess.bst" [direction]="judge(state().answer, guess).bst.direction"></pb-feedback-cell></td>
-							<td><pb-feedback-cell label="タイプ1" [state]="judge(state().answer, guess).types[0]" [value]="label(guess.types[0])" [iconType]="guess.types[0]"></pb-feedback-cell></td>
-							<td><pb-feedback-cell label="タイプ2" [state]="judge(state().answer, guess).types[1]" [value]="label(guess.types[1])" [iconType]="guess.types[1] || ''"></pb-feedback-cell></td>
-							<td><pb-feedback-cell label="進化段階" [state]="judge(state().answer, guess).stage.colour" [value]="'' + guess.stage" [direction]="judge(state().answer, guess).stage.direction"></pb-feedback-cell></td>
+							<td><pb-feedback-cell [tableCell]="true" label="世代" [state]="judge(state().answer, guess).generation.colour" [value]="'' + guess.generation" [direction]="judge(state().answer, guess).generation.direction"></pb-feedback-cell></td>
+							<td><pb-feedback-cell [tableCell]="true" label="合計種族値" [state]="judge(state().answer, guess).bst.colour" [value]="'' + guess.bst" [direction]="judge(state().answer, guess).bst.direction"></pb-feedback-cell></td>
+							<td><pb-feedback-cell [tableCell]="true" label="タイプ1" [state]="judge(state().answer, guess).types[0]" [value]="label(guess.types[0])" [iconType]="guess.types[0]"></pb-feedback-cell></td>
+							<td><pb-feedback-cell [tableCell]="true" label="タイプ2" [state]="judge(state().answer, guess).types[1]" [value]="label(guess.types[1])" [iconType]="guess.types[1] || ''"></pb-feedback-cell></td>
+							<td><pb-feedback-cell [tableCell]="true" label="進化段階" [state]="judge(state().answer, guess).stage.colour" [value]="'' + guess.stage" [direction]="judge(state().answer, guess).stage.direction"></pb-feedback-cell></td>
 						</tr>
 					</tbody>
 				}
@@ -40,18 +43,24 @@
 	@if (state().status === 'playing') {
 		<section class="answer" aria-label="ポケモンを回答">
 			<pb-search-combobox controlId="search" label="名前や姿を検索" placeholder="ポケモン名" [query]="query()"
-				[options]="matches()" [selectedId]="selection()" (queryChange)="updateQuery($event)"
+				[options]="searchOptions()" [selectedId]="selection()" (queryChange)="updateQuery($event)"
 				(optionSelected)="chooseSuggestion($event)" (submitted)="submit()"></pb-search-combobox>
 			<button pb-button type="button" data-track-name="submit-pokemon-guess" [attr.disabled]="selection() === null ? '' : null" (click)="submit()">決定</button>
 		</section>
-	} @else {
-		<section class="result">
-			<h3 id="result-title" tabindex="-1">{{ state().status === 'won' ? '正解！' : '残念！' }}</h3>
-			<p>正解：{{ state().answer.name }}</p><p>回答 {{ state().guesses.length }} / {{ limit() }} 回 · {{ elapsed() }}</p>
-			<button pb-button type="button" data-track-name="next-pokemon-guess" (click)="next()">次の問題</button>
-		</section>
 	}
 </div>
+<pb-result-modal [isOpen]="state().status !== 'playing'" [won]="state().status === 'won'" (playAgain)="next()">
+	<div result-target class="pokemon-result">
+		@if (state().status !== 'playing' && !missingSprites().has(state().answer.id)) {
+			<img [src]="'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/' + state().answer.pokemonId + '.png'"
+				alt="" width="128" height="128" referrerpolicy="no-referrer" (error)="markSpriteMissing(state().answer.id)">
+		}
+		@if (state().status !== 'playing') {
+			<strong>{{ displayName(state().answer.name) }}</strong>
+		}
+	</div>
+	<p result-stats class="result-turns">{{ state().guesses.length }} / {{ limit() }} TURNS</p>
+</pb-result-modal>
 <pb-modal [isOpen]="helpOpen()" title="How to Play" (close)="helpOpen.set(false)">
 	<div class="help-content">
 		<h3>Game Rules</h3>

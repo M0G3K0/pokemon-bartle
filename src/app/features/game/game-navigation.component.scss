@@ -29,3 +29,104 @@
 	outline: var(--pb-focus-width) solid var(--pb-border-focus);
 	outline-offset: var(--pb-focus-offset);
 }
+
+.reference-content .memo-section.history-section {
+	border-bottom: 0;
+	padding-bottom: 0;
+}
+
+.reference-content .history-separator {
+	background-color: var(--pb-border-strong);
+}
+
+.modal-content .help-callout {
+	background-color: var(--pb-background-callout);
+}
+
+.help-outcome {
+	display: grid;
+	grid-template-columns: 20px minmax(72px, auto) 1fr;
+	align-items: center;
+	gap: var(--pb-spacing-sm);
+}
+
+.modal-content .help-footer {
+	font-size: var(--pb-font-size-body-xs);
+	color: var(--pb-text-muted);
+}
+
+.chart-toolbar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--pb-spacing-xs);
+	margin-bottom: var(--pb-spacing-sm);
+}
+
+.chart-legend {
+	display: flex;
+	align-items: center;
+	gap: var(--pb-spacing-xs);
+	font-size: var(--pb-font-size-body-xs);
+	white-space: nowrap;
+}
+
+.chart-zoom-button {
+	flex-shrink: 0;
+	white-space: nowrap;
+	font-size: var(--pb-font-size-body-sm);
+}
+
+.chart-scroll {
+	flex: 1;
+	min-width: 0;
+	max-width: 100%;
+	overflow: auto;
+}
+
+.chart-scroll.zoomed {
+	max-height: min(50dvh, 400px);
+}
+
+.chart-scroll.zoomed .type-chart-table-embedded {
+	min-width: 608px;
+	border-collapse: separate;
+	border-spacing: 0;
+}
+
+.chart-scroll.zoomed thead {
+	position: sticky;
+	top: 0;
+	z-index: 2;
+}
+
+.chart-scroll.zoomed tbody th,
+.chart-scroll.zoomed .type-chart-corner-embedded {
+	position: sticky;
+	left: 0;
+	z-index: 1;
+	background-color: var(--pb-background-subtle);
+}
+
+.chart-scroll.zoomed .type-chart-header-embedded pb-label-chip,
+.chart-scroll.zoomed .type-chart-row-header-embedded pb-label-chip {
+	font-size: var(--pb-font-size-body-sm);
+}
+
+.chart-scroll.zoomed .type-chart-cell-embedded .effectiveness-symbol {
+	font-size: var(--pb-font-size-title-l);
+}
+
+.chart-scroll:focus-visible {
+	outline: var(--pb-focus-width) solid var(--pb-border-focus);
+	outline-offset: var(--pb-focus-offset);
+}
+
+.type-chart-table-embedded .type-chart-cell-embedded.highlighted {
+	filter: brightness(0.88);
+	box-shadow: inset 0 0 0 1px var(--pb-border-strong);
+}
+
+.type-chart-table-embedded tr.highlighted .type-chart-cell-embedded.highlighted:hover {
+	box-shadow: inset 0 0 0 2px var(--pb-icon-interactive);
+}

@@ -6,6 +6,7 @@ import { DifficultySettingsComponent } from '../../core/components/difficulty-se
 import { CardComponent } from '../../core/components/card/card.component';
 import { ChipComponent } from '../../core/components/chip/chip.component';
 import { ModalComponent } from '../../core/components/modal/modal.component';
+import { ResultModalComponent } from '../../core/components/result-modal/result-modal.component';
 import { ButtonComponent } from '../../core/components/button/button.component';
 import { ToastComponent } from '../../core/components/toast/toast.component';
 
@@ -31,6 +32,7 @@ const TOAST_DURATION_MS = 3000;
     CardComponent,
     ChipComponent,
     ModalComponent,
+    ResultModalComponent,
     ButtonComponent,
     ToastComponent,
     IconComponent,
@@ -112,6 +114,7 @@ export class GameComponent implements OnInit, OnDestroy {
   isHelpOpen = signal(false);
   isSettingsOpen = signal(false);
   referenceOpen = signal(false);
+  chartZoomed = signal(false);
   activeHistoryTab = signal<'history' | 'type-chart'>('history');
   toastMessage = signal<string | null>(null);
 
@@ -401,6 +404,7 @@ export class GameComponent implements OnInit, OnDestroy {
 
   onHistoryTabChange(tabId: string) {
     this.activeHistoryTab.set(tabId as 'history' | 'type-chart');
+    this.chartZoomed.set(false);
   }
 
   getHistoryTabs() {

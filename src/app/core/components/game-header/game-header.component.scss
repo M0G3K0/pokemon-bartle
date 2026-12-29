@@ -31,11 +31,15 @@
 .back[aria-current="page"] { background: var(--pb-background-subtle); }
 
 .back:focus-visible {
-	outline: 2px solid var(--pb-border-focus);
-	outline-offset: 2px;
+	outline: var(--pb-focus-width) solid var(--pb-border-focus);
+	outline-offset: var(--pb-focus-offset);
 }
 
-@media (width <= 520px) {
-	.actions { gap: var(--pb-spacing-xs); }
-	.sound span { display: none; }
+@media (width <= 380px) {
+	.sound {
+		flex-direction: column;
+		gap: 0;
+		font-size: var(--pb-font-size-body-xs);
+		line-height: var(--pb-line-height-tight);
+	}
 }

@@ -238,7 +238,7 @@
 			</div>
 		</pb-card>
 
-		<pb-modal [isOpen]="referenceOpen()" title="Reference" (close)="referenceOpen.set(false)">
+		<pb-modal [isOpen]="referenceOpen()" title="Reference" (close)="referenceOpen.set(false); chartZoomed.set(false)">
 			<div class="memo-container reference-content">
 				<pb-tabs [tabs]="getHistoryTabs()" [activeTabId]="activeHistoryTab()" (tabChange)="onHistoryTabChange($event)"></pb-tabs>
 				@if (activeHistoryTab() === 'history') {
@@ -249,7 +249,7 @@
 					<!-- Critical/Effective -->
 					<div class="history-row">
 						<div class="history-content">
-							<div class="history-emoji"><pb-icon name="battle-effective" size="md"></pb-icon></div>
+							<div class="history-emoji" title="ばつぐん：2倍以上" aria-label="ばつぐん：2倍以上"><pb-icon name="battle-effective" size="md" aria-hidden="true"></pb-icon></div>
 							<div class="history-chips">
 								@for (t of memoData.critical; track t) {
 								<pb-label-chip [type]="t" [iconOnly]="true" size="s"></pb-label-chip>
@@ -264,7 +264,7 @@
 					<!-- Neutral -->
 					<div class="history-row">
 						<div class="history-content">
-							<div class="history-emoji"><pb-icon name="battle-neutral" size="md"></pb-icon></div>
+							<div class="history-emoji" title="等倍：1倍" aria-label="等倍：1倍"><pb-icon name="battle-neutral" size="md" aria-hidden="true"></pb-icon></div>
 							<div class="history-chips">
 								@for (t of memoData.neutral; track t) {
 								<pb-label-chip [type]="t" [iconOnly]="true" size="s"></pb-label-chip>
@@ -276,7 +276,7 @@
 					<!-- Resisted -->
 					<div class="history-row">
 						<div class="history-content">
-							<div class="history-emoji"><pb-icon name="battle-resisted" size="md"></pb-icon></div>
+							<div class="history-emoji" title="いまひとつ：0.5倍以下" aria-label="いまひとつ：0.5倍以下"><pb-icon name="battle-resisted" size="md" aria-hidden="true"></pb-icon></div>
 							<div class="history-chips">
 								@for (t of memoData.resisted; track t) {
 								<pb-label-chip [type]="t" [iconOnly]="true" size="s"></pb-label-chip>
@@ -288,7 +288,7 @@
 					<!-- Immune -->
 					<div class="history-row">
 						<div class="history-content">
-							<div class="history-emoji"><pb-icon name="battle-immune" size="md"></pb-icon></div>
+							<div class="history-emoji" title="無効：0倍" aria-label="無効：0倍"><pb-icon name="battle-immune" size="md" aria-hidden="true"></pb-icon></div>
 							<div class="history-chips">
 								@for (t of memoData.immune; track t) {
 								<pb-label-chip [type]="t" [iconOnly]="true" size="s"></pb-label-chip>
@@ -310,6 +310,13 @@
 				} @else {
 				<!-- Type Chart for Easy Modes -->
 				<div class="type-chart-embedded">
+					<div class="chart-toolbar">
+						<span class="chart-legend"><pb-icon name="battle-effective" size="sm" aria-hidden="true"></pb-icon> 2倍 <pb-icon name="battle-resisted" size="sm" aria-hidden="true"></pb-icon> 半減 <pb-icon name="battle-immune" size="sm" aria-hidden="true"></pb-icon> 0倍</span>
+						<button pb-button pattern="ghost" color="secondary" type="button" class="chart-zoom-button"
+							[attr.aria-pressed]="chartZoomed()" data-track-name="toggle-type-chart-zoom" (click)="chartZoomed.set(!chartZoomed())">
+							{{ chartZoomed() ? '縮小' : '拡大' }}
+						</button>
+					</div>
 					<!-- Top Header Label -->
 					<div class="type-chart-header-label">防御する側のポケモンのタイプ</div>
 
@@ -317,15 +324,16 @@
 						<!-- Left Side Label (Vertical) -->
 						<div class="type-chart-side-label">攻撃する側のわざのタイプ</div>
 
-						<table class="type-chart-table-embedded">
+						<div class="chart-scroll" [class.zoomed]="chartZoomed()" [attr.tabindex]="chartZoomed() ? 0 : null" role="region" aria-label="タイプ相性表">
+						<table class="type-chart-table-embedded" aria-label="攻撃側と防御側のタイプ相性">
 							<thead>
 								<tr>
 									<th class="type-chart-corner-embedded"></th>
 									@for (defenseType of types; track defenseType) {
-									<th class="type-chart-header-embedded" [attr.data-col]="defenseType"
+									<th scope="col" class="type-chart-header-embedded" [attr.data-col]="defenseType" [attr.aria-label]="typeLabels[defenseType]"
 										[class.highlighted]="highlightedCol() === defenseType"
-										(mouseenter)="highlightedCol.set(defenseType)"
-										(mouseleave)="highlightedCol.set(null)"
+										(pointerenter)="$event.pointerType !== 'touch' ? highlightedCol.set(defenseType) : null"
+										(pointerleave)="$event.pointerType !== 'touch' ? highlightedCol.set(null) : null"
 										(click)="highlightedCol() === defenseType ? highlightedCol.set(null) : highlightedCol.set(defenseType)">
 										<pb-label-chip [type]="defenseType" [label]="typeShortLabels[defenseType]"
 											size="xs"></pb-label-chip>
@@ -336,10 +344,10 @@
 							<tbody>
 								@for (attackType of types; track attackType) {
 								<tr [attr.data-type]="attackType" [class.highlighted]="highlightedRow() === attackType">
-									<th class="type-chart-row-header-embedded"
+									<th scope="row" class="type-chart-row-header-embedded" [attr.aria-label]="typeLabels[attackType]"
 										[class.highlighted]="highlightedRow() === attackType"
-										(mouseenter)="highlightedRow.set(attackType)"
-										(mouseleave)="highlightedRow.set(null)"
+										(pointerenter)="$event.pointerType !== 'touch' ? highlightedRow.set(attackType) : null"
+										(pointerleave)="$event.pointerType !== 'touch' ? highlightedRow.set(null) : null"
 										(click)="highlightedRow() === attackType ? highlightedRow.set(null) : highlightedRow.set(attackType)">
 										<pb-label-chip [type]="attackType" [label]="typeShortLabels[attackType]"
 											size="xs"></pb-label-chip>
@@ -348,15 +356,17 @@
 									<td class="type-chart-cell-embedded"
 										[attr.data-effectiveness]="getTypeEffectiveness(attackType, defenseType)"
 										[attr.data-col]="defenseType"
+										[attr.title]="typeLabels[attackType] + ' → ' + typeLabels[defenseType] + '：×' + getTypeEffectiveness(attackType, defenseType)"
+										[attr.aria-label]="'×' + getTypeEffectiveness(attackType, defenseType)"
 										[class.highlighted]="highlightedRow() === attackType || highlightedCol() === defenseType"
-										(mouseenter)="onCellEnter(attackType, defenseType)" (mouseleave)="onCellLeave()"
+										(pointerenter)="$event.pointerType !== 'touch' ? onCellEnter(attackType, defenseType) : null" (pointerleave)="$event.pointerType !== 'touch' ? onCellLeave() : null"
 										(click)="onCellTap(attackType, defenseType)">
 										@if (getTypeEffectiveness(attackType, defenseType) === 0) {
 										<span class="effectiveness-symbol zero">×</span>
 										} @else if (getTypeEffectiveness(attackType, defenseType) >= 2) {
-										<span class="effectiveness-symbol effective">●</span>
+										<span class="effectiveness-symbol effective">▲</span>
 										} @else if (getTypeEffectiveness(attackType, defenseType) < 1) { <span
-											class="effectiveness-symbol not-effective">▲</span>
+											class="effectiveness-symbol not-effective">▼</span>
 											}
 									</td>
 									}
@@ -364,6 +374,7 @@
 								}
 							</tbody>
 						</table>
+						</div>
 					</div>
 				</div>
 				}
@@ -393,10 +404,10 @@
 					<strong>意味：</strong> 相手は「みず」タイプがのわざが弱点のようです。
 				</div>
 				<div class="help-callout">
-					<div><strong><pb-icon name="battle-effective" size="sm"></pb-icon>（こうかは　ばつぐんだ！）</strong>: ダメージ2倍以上です。</div>
-					<div><strong><pb-icon name="battle-neutral" size="sm"></pb-icon>（等倍、なにもなし）</strong>: ダメージは1倍です。</div>
-					<div><strong><pb-icon name="battle-resisted" size="sm"></pb-icon>（こうかは　いまひとつだ）</strong>: ダメージは半減以下です。</div>
-					<div><strong><pb-icon name="battle-immune" size="sm"></pb-icon>（こうかは　ないようだ...）</strong>: ダメージはゼロです。</div>
+				<div class="help-outcome"><pb-icon name="battle-effective" size="md" aria-hidden="true"></pb-icon><strong>2倍以上</strong><span>ばつぐん</span></div>
+				<div class="help-outcome"><pb-icon name="battle-neutral" size="md" aria-hidden="true"></pb-icon><strong>1倍</strong><span>等倍</span></div>
+				<div class="help-outcome"><pb-icon name="battle-resisted" size="md" aria-hidden="true"></pb-icon><strong>0.5倍以下</strong><span>いまひとつ</span></div>
+				<div class="help-outcome"><pb-icon name="battle-immune" size="md" aria-hidden="true"></pb-icon><strong>0倍</strong><span>無効</span></div>
 				</div>
 			</div>
 			<br>
@@ -435,7 +446,7 @@
 			<p>
 				<strong>NORMALモード</strong>：10回までに正解を当てることがクリアの条件になります。<br>
 				<strong>MASTERモード</strong>：6回が回数上限になります。また、❓Solveで回答できるのがが1回きりになります。<br>
-				<strong>EASYモード</strong>：<pb-icon name="battle-effective" size="sm"></pb-icon>/<pb-icon name="battle-neutral" size="sm"></pb-icon>/<pb-icon name="battle-resisted" size="sm"></pb-icon>/<pb-icon name="battle-immune" size="sm"></pb-icon>による表示ではなく、攻撃が通る倍率（×4、×0.5など）が表示されます。また、カンニング用にいつでもタイプ相性表がみられます。
+				<strong>EASYモード</strong>：判定記号ではなく、攻撃が通る倍率（×4、×0.5など）が表示されます。また、いつでもタイプ相性表がみられます。
 			</p>
 		</div>
 
@@ -451,49 +462,15 @@
 	(optionSelected)="selectDifficulty($event)" (cancelled)="cancelSettings()" (applied)="applySettings()"></pb-difficulty-settings>
 
 <!-- Result Modal -->
-<pb-modal [isOpen]="isGameOver()" [title]="gameResult() === 'win' ? 'WINNER!' : 'GAME OVER'" [showHeader]="false"
-	(close)="startGame()">
-	<div class="result-content">
-		<!-- Header -->
-		<div class="result-header" [class.win]="gameResult() === 'win'" [class.lose]="gameResult() === 'lose'">
-			<div class="result-emoji">
-				{{ gameResult() === 'win' ? '🎉' : '💀' }}
-			</div>
-			<h2 class="result-title" [class.win]="gameResult() === 'win'" [class.lose]="gameResult() === 'lose'">
-				{{ gameResult() === 'win' ? 'YOU WIN!' : 'GAME OVER' }}
-			</h2>
-			<p class="result-subtitle">
-				{{ gameResult() === 'win' ? 'Target Captured!' : 'Target Escaped...' }}
-			</p>
-		</div>
-
-		<!-- Result Details -->
-		<div class="result-details">
-			<p class="result-label">TARGET WAS</p>
-			<div class="result-chips">
-				@for (t of target; track t) {
-				<pb-label-chip [type]="t" [label]="typeLabels[t]" size="m"></pb-label-chip>
-				}
-			</div>
-		</div>
-
-		<!-- Actions -->
-		<div class="result-actions">
-			<button pb-button color="primary" pattern="filled" class="result-btn result-btn-primary"
-				(click)="startGame()">
-				PLAY AGAIN
-			</button>
-			<button pb-button color="secondary" pattern="outline" class="result-btn result-btn-secondary"
-				(click)="shareResult()">
-				<pb-icon name="file-copy" size="sm"></pb-icon>
-				<span>Share Result</span>
-			</button>
-		</div>
+<pb-result-modal [isOpen]="isGameOver()" [won]="gameResult() === 'win'" [shareEnabled]="true"
+	(playAgain)="startGame()" (share)="shareResult()">
+	<div result-target class="result-chips">
+		@for (t of target; track t) {
+			<pb-label-chip [type]="t" [label]="typeLabels[t]" size="m"></pb-label-chip>
+		}
 	</div>
-
-	<!-- Toast Notification (Moved inside modal to appear on top layer, using overlay slot to avoid transform context) -->
 	@if (toastMessage()) {
-	<pb-toast overlay [type]="toastType()" [message]="toastMessage()!" [duration]="3000" [dismissible]="false"
-		(dismiss)="toastMessage.set(null)"></pb-toast>
+		<pb-toast result-overlay [type]="toastType()" [message]="toastMessage()!" [duration]="3000" [dismissible]="false"
+			(dismiss)="toastMessage.set(null)"></pb-toast>
 	}
-</pb-modal>
+</pb-result-modal>

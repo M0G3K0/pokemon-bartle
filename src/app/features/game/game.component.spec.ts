@@ -38,4 +38,31 @@ describe('GameComponent', () => {
     expect(fixture.nativeElement.querySelector('.type-chart-locked')).toBeTruthy();
     component.referenceOpen.set(false);
   });
+
+  it('expands the reference chart independently of the surrounding dialog', () => {
+    component.difficulty.set('pichu');
+    component.referenceOpen.set(true);
+    component.onHistoryTabChange('type-chart');
+    fixture.detectChanges();
+    const zoom = fixture.nativeElement.querySelector('.chart-zoom-button') as HTMLButtonElement;
+    expect(zoom.getAttribute('aria-pressed')).toBe('false');
+    zoom.click();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.chart-scroll.zoomed')).toBeTruthy();
+    expect(fixture.nativeElement.querySelectorAll('.type-chart-cell-embedded').length).toBe(324);
+    component.onHistoryTabChange('history');
+    expect(component.chartZoomed()).toBeFalse();
+    component.referenceOpen.set(false);
+  });
+
+  it('uses the shared result dialog and retains the share action', () => {
+    component.gameResult.set('win');
+    component.isGameOver.set(true);
+    fixture.detectChanges();
+    const result = fixture.nativeElement.querySelector('pb-result-modal');
+    expect(result.querySelector('.result-title').textContent).toBe('YOU WIN!');
+    expect(result.querySelector('.result-btn:nth-child(2)').textContent).toContain('Share Result');
+    result.querySelector('.result-btn').click();
+    expect(component.isGameOver()).toBeFalse();
+  });
 });

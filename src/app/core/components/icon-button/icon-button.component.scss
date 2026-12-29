@@ -21,14 +21,14 @@
 	/* Visual */
 	border: 2px solid transparent;
 	background: transparent;
-	transition: all 0.2s ease-in-out;
+	transition: background 0.2s ease-in-out, color 0.2s ease-in-out, border-color 0.2s ease-in-out;
 
 	/* Remove default button styles */
 	outline: none;
 
 	&:focus-visible {
-		outline: 2px solid var(--pb-border-focus);
-		outline-offset: 2px;
+		outline: var(--pb-focus-width) solid var(--pb-border-focus);
+		outline-offset: var(--pb-focus-offset);
 	}
 }
 
@@ -52,7 +52,7 @@
 /* Outline Variant */
 :host.outline {
 	color: var(--pb-button-outline-text);
-	border-color: currentColor;
+	border-color: currentcolor;
 
 	&:hover {
 		background: var(--pb-button-outline-bg-hover);

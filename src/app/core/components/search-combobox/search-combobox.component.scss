@@ -5,13 +5,18 @@
 
 input[type='text'] {
 	width: 100%;
+	min-height: var(--pb-control-height);
 	border: 1px solid var(--pb-input-border);
 	background: var(--pb-input-bg);
 	color: var(--pb-input-text);
 	border-radius: var(--pb-radius-sm);
-	padding: var(--pb-spacing-sm);
+	padding: var(--pb-spacing-xs) var(--pb-spacing-sm);
 	padding-right: calc(var(--pb-spacing-2xl) + var(--pb-spacing-sm));
-	font-size: 1rem;
+	font-size: var(--pb-input-font-size);
+}
+
+@media (pointer: coarse) {
+	input[type='text'] { font-size: var(--pb-input-font-size-touch); }
 }
 
 .clear-search {

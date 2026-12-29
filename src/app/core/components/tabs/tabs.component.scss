@@ -18,7 +18,7 @@
 	font-weight: var(--pb-font-weight-medium);
 	color: var(--pb-text-secondary);
 	cursor: pointer;
-	transition: all 0.2s ease;
+	transition: background-color 0.2s ease, color 0.2s ease;
 	position: relative;
 	display: flex;
 	align-items: center;
@@ -30,6 +30,11 @@
 	&:hover:not(.disabled) {
 		color: var(--pb-text-primary);
 		background-color: var(--pb-background-hover);
+	}
+
+	&:focus-visible {
+		outline: var(--pb-focus-width) solid var(--pb-border-focus);
+		outline-offset: var(--pb-focus-offset);
 	}
 
 	&.active {

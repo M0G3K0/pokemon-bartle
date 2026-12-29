@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { PokemonGuessComponent } from './pokemon-guess.component';
+import { PokemonGuessComponent, displayPokemonName } from './pokemon-guess.component';
 import { startGame } from './pokemon-guess';
 
 describe('PokemonGuessComponent', () => {
@@ -57,8 +57,11 @@ describe('PokemonGuessComponent', () => {
 		component.updateQuery(guess.name); component.select(String(guess.id)); component.submit();
 		fixture.detectChanges();
 		expect(component.state().status).toBe('playing');
-		expect(fixture.nativeElement.querySelector('.pokemon-cell').textContent).toContain('エビワラー');
+		expect(fixture.nativeElement.querySelector('.pokemon-cell img').getAttribute('alt')).toBe('エビワラー');
 		expect(fixture.nativeElement.querySelector('.pokemon-cell').textContent).toContain('不正解');
+		component.markSpriteMissing(guess.id);
+		fixture.detectChanges();
+		expect(fixture.nativeElement.querySelector('.sprite-fallback').textContent).toBe('エビワラー');
 		fixture.destroy();
 	});
 	it('shows the specified number of remaining slots and no live timer', () => {
@@ -85,6 +88,19 @@ describe('PokemonGuessComponent', () => {
 		expect(component.selection()).toBeNull();
 		component.updateQuery('ぴかちゅう');
 		expect(component.selection()).not.toBeNull();
+		fixture.destroy();
+	});
+
+	it('accepts both short and official form names while preserving form identity', () => {
+		const fixture = TestBed.createComponent(PokemonGuessComponent);
+		const component = fixture.componentInstance;
+		const form = component.pool.find(item => item.name === 'ライチュウ（アローラのすがた）')!;
+		component.updateQuery('アローラライチュウ');
+		expect(component.selection()).toBe(form.id);
+		component.updateQuery(form.name);
+		expect(component.selection()).toBe(form.id);
+		expect(displayPokemonName('ケンタロス（パルデアのすがた・ブレイズしゅ）')).toBe('パルデアケンタロス（ブレイズしゅ）');
+		expect(new Set(component.pool.map(item => displayPokemonName(item.name))).size).toBe(component.pool.length);
 		fixture.destroy();
 	});
 });

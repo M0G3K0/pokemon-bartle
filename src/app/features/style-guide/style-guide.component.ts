@@ -16,6 +16,7 @@ import { FeedbackCellComponent } from '../../core/components/feedback-cell/feedb
 import { EffectivenessRowComponent } from '../../core/components/effectiveness-row/effectiveness-row.component';
 import { FormFieldComponent } from '../../core/components/form-field/form-field.component';
 import { SearchComboboxComponent } from '../../core/components/search-combobox/search-combobox.component';
+import { ResultModalComponent } from '../../core/components/result-modal/result-modal.component';
 import { GameHeaderComponent } from '../../core/components/game-header/game-header.component';
 import { DifficultySettingsComponent } from '../../core/components/difficulty-settings/difficulty-settings.component';
 import { LucideAngularModule, Settings, HelpCircle, Share2, Info } from 'lucide-angular';
@@ -60,6 +61,7 @@ interface LabelChipItem {
 		EffectivenessRowComponent,
 		FormFieldComponent,
 		SearchComboboxComponent,
+		ResultModalComponent,
 		GameHeaderComponent,
 		DifficultySettingsComponent
 	],
@@ -69,6 +71,8 @@ interface LabelChipItem {
 export class StyleGuideComponent {
 	isModalOpen = false;
 	demoDifficultyOpen = false;
+	demoResultOpen = false;
+	demoResultWon = true;
 	demoDifficulty = 'normal';
 	demoQuery = '';
 	demoSelectedId: number | null = null;

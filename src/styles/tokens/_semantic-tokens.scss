@@ -10,6 +10,7 @@
 	--pb-text-primary: var(--pb-color-gray-900); // #111827: Main text
 	--pb-text-secondary: var(--pb-color-gray-600); // #4b5563: Descriptions, helpers
 	--pb-text-tertiary: var(--pb-color-gray-400); // #9ca3af: Placeholders, disabled
+	--pb-text-muted: var(--pb-color-gray-500); // Supporting text
 	--pb-text-inverse: #fff; // white: Text on dark backgrounds
 
 	// ----------------------------------------
@@ -18,6 +19,7 @@
 	--pb-background-canvas: var(--pb-color-gray-50); // #f9fafb: Page background
 	--pb-background-surface: #fff; // white: Cards, Modals, Components
 	--pb-background-subtle: var(--pb-color-gray-100); // #f3f4f6: Secondary areas, hover states
+	--pb-background-callout: var(--pb-color-gray-200); // Distinct supporting information
 	--pb-background-overlay: #00000080; // Semi-transparent black: Modal overlays
 
 	// ----------------------------------------
@@ -25,6 +27,7 @@
 	// ----------------------------------------
 	--pb-border-default: var(--pb-color-gray-200); // #e5e7eb: Standard borders
 	--pb-border-subtle: var(--pb-color-gray-100); // #f3f4f6: Subtle dividers
+	--pb-border-strong: var(--pb-color-gray-300); // More visible separation
 	--pb-border-focus: var(--pb-color-gray-400); // #9ca3af: shared focus indicator
 	--pb-focus-width: 3px;
 	--pb-focus-offset: 0;

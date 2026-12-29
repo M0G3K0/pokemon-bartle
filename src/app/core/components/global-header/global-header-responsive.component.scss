@@ -1,6 +1,27 @@
+:host(.compact-header) {
+	container-type: inline-size;
+}
+
 :host(.compact-header) .title-section {
 	flex: 1 1 auto;
 	min-width: 0;
+}
+
+:host(.compact-header) .title-section h1 {
+	white-space: nowrap;
+	font-size: var(--pb-font-size-body-xs);
+}
+
+@container (width >= 400px) {
+	:host(.compact-header) .title-section h1 {
+		font-size: var(--pb-font-size-body-sm);
+	}
+}
+
+@container (width >= 444px) {
+	:host(.compact-header) .title-section h1 {
+		font-size: var(--pb-font-size-title-l);
+	}
 }
 
 @media (width <= 520px) {
@@ -18,13 +39,10 @@
 		padding: var(--pb-spacing-sm);
 	}
 
-	:host(.compact-header) .title-section h1 {
-		font-size: var(--pb-font-size-body-sm);
-	}
 }
 
 @media (width <= 340px) {
-	:host(.compact-header) .title-section h1 {
-		font-size: calc(var(--pb-font-size-body-xs) - 1px);
+	:host(.compact-header) .header {
+		padding-inline: var(--pb-spacing-xs);
 	}
 }

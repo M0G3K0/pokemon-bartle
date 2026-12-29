@@ -396,6 +396,11 @@
 			<pb-search-combobox controlId="guide-combobox" label="ポケモン検索" placeholder="例：ピ" [query]="demoQuery"
 				[options]="demoMatches" [selectedId]="demoSelectedId" (queryChange)="demoQuery = $event; demoSelectedId = null"
 				(optionSelected)="chooseDemoOption($event)"></pb-search-combobox>
+			<button pb-button (click)="demoResultWon = true; demoResultOpen = true">Win result</button>
+			<button pb-button pattern="outline" (click)="demoResultWon = false; demoResultOpen = true">Lose result</button>
+			<pb-result-modal [isOpen]="demoResultOpen" [won]="demoResultWon" (playAgain)="demoResultOpen = false">
+				<div result-target><pb-label-chip type="fire" label="ほのお"></pb-label-chip></div>
+			</pb-result-modal>
 		</pb-card>
 	</section>
 

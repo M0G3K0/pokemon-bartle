@@ -13,14 +13,14 @@ import { SwitchComponent } from '../switch/switch.component';
 	template: `
 		<pb-global-header title="Pokémon Bartle" variant="sticky" [compact]="true">
 			<a leading routerLink="/" class="back" aria-label="クイズ選択" title="クイズ選択" [attr.aria-current]="home ? 'page' : null" data-track-name="back-to-quiz-home">
-				<pb-icon name="quiz-menu" size="sm" aria-hidden="true"></pb-icon>
+				<pb-icon name="home" size="sm" aria-hidden="true"></pb-icon>
 			</a>
 			<div actions class="actions">
 				@if (reference) {
 					<pb-icon-button icon="reference" label="Reference" tooltip="履歴・相性表" size="s" (action)="openReference.emit()"></pb-icon-button>
 				}
 				<div class="sound">
-					<span [style.opacity]="audio.soundEnabled() ? '1' : '0.5'">Sound</span>
+					<span>Sound</span>
 					<pb-switch size="sm" [compact]="true" accessibleLabel="Sound" [attr.title]="audio.soundEnabled() ? 'Sound: ON' : 'Sound: OFF'" [checked]="audio.soundEnabled()" (checkedChange)="setSound($event)" data-track-name="toggle-sound"></pb-switch>
 				</div>
 				@if (!home) {

@@ -11,6 +11,8 @@ describe('GameHeaderComponent', () => {
 		const previous = audio.soundEnabled();
 		fixture.detectChanges();
 		expect(fixture.nativeElement.querySelector('a[aria-label="クイズ選択"]')).toBeTruthy();
+		expect(fixture.nativeElement.querySelector('a[aria-label="クイズ選択"] img').getAttribute('alt')).toBe('home');
+		expect(fixture.nativeElement.querySelector('.sound span').textContent).toBe('Sound');
 		expect(fixture.nativeElement.querySelector('pb-global-header').getAttribute('title')).toBeNull();
 		expect(fixture.nativeElement.querySelector('pb-icon-button[aria-label="Help"]').getAttribute('title')).toBe('How to Play');
 		fixture.nativeElement.querySelector('pb-switch[role="switch"]').click();

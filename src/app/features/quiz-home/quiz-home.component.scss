@@ -10,14 +10,40 @@
 	display: block;
 	color: var(--pb-text-primary);
 	text-decoration: none;
+	border-radius: var(--pb-radius-sm);
 }
 
 .choice-link:focus-visible {
-	outline: 2px solid var(--pb-border-focus);
-	outline-offset: 3px;
+	outline: var(--pb-focus-width) solid var(--pb-border-focus);
+	outline-offset: var(--pb-focus-offset);
 }
 
-.choice-link:hover pb-card { border-color: var(--pb-border-focus); }
+.choice-link pb-card {
+	background-image: linear-gradient(var(--pb-action-secondary), var(--pb-action-secondary));
+	background-repeat: no-repeat;
+	background-size: 0 100%;
+	transition: background-size 0.32s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease;
+}
+
+.choice-arrow { transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1); }
+
+@media (hover: hover) {
+	.choice-link:hover pb-card {
+		background-size: 100% 100%;
+		border-color: var(--pb-border-focus);
+	}
+
+	.choice-link:hover .choice-arrow { transform: translateX(var(--pb-spacing-xs)); }
+}
+
+.choice-link:focus-visible pb-card,
+.choice-link:active pb-card {
+	background-size: 100% 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.choice-link pb-card, .choice-arrow { transition: none; }
+}
 
 .choice-title {
 	display: flex;
@@ -33,34 +59,71 @@ h2 {
 }
 
 .preview {
-	display: grid;
-	gap: var(--pb-spacing-sm);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: clamp(8px, 3vw, 24px);
 	margin-top: var(--pb-spacing-md);
 	padding: var(--pb-spacing-sm);
+	min-height: 72px;
 	background: var(--pb-background-subtle);
 	border-radius: var(--pb-radius-sm);
 }
 
-.preview-row {
+.preview-types, .preview-target {
 	display: flex;
 	align-items: center;
 	gap: var(--pb-spacing-xs);
-	min-height: 40px;
-	font-size: var(--pb-font-size-body-sm);
 }
 
-.preview-label {
-	min-width: 7em;
-	font-weight: var(--pb-font-weight-bold);
+.attack-symbol {
+	font-size: 32px;
+	line-height: 1;
+}
+
+.preview-target {
+	justify-content: center;
+	min-width: 68px;
 }
 
 .mystery {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	width: 24px;
-	height: 24px;
+	width: 32px;
+	height: 32px;
 	border: 2px solid var(--pb-border-default);
 	border-radius: var(--pb-radius-sm);
 	background: var(--pb-background-surface);
+}
+
+.pokemon-mystery {
+	position: relative;
+	height: 56px;
+}
+
+.pokemon-mystery img {
+	position: absolute;
+	left: 50%;
+	top: 50%;
+	transform: translate(-50%, -50%);
+	filter: brightness(0);
+	opacity: 0.82;
+	image-rendering: pixelated;
+}
+
+.pokemon-marker {
+	position: relative;
+	z-index: 1;
+	width: 16px;
+	height: 20px;
+	border: 0;
+	background: transparent;
+	color: var(--pb-text-inverse);
+	text-shadow: 0 1px var(--pb-text-primary);
+	font-weight: var(--pb-font-weight-bold);
+}
+
+.pokemon-mystery:not(:has(img)) .pokemon-marker {
+	color: var(--pb-text-primary);
 }
