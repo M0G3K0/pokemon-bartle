@@ -1,0 +1,109 @@
+:host { display: block; }
+
+.guess-game {
+	display: grid;
+	gap: 1rem;
+	max-width: 46rem;
+	margin: auto;
+	padding: 1rem;
+	color: var(--pb-text-primary);
+}
+
+h2 {
+	font-size: 1.1rem;
+	font-weight: 700;
+	margin-bottom: .5rem;
+}
+
+.game-meta {
+	display: flex;
+	flex-wrap: wrap;
+	gap: .5rem 1rem;
+	align-items: end;
+	justify-content: space-between;
+}
+
+fieldset label {
+	display: inline-block;
+	margin-right: 1rem;
+}
+
+.hint-row {
+	display: flex;
+	align-items: center;
+	gap: .5rem;
+	padding: .4rem 0;
+	border-top: 1px solid var(--pb-border-default);
+}
+.hint-row strong { min-width: 3rem; }
+
+.chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: .25rem;
+}
+
+.history, .answer, .result {
+	display: grid;
+	gap: .5rem;
+}
+
+.legend {
+	color: var(--pb-text-secondary);
+	font-size: .8rem;
+}
+
+.history-row {
+	border: 1px solid var(--pb-border-default);
+	border-radius: .5rem;
+	padding: .5rem;
+	background: var(--pb-background-surface);
+}
+
+.history-row h3 {
+	font-weight: 700;
+	overflow-wrap: anywhere;
+	margin-bottom: .4rem;
+}
+
+.cells {
+	display: grid;
+	grid-template-columns: repeat(5, minmax(0, 1fr));
+	gap: .2rem;
+}
+
+.cells div {
+	text-align: center;
+	overflow-wrap: anywhere;
+	padding: .35rem .1rem;
+	border-radius: .35rem;
+	font-weight: 700;
+	font-size: .85rem;
+}
+
+.cells small {
+	display: block;
+	font-size: .65rem;
+	font-weight: 400;
+}
+.green { background: var(--pb-result-win-bg); }
+.yellow { background: var(--pb-result-lose-bg); }
+.gray { background: var(--pb-background-subtle); }
+
+input[type='search'], select {
+	width: 100%;
+	border: 1px solid var(--pb-input-border);
+	background: var(--pb-input-bg);
+	color: var(--pb-input-text);
+	border-radius: .4rem;
+	padding: .5rem;
+	font-size: 1rem;
+}
+select option { padding: .3rem; }
+
+.result {
+	padding: 1rem;
+	border: 1px solid var(--pb-border-default);
+	border-radius: .5rem;
+	background: var(--pb-background-surface);
+}

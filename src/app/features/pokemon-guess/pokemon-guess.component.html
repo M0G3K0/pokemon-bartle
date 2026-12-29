@@ -1,0 +1,63 @@
+<pb-global-header title="ポケモン推理">
+	<a actions routerLink="/" data-track-name="back-to-quiz-home">← クイズ選択へ</a>
+</pb-global-header>
+<main class="guess-game">
+	<div class="game-meta">
+		<fieldset><legend>回答回数（変更すると新しい問題になります）</legend>
+			<label><input type="radio" name="limit" [checked]="limit() === 10" (change)="setLimit(10)"> 10回</label>
+			<label><input type="radio" name="limit" [checked]="limit() === 6" (change)="setLimit(6)"> 6回</label>
+		</fieldset>
+		<p>{{ state().guesses.length }} / {{ limit() }} 回 · {{ elapsed() }}</p>
+	</div>
+	<pb-card background="gray">
+		<h2>受けるタイプ相性</h2>
+		@for (multiplier of multipliers; track multiplier) {
+			@if (groups()[multiplier].length) {
+				<div class="hint-row"><strong>×{{ multiplier }}</strong><div class="chips">
+					@for (type of groups()[multiplier]; track type) {
+						<pb-label-chip [type]="type" [label]="label(type)" [withIcon]="true"></pb-label-chip>
+					}
+				</div></div>
+			}
+		}
+	</pb-card>
+	<section class="history" aria-labelledby="history-title">
+		<h2 id="history-title">回答履歴</h2>
+		<p class="legend">緑：一致　黄：近い・位置違い　灰：違う　↑↓：正解の方向</p>
+		@if (state().guesses.length === 0) { <p>まだ回答がありません。</p> }
+		@for (guess of state().guesses; track guess.id) {
+			<article class="history-row">
+				<h3>{{ guess.name }}</h3>
+				<div class="cells">
+					<div [class]="judge(state().answer, guess).generation.colour"><small>世代</small>{{ guess.generation }}{{ judge(state().answer, guess).generation.direction === 'up' ? '↑' : judge(state().answer, guess).generation.direction === 'down' ? '↓' : '' }}</div>
+					<div [class]="judge(state().answer, guess).bst.colour"><small>合計種族値</small>{{ guess.bst }}{{ judge(state().answer, guess).bst.direction === 'up' ? '↑' : judge(state().answer, guess).bst.direction === 'down' ? '↓' : '' }}</div>
+					<div [class]="judge(state().answer, guess).types[0]"><small>タイプ1</small>{{ label(guess.types[0]) }}</div>
+					<div [class]="judge(state().answer, guess).types[1]"><small>タイプ2</small>{{ label(guess.types[1]) }}</div>
+					<div [class]="judge(state().answer, guess).stage.colour"><small>進化段階</small>{{ guess.stage }}{{ judge(state().answer, guess).stage.direction === 'up' ? '↑' : judge(state().answer, guess).stage.direction === 'down' ? '↓' : '' }}</div>
+				</div>
+			</article>
+		}
+	</section>
+	@if (state().status === 'playing') {
+		<section class="answer" aria-labelledby="answer-title">
+			<h2 id="answer-title">ポケモンを回答</h2>
+			<label for="search">名前や姿を検索</label>
+			<input id="search" type="search" autocomplete="off" [value]="query()" (input)="updateQuery($any($event.target).value)" placeholder="名前を入力">
+			@if (query().trim()) {
+				<label for="candidates">候補を選択</label>
+				<select id="candidates" size="5" [value]="selection() ?? ''" (change)="select($any($event.target).value)">
+					<option value="" disabled>候補を選んでください</option>
+					@for (item of matches(); track item.id) { <option [value]="item.id">{{ item.name }}</option> }
+				</select>
+				@if (!matches().length) { <p>候補がありません。回答済みの候補は表示されません。</p> }
+			}
+			<button pb-button type="button" data-track-name="submit-pokemon-guess" [attr.disabled]="selection() === null ? '' : null" (click)="submit()">回答する</button>
+		</section>
+	} @else {
+		<section class="result" aria-live="polite">
+			<h2>{{ state().status === 'won' ? '正解！' : '残念！' }}</h2>
+			<p>正解：{{ state().answer.name }}</p><p>回答 {{ state().guesses.length }} / {{ limit() }} 回 · {{ elapsed() }}</p>
+			<button pb-button type="button" data-track-name="next-pokemon-guess" (click)="next()">次の問題</button>
+		</section>
+	}
+</main>
