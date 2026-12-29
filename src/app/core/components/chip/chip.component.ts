@@ -2,8 +2,6 @@ import { Component, ElementRef, inject, Input, signal, Output, EventEmitter } fr
 import { CommonModule } from '@angular/common';
 import { TypeIconComponent } from '../type-icon/type-icon.component';
 
-const LIGHT_TYPES = new Set(['normal', 'fire', 'water', 'electric', 'grass', 'ice', 'ground', 'flying', 'psychic', 'bug', 'rock', 'steel', 'fairy']);
-
 @Component({
 	selector: 'pb-label-chip, button[pb-action-chip]',
 	standalone: true,
@@ -49,10 +47,9 @@ export class ChipComponent {
 	}
 
 	get typeTextColor(): string {
-		return this.usesDarkForeground ? 'var(--pb-color-gray-950)' : this._type() ? '#ffffff' : 'var(--pb-color-gray-800)';
+		return this._type() ? '#ffffff' : 'var(--pb-color-gray-800)';
 	}
 
-	get usesDarkForeground(): boolean { return LIGHT_TYPES.has(this._type() ?? ''); }
 	get isButton(): boolean { return this.element.nativeElement.tagName === 'BUTTON'; }
 
 	handleClick(event: Event) {

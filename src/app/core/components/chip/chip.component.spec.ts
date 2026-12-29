@@ -20,12 +20,12 @@ describe('ChipComponent', () => {
 		expect(component).toBeTruthy();
 	});
 
-	it('names icon-only chips and uses a dark foreground on light types', () => {
+	it('names icon-only chips and preserves the white type foreground', () => {
 		component.type = 'electric'; component.label = 'でんき'; component.iconOnly = true;
 		fixture.detectChanges();
 		expect(fixture.nativeElement.getAttribute('aria-label')).toBe('でんき');
-		expect(component.usesDarkForeground).toBeTrue();
+		expect(component.typeTextColor).toBe('#ffffff');
 		component.type = 'ghost';
-		expect(component.usesDarkForeground).toBeFalse();
+		expect(component.typeTextColor).toBe('#ffffff');
 	});
 });
