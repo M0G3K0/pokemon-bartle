@@ -100,6 +100,10 @@ h2, h3 {
 	min-height: var(--pb-control-height);
 }
 
+@media (width <= 28rem) {
+	.answer { padding-inline: var(--pb-spacing-sm); }
+}
+
 .quiz-hints { flex: none; }
 
 .history {
