@@ -12,19 +12,19 @@
 	font-size: var(--pb-font-size-brand-compact);
 }
 
-@container (width >= 364px) {
+@container (width >= 384px) {
 	:host(.compact-header) .title-section h1 {
 		font-size: var(--pb-font-size-body-xs);
 	}
 }
 
-@container (width >= 400px) {
+@container (width >= 424px) {
 	:host(.compact-header) .title-section h1 {
 		font-size: var(--pb-font-size-body-sm);
 	}
 }
 
-@container (width >= 444px) {
+@container (width >= 480px) {
 	:host(.compact-header) .title-section h1 {
 		font-size: var(--pb-font-size-title-l);
 	}
@@ -51,4 +51,8 @@
 	:host(.compact-header) .header {
 		padding-inline: var(--pb-spacing-xs);
 	}
+}
+
+@media (width <= 360px) and (height <= 600px) {
+	:host(.compact-header) .header { padding-block: var(--pb-spacing-xs); }
 }

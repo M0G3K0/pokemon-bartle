@@ -17,7 +17,7 @@ import { GAME_BRAND, GAME_NAMES } from '../../game-brand';
 			<nav leading class="game-nav" aria-label="ゲーム切り替え">
 				<button #menuButton type="button" class="back" aria-label="クイズ選択" title="クイズ選択" popovertarget="game-switcher" aria-controls="game-switcher"
 					data-track-name="open-game-switcher" (click)="placeMenu(menuButton, menu)">
-					<pb-icon name="quiz-menu" size="sm" aria-hidden="true"></pb-icon>
+					<pb-icon name="quiz-menu" size="md" aria-hidden="true"></pb-icon>
 				</button>
 				<div #menu id="game-switcher" class="game-menu" popover="auto">
 					<a class="home-link" routerLink="/" routerLinkActive="current" [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page" (click)="menu.hidePopover()" data-track-name="switch-to-home">
@@ -29,7 +29,7 @@ import { GAME_BRAND, GAME_NAMES } from '../../game-brand';
 							<span>{{ gameNames.type }}</span>
 						</a>
 						<a class="game-link" routerLink="/pokemon-guess" routerLinkActive="current" [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page" (click)="menu.hidePopover()" data-track-name="switch-to-pokemon-guess">
-							<span class="menu-art pokemon-menu-art" aria-hidden="true"><img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/25.png" width="40" height="40" alt="" referrerpolicy="no-referrer"><span>?</span></span>
+							<span class="menu-art pokemon-menu-art" aria-hidden="true"><span class="menu-silhouette"><img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/25.png" width="48" height="48" alt="" referrerpolicy="no-referrer"></span><span>?</span></span>
 							<span>{{ gameNames.pokemon }}</span>
 						</a>
 					</div>
@@ -37,11 +37,11 @@ import { GAME_BRAND, GAME_NAMES } from '../../game-brand';
 			</nav>
 			<div actions class="actions">
 				@if (reference) {
-					<pb-icon-button icon="reference" label="Reference" tooltip="履歴・相性表" size="s" (action)="openReference.emit()"></pb-icon-button>
+					<pb-icon-button icon="reference" label="Reference" tooltip="履歴・相性表" size="m" (action)="openReference.emit()"></pb-icon-button>
 				}
 				@if (!home) {
-					<pb-icon-button icon="help-circle" label="Help" tooltip="How to Play" size="s" (action)="openHelp.emit()"></pb-icon-button>
-					<pb-icon-button icon="settings" label="Settings" tooltip="Difficulty settings" size="s" (action)="openSettings.emit()"></pb-icon-button>
+					<pb-icon-button icon="help-circle" label="Help" tooltip="How to Play" size="m" (action)="openHelp.emit()"></pb-icon-button>
+					<pb-icon-button icon="settings" label="Settings" tooltip="Difficulty settings" size="m" (action)="openSettings.emit()"></pb-icon-button>
 				}
 				<div class="sound">
 					<span>Sound</span>

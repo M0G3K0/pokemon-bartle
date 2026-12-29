@@ -98,11 +98,25 @@
 }
 
 /* Hover & Focus States */
-:host:not(.disabled, .checked):hover .switch-track {
+@media (hover: hover) and (pointer: fine) {
+	:host:not(.disabled, .checked):hover .switch-track {
+		background: var(--pb-color-gray-400);
+	}
+}
+
+:host:not(.disabled, .checked):active .switch-track {
 	background: var(--pb-color-gray-400);
 }
 
-:host.checked:not(.disabled):hover .switch-track {
+@media (hover: hover) and (pointer: fine) {
+	:host.checked:not(.disabled):hover .switch-track {
+		background: var(--pb-color-win-600);
+
+		/* Slightly darker green on hover */
+	}
+}
+
+:host.checked:not(.disabled):active .switch-track {
 	background: var(--pb-color-win-600);
 
 	/* Slightly darker green on hover */

@@ -40,8 +40,10 @@
 :host.ghost {
 	color: var(--pb-button-ghost-text);
 
-	&:hover {
-		background: var(--pb-button-ghost-bg-hover);
+	@media (hover: hover) and (pointer: fine) {
+		&:hover {
+			background: var(--pb-button-ghost-bg-hover);
+		}
 	}
 
 	&:active {
@@ -54,8 +56,10 @@
 	color: var(--pb-button-outline-text);
 	border-color: currentcolor;
 
-	&:hover {
-		background: var(--pb-button-outline-bg-hover);
+	@media (hover: hover) and (pointer: fine) {
+		&:hover {
+			background: var(--pb-button-outline-bg-hover);
+		}
 	}
 
 	&:active {

@@ -28,8 +28,10 @@
 	border-radius: var(--pb-radius-sm);
 	transition: background-color 0.2s ease-in-out;
 
-	&:hover {
-		background: var(--pb-background-subtle);
+	@media (hover: hover) and (pointer: fine) {
+		&:hover {
+			background: var(--pb-background-subtle);
+		}
 	}
 }
 
@@ -89,7 +91,9 @@
 	color: var(--pb-text-tertiary);
 	display: none;
 
-	.container:hover & {
-		display: block;
+	@media (hover: hover) and (pointer: fine) {
+		.container:hover & {
+			display: block;
+		}
 	}
 }

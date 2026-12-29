@@ -13,6 +13,7 @@ export class ModalComponent implements OnChanges {
   @Input() title = '';
   @Input() showHeader = true;
   @Input() showFooter = false;
+  @Input() dismissible = true;
   @Input() variant: 'default' | 'alert' = 'default'; // Maybe needed later
 
   // eslint-disable-next-line @angular-eslint/no-output-native
@@ -32,7 +33,11 @@ export class ModalComponent implements OnChanges {
   }
 
   closeModal() {
-    this.close.emit();
+    if (this.dismissible) this.close.emit();
+  }
+
+  handleCancel(event: Event): void {
+    if (!this.dismissible) event.preventDefault();
   }
 
   onNativeClose() {
@@ -42,7 +47,7 @@ export class ModalComponent implements OnChanges {
   }
 
   handleBackdropClick(event: MouseEvent) {
-    if (event.target === this.dialogRef.nativeElement) {
+    if (this.dismissible && event.target === this.dialogRef.nativeElement) {
       this.closeModal();
     }
   }

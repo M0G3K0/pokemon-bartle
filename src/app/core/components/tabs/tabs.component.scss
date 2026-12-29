@@ -27,7 +27,14 @@
 	border-bottom: 2px solid transparent;
 	margin-bottom: -2px;
 
-	&:hover:not(.disabled) {
+	@media (hover: hover) and (pointer: fine) {
+		&:hover:not(.disabled) {
+			color: var(--pb-text-primary);
+			background-color: var(--pb-background-hover);
+		}
+	}
+
+	&:active:not(.disabled) {
 		color: var(--pb-text-primary);
 		background-color: var(--pb-background-hover);
 	}

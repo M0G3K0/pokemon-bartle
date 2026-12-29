@@ -16,8 +16,8 @@
 	align-items: center;
 	justify-content: center;
 	gap: var(--pb-spacing-xs);
-	min-width: 28px;
-	min-height: 28px;
+	min-width: 32px;
+	min-height: 32px;
 	border-radius: var(--pb-radius-full);
 	color: var(--pb-text-primary);
 }
@@ -26,7 +26,17 @@
 	font-size: var(--pb-font-size-body-sm);
 	color: var(--pb-text-secondary);
 }
-.back:hover { background: var(--pb-button-ghost-bg-hover); }
+
+@media (hover: hover) and (pointer: fine) {
+	.back:hover { background: var(--pb-button-ghost-bg-hover); }
+}
+
+.back:active { background: var(--pb-button-ghost-bg-hover); }
+
+.actions pb-icon-button {
+	min-width: 32px;
+	min-height: 32px;
+}
 
 .back {
 	border: 0;
@@ -68,7 +78,11 @@
 	white-space: nowrap;
 }
 
-.game-menu a:hover { background: var(--pb-background-subtle); }
+@media (hover: hover) and (pointer: fine) {
+	.game-menu a:hover { background: var(--pb-background-subtle); }
+}
+
+.game-menu a:active { background: var(--pb-background-subtle); }
 
 .game-menu a.current {
 	background: var(--pb-background-subtle);
@@ -109,7 +123,18 @@
 	width: auto;
 }
 
+.menu-silhouette {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: var(--pb-spacing-xl);
+	height: var(--pb-spacing-xl);
+	overflow: hidden;
+}
+
 .pokemon-menu-art img {
+	flex: none;
+	max-width: none;
 	filter: brightness(0);
 	opacity: 0.85;
 	object-fit: contain;

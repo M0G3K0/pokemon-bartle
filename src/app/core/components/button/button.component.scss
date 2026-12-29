@@ -58,8 +58,10 @@
 	background: var(--pb-button-primary-bg);
 	color: var(--pb-button-primary-text);
 
-	&:hover {
-		background: var(--pb-button-primary-bg-hover);
+	@media (hover: hover) and (pointer: fine) {
+		&:hover {
+			background: var(--pb-button-primary-bg-hover);
+		}
 	}
 
 	&:active {
@@ -73,8 +75,10 @@
 	background: var(--pb-button-secondary-bg);
 	color: var(--pb-button-secondary-text);
 
-	&:hover {
-		background: var(--pb-button-secondary-bg-hover);
+	@media (hover: hover) and (pointer: fine) {
+		&:hover {
+			background: var(--pb-button-secondary-bg-hover);
+		}
 	}
 
 	&:active {
@@ -87,8 +91,10 @@
 	background: var(--pb-button-danger-bg);
 	color: var(--pb-button-danger-text);
 
-	&:hover {
-		background: var(--pb-button-danger-bg-hover);
+	@media (hover: hover) and (pointer: fine) {
+		&:hover {
+			background: var(--pb-button-danger-bg-hover);
+		}
 	}
 
 	&:active {
@@ -107,8 +113,10 @@
 
 	/* Force remove border */
 
-	&:hover {
-		background: var(--pb-button-outline-bg-hover);
+	@media (hover: hover) and (pointer: fine) {
+		&:hover {
+			background: var(--pb-button-outline-bg-hover);
+		}
 	}
 
 	&:active {
@@ -124,7 +132,13 @@
 	box-shadow: inset 0 0 0 2px var(--pb-action-primary);
 	color: var(--pb-action-primary);
 
-	&:hover {
+	@media (hover: hover) and (pointer: fine) {
+		&:hover {
+			background: var(--pb-action-ghost-hover);
+		}
+	}
+
+	&:active {
 		background: var(--pb-action-ghost-hover);
 	}
 }
@@ -135,7 +149,13 @@
 	box-shadow: inset 0 0 0 2px var(--pb-border-default);
 	color: var(--pb-text-secondary);
 
-	&:hover {
+	@media (hover: hover) and (pointer: fine) {
+		&:hover {
+			background: var(--pb-action-ghost-hover);
+		}
+	}
+
+	&:active {
 		background: var(--pb-action-ghost-hover);
 	}
 }
@@ -149,8 +169,10 @@
 	background: transparent;
 	border: none;
 
-	&:hover {
-		background: var(--pb-button-ghost-bg-hover);
+	@media (hover: hover) and (pointer: fine) {
+		&:hover {
+			background: var(--pb-button-ghost-bg-hover);
+		}
 	}
 
 	&:active {

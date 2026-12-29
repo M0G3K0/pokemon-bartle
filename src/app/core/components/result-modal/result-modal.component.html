@@ -1,4 +1,4 @@
-<pb-modal [isOpen]="isOpen" [title]="won ? 'YOU WIN!' : 'GAME OVER'" [showHeader]="false" (close)="playAgain.emit()">
+<pb-modal [isOpen]="isOpen" [title]="won ? 'YOU WIN!' : 'GAME OVER'" [showHeader]="false" [dismissible]="false">
 	<div class="result-content">
 		<header class="result-header" [class.win]="won" [class.lose]="!won">
 			<div class="result-emoji" aria-hidden="true">{{ won ? '🎉' : '💀' }}</div>

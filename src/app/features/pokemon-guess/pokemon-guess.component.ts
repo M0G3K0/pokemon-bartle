@@ -224,15 +224,18 @@ export class PokemonGuessComponent implements OnDestroy {
 	}
 	private revealLatestAnswer(): void {
 		setTimeout(() => {
-			const history = document.querySelector<HTMLElement>('pb-pokemon-guess .history-scroll');
+			const history = document.querySelector<HTMLElement>('pb-pokemon-guess .history');
 			const rows = history?.querySelectorAll('.guess-row');
 			const row = rows?.length ? rows[rows.length - 1] : null;
 			if (!history || !row) return;
-			const viewport = history.getBoundingClientRect();
+			const footer = document.querySelector<HTMLElement>('pb-pokemon-guess .answer');
+			const header = document.querySelector<HTMLElement>('pb-pokemon-guess pb-game-header');
+			if (!footer || !header) return;
 			const bounds = row.getBoundingClientRect();
-			const headerHeight = history.querySelector('thead')?.getBoundingClientRect().height ?? 0;
-			if (bounds.bottom > viewport.bottom) history.scrollTop += bounds.bottom - viewport.bottom;
-			else if (bounds.top < viewport.top + headerHeight) history.scrollTop += bounds.top - viewport.top - headerHeight;
+			const viewportBottom = Math.min(window.visualViewport?.height ?? window.innerHeight, footer.getBoundingClientRect().top);
+			const viewportTop = header.getBoundingClientRect().bottom;
+			if (bounds.bottom > viewportBottom) window.scrollBy(0, bounds.bottom - viewportBottom);
+			else if (bounds.top < viewportTop) window.scrollBy(0, bounds.top - viewportTop);
 		});
 	}
 	private focus(id: string): void { setTimeout(() => document.getElementById(id)?.focus({ preventScroll: true })); }

@@ -35,8 +35,10 @@ button:host {
 	cursor: pointer;
 	transition: filter 0.2s ease-in-out;
 
-	&:hover {
-		filter: brightness(1.15);
+	@media (hover: hover) and (pointer: fine) {
+		&:hover {
+			filter: brightness(1.15);
+		}
 	}
 
 	&:active {

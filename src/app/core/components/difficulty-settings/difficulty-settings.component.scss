@@ -30,7 +30,12 @@
 	text-align: left;
 	cursor: pointer;
 }
-.difficulty-card:hover { background-color: var(--pb-color-gray-50); }
+
+@media (hover: hover) and (pointer: fine) {
+	.difficulty-card:hover { background-color: var(--pb-color-gray-50); }
+}
+
+.difficulty-card:active { background-color: var(--pb-color-gray-50); }
 
 .difficulty-card.selected {
 	outline: 3px solid var(--pb-color-gray-700);

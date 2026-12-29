@@ -30,7 +30,7 @@
 
 .choice-arrow { transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1); }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
 	.choice-link:hover pb-card {
 		background-size: 100% 100%;
 		border-color: var(--pb-border-focus);

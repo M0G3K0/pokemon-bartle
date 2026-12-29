@@ -1,9 +1,9 @@
 <pb-game-header (openHelp)="helpOpen.set(true)" (openSettings)="openSettings()"></pb-game-header>
 <div class="guess-game">
 	<pb-card background="gray" padding="none" class="quiz-hints">
-		<h2 class="hint-heading">QUIZ</h2>
-		@for (multiplier of multipliers; track multiplier) {
-				<pb-effectiveness-row [multiplier]="multiplier">
+		<h2 class="visually-hidden">タイプ相性</h2>
+		@for (multiplier of multipliers; track multiplier; let first = $first) {
+				<pb-effectiveness-row [multiplier]="multiplier" [divider]="!first">
 					@for (type of groups()[multiplier]; track type) {
 						<pb-label-chip [type]="type" [label]="label(type)" [iconOnly]="true"></pb-label-chip>
 					} @empty {
@@ -13,9 +13,8 @@
 		}
 	</pb-card>
 	<p class="status-message" role="status" aria-live="polite">{{ announcement() }}</p>
-	<section class="history">
+	<section class="history" aria-label="回答履歴">
 		<pb-card padding="none">
-			<div class="history-scroll" role="region" aria-label="回答履歴" tabindex="0">
 			<table><colgroup><col class="pokemon-column"><col span="5"></colgroup><thead><tr><th scope="col">ポケモン</th><th scope="col">世代</th><th scope="col">合計</th><th scope="col">タイプ1</th><th scope="col">タイプ2</th><th scope="col">段階</th></tr></thead>
 				@for (guess of state().guesses; track guess.id) {
 					<tbody>
@@ -41,7 +40,6 @@
 					<tbody aria-label="未回答の枠"><tr class="empty-slot"><td></td><td></td><td></td><td></td><td></td><td></td></tr></tbody>
 				}
 			</table>
-			</div>
 		</pb-card>
 	</section>
 	@if (state().status === 'playing') {

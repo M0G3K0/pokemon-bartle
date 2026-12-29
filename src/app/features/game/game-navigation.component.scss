@@ -109,7 +109,10 @@
 .touch-zoom-hint { display: none; }
 
 @media (pointer: coarse) {
-	.touch-zoom-hint { display: inline; }
+	.touch-zoom-hint {
+		display: inline-flex;
+		align-items: center;
+	}
 	.mouse-zoom-hint { display: none; }
 }
 
@@ -213,6 +216,8 @@
 }
 
 @media (height <= 600px) and (width <= 360px) {
+	.game-content { gap: var(--pb-spacing-xs); }
+
 	.memo-grid {
 		--pb-memo-size: calc(var(--pb-spacing-xl) + var(--pb-spacing-xs));
 
