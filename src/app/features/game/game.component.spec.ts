@@ -35,7 +35,9 @@ describe('GameComponent', () => {
     component.onHistoryTabChange('type-chart');
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelectorAll('.memo-chip').length).toBe(18);
-    expect(fixture.nativeElement.querySelector('.type-chart-locked')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('.reference-content pb-tabs')).toBeNull();
+    expect(fixture.nativeElement.querySelector('.reference-content .history-section')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('.type-chart-table-embedded')).toBeNull();
     component.referenceOpen.set(false);
   });
 
@@ -44,14 +46,15 @@ describe('GameComponent', () => {
     component.referenceOpen.set(true);
     component.onHistoryTabChange('type-chart');
     fixture.detectChanges();
-    const zoom = fixture.nativeElement.querySelector('.chart-zoom-button') as HTMLButtonElement;
-    expect(zoom.getAttribute('aria-pressed')).toBe('false');
-    zoom.click();
+    const zoom = fixture.nativeElement.querySelector('.chart-scroll') as HTMLElement;
+    expect(zoom.classList.contains('zoomed')).toBeFalse();
+    zoom.dispatchEvent(new KeyboardEvent('keydown', { key: '+' }));
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('.chart-scroll.zoomed')).toBeTruthy();
     expect(fixture.nativeElement.querySelectorAll('.type-chart-cell-embedded').length).toBe(324);
     component.onHistoryTabChange('history');
-    expect(component.chartZoomed()).toBeFalse();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.chart-scroll')).toBeNull();
     component.referenceOpen.set(false);
   });
 

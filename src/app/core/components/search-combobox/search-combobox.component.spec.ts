@@ -41,4 +41,21 @@ describe('SearchComboboxComponent', () => {
 		expect(fixture.componentInstance.queryChange.emit).toHaveBeenCalledWith('');
 		fixture.destroy();
 	});
+
+	it('can display a single selected exact option and emit a direct choice', () => {
+		const fixture = TestBed.createComponent(SearchComboboxComponent);
+		fixture.componentRef.setInput('controlId', 'exact-choice');
+		fixture.componentRef.setInput('query', 'コダック');
+		fixture.componentRef.setInput('options', [{ id: 54, name: 'コダック' }]);
+		fixture.componentRef.setInput('selectedId', 54);
+		fixture.componentRef.setInput('showSelectedOption', true);
+		spyOn(fixture.componentInstance.optionSelected, 'emit');
+		fixture.detectChanges();
+		const input = fixture.nativeElement.querySelector('input') as HTMLInputElement;
+		input.focus();
+		fixture.detectChanges();
+		fixture.nativeElement.querySelector('[role="option"]').click();
+		expect(fixture.componentInstance.optionSelected.emit).toHaveBeenCalledWith(54);
+		fixture.destroy();
+	});
 });

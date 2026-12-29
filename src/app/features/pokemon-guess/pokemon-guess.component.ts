@@ -11,8 +11,12 @@ import { FeedbackCellComponent } from '../../core/components/feedback-cell/feedb
 import { EffectivenessRowComponent } from '../../core/components/effectiveness-row/effectiveness-row.component';
 import { SearchComboboxComponent } from '../../core/components/search-combobox/search-combobox.component';
 import { GameEngineService, PokemonType } from '../../core/services/game-engine.service';
+import { ClipboardService } from '../../core/services/clipboard.service';
+import { ToastComponent } from '../../core/components/toast/toast.component';
+import { GameCreditsComponent } from '../../core/components/game-credits/game-credits.component';
+import { GAME_BRAND, GAME_NAMES, GAME_ROUTES, GAME_SHARE_ORIGIN } from '../../core/game-brand';
 import data from './pokemon-candidate.json';
-import { GAME_LIMITS, Pokemon, choosePokemon, effectivenessHints, judgeGuess, startGame, submitGuess } from './pokemon-guess';
+import { Colour, GAME_LIMITS, Pokemon, choosePokemon, effectivenessHints, judgeGuess, startGame, submitGuess } from './pokemon-guess';
 
 const QUADRUPLE = 4;
 const DOUBLE = 2;
@@ -57,17 +61,19 @@ const labels: Record<PokemonType, string> = {
 
 @Component({
 	selector: 'pb-pokemon-guess', standalone: true,
-	imports: [ButtonComponent, CardComponent, ChipComponent, GameHeaderComponent, DifficultySettingsComponent, ModalComponent, ResultModalComponent, FeedbackCellComponent, EffectivenessRowComponent, SearchComboboxComponent],
+	imports: [ButtonComponent, CardComponent, ChipComponent, GameHeaderComponent, DifficultySettingsComponent, ModalComponent, ResultModalComponent, FeedbackCellComponent, EffectivenessRowComponent, SearchComboboxComponent, ToastComponent, GameCreditsComponent],
 	templateUrl: './pokemon-guess.component.html', styleUrl: './pokemon-guess.component.scss'
 })
 export class PokemonGuessComponent implements OnDestroy {
 	private readonly engine = inject(GameEngineService);
 	private readonly audio = inject(AudioService);
+	private readonly clipboard = inject(ClipboardService);
+	readonly toastMessage = signal<string | null>(null);
+	readonly toastType = signal<'success' | 'error'>('success');
 	readonly pool = data as Pokemon[];
 	readonly limit = signal<typeof GAME_LIMITS[number]>(GAME_LIMITS[0]);
 	readonly state = signal(startGame(choosePokemon(this.pool), this.limit(), Date.now()));
 	readonly query = signal('');
-	readonly chosenForm = signal<number | null>(null);
 	readonly settingsOpen = signal(false);
 	readonly helpOpen = signal(false);
 	readonly missingSprites = signal<ReadonlySet<number>>(new Set<number>());
@@ -105,10 +111,22 @@ export class PokemonGuessComponent implements OnDestroy {
 			spriteUrl: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/' + item.pokemonId + '.png'
 		}));
 	});
+	readonly answerOptions = computed(() => {
+		if (this.exactSpeciesForms().length) return this.formOptions();
+		return this.matches().map(item => ({
+			id: item.id,
+			name: displayPokemonName(item.name),
+			accessibleLabel: item.name,
+			spriteUrl: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/' + item.pokemonId + '.png'
+		}));
+	});
 	readonly selection = computed(() => {
-		const selected = this.chosenForm();
-		if (selected !== null && this.matches().some(item => item.id === selected)) return selected;
-		if (this.exactSpeciesForms().length) return null;
+		if (this.exactSpeciesForms().length) {
+			// A plain, unqualified name answers the ordinary form when one exists.
+			// Species whose every form has a qualifier still require a form choice.
+			const ordinary = this.matches().find(item => item.name === item.baseName);
+			return ordinary?.id ?? null;
+		}
 		return this.matches().length === 1 ? this.matches()[0].id : null;
 	});
 	readonly judge = judgeGuess;
@@ -120,15 +138,12 @@ export class PokemonGuessComponent implements OnDestroy {
 	ngOnDestroy(): void { this.audio.stopWinSound(); }
 	label(type: PokemonType | undefined): string { return type ? labels[type] : 'なし'; }
 	updateQuery(value: string): void {
-		this.chosenForm.set(null);
 		this.query.set(value);
 	}
-	chooseForm(id: number): void {
-		const option = this.formOptions().find(item => item.id === id);
+	chooseAnswer(id: number): void {
+		const option = this.answerOptions().find(item => item.id === id);
 		const pokemon = option && this.pool.find(item => item.id === id);
-		if (!pokemon) return;
-		this.query.set(displayPokemonName(pokemon.name));
-		this.chosenForm.set(pokemon.id);
+		if (pokemon) this.submitPokemon(pokemon);
 	}
 	openSettings(): void { this.pendingLimit.set(this.limit()); this.settingsOpen.set(true); }
 	applySettings(): void {
@@ -139,24 +154,59 @@ export class PokemonGuessComponent implements OnDestroy {
 	}
 	next(): void {
 		this.audio.stopWinSound();
+		this.toastMessage.set(null);
 		this.state.set(startGame(choosePokemon(this.pool), this.limit(), Date.now()));
 		this.updateQuery('');
 		this.announcement.set('新しい問題を始めました');
 		this.focus('search');
 	}
+	getShareText(): string {
+		const state = this.state();
+		const status = state.status === 'won' ? `Win! ${state.guesses.length}/${state.limit}` : `Lose... X/${state.limit}`;
+		const symbols: Record<Colour, string> = { green: '🟩', yellow: '🟨', gray: '⬜' };
+		const rows = state.guesses.map(guess => {
+			const result = judgeGuess(state.answer, guess);
+			return [result.generation.colour, result.bst.colour, ...result.types, result.stage.colour].map(colour => symbols[colour]).join('');
+		});
+		return [GAME_BRAND + ' / ' + GAME_NAMES.pokemon, status + '　' + displayPokemonName(state.answer.name), ...rows, GAME_SHARE_ORIGIN + GAME_ROUTES.pokemon].join('\n');
+	}
+	async shareResult(): Promise<void> {
+		if (this.state().status === 'playing') return;
+		const copied = await this.clipboard.copy(this.getShareText());
+		this.toastType.set(copied ? 'success' : 'error');
+		this.toastMessage.set(copied ? '🎉 コピーしました！' : 'コピーに失敗しました');
+	}
 	submit(): void {
 		const selected = this.matches().find(item => item.id === this.selection());
 		if (!selected) return;
+		this.submitPokemon(selected);
+	}
+	private submitPokemon(selected: Pokemon): void {
+		if (this.state().status !== 'playing' || this.state().guesses.some(item => item.id === selected.id)) return;
 		this.state.update(state => submitGuess(state, selected, Date.now()));
 		this.updateQuery('');
 		const state = this.state();
 		if (state.status === 'playing') {
 			this.announcement.set(`${selected.name}は不正解。残り${state.limit - state.guesses.length}回`);
+			this.revealLatestAnswer();
 			this.focus('search');
 		} else {
 			if (state.status === 'won') this.audio.playWinSound();
 			this.announcement.set('');
 		}
 	}
-	private focus(id: string): void { setTimeout(() => document.getElementById(id)?.focus()); }
+	private revealLatestAnswer(): void {
+		setTimeout(() => {
+			const history = document.querySelector<HTMLElement>('pb-pokemon-guess .history');
+			const rows = history?.querySelectorAll('.guess-row');
+			const row = rows?.length ? rows[rows.length - 1] : null;
+			if (!history || !row) return;
+			const viewport = history.getBoundingClientRect();
+			const bounds = row.getBoundingClientRect();
+			const headerHeight = history.querySelector('thead')?.getBoundingClientRect().height ?? 0;
+			if (bounds.bottom > viewport.bottom) history.scrollTop += bounds.bottom - viewport.bottom;
+			else if (bounds.top < viewport.top + headerHeight) history.scrollTop += bounds.top - viewport.top - headerHeight;
+		});
+	}
+	private focus(id: string): void { setTimeout(() => document.getElementById(id)?.focus({ preventScroll: true })); }
 }

@@ -10,6 +10,8 @@ describe('QuizHomeComponent', () => {
 		expect(fixture.nativeElement.textContent).toContain('Pokémon Bartle');
 		expect(fixture.nativeElement.textContent).toContain('タイプを当てる');
 		expect(fixture.nativeElement.textContent).toContain('ポケモンを当てる');
+		expect(fixture.nativeElement.textContent).toContain('TypeGuess');
+		expect(fixture.nativeElement.textContent).toContain('PokéGuess');
 		expect(fixture.nativeElement.querySelectorAll('a.choice-link').length).toBe(2);
 		expect(fixture.nativeElement.querySelector('a.choice-link button')).toBeNull();
 	});

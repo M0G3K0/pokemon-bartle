@@ -2,12 +2,14 @@
 	display: flex;
 	flex-direction: column;
 	min-height: 100dvh;
+	height: 100dvh;
 }
 
 .guess-game {
-	display: grid;
-	grid-template-rows: auto 1fr auto;
+	display: flex;
+	flex-direction: column;
 	flex: 1;
+	min-height: 0;
 	gap: var(--pb-spacing-md);
 	width: 100%;
 	max-width: 46rem;
@@ -48,6 +50,21 @@ h2, h3 {
 
 .hint-heading { padding: var(--pb-spacing-sm) var(--pb-spacing-md); }
 
+.no-type {
+	font-size: var(--pb-font-size-body-sm);
+	color: var(--pb-text-muted);
+}
+
+@media (width <= 420px) {
+	.quiz-hints {
+		--pb-chip-compact-size: 20px;
+		--pb-effectiveness-row-gap: var(--pb-spacing-sm);
+		--pb-effectiveness-row-padding-inline: var(--pb-spacing-xs);
+		--pb-effectiveness-multiplier-width: 32px;
+		--pb-effectiveness-type-gap: var(--pb-spacing-xs);
+	}
+}
+
 .answer, .history {
 	display: grid;
 	gap: var(--pb-spacing-sm);
@@ -56,10 +73,10 @@ h2, h3 {
 .answer {
 	grid-template-columns: minmax(0, 1fr) auto;
 	align-items: stretch;
+	flex: none;
 	position: sticky;
-	bottom: var(--pb-spacing-md);
+	bottom: 0;
 	z-index: 3;
-	padding-block: var(--pb-spacing-sm);
 	background: var(--pb-background-canvas);
 }
 
@@ -67,8 +84,32 @@ h2, h3 {
 	min-height: var(--pb-control-height);
 }
 
-.history { align-self: start; }
-.history > pb-card { overflow: hidden; }
+.quiz-hints { flex: none; }
+
+.history {
+	flex: 0 1 auto;
+	min-height: 0;
+	overflow: auto;
+	scrollbar-width: thin;
+	overscroll-behavior: contain;
+}
+
+.history:focus-visible {
+	outline: var(--pb-focus-width) solid var(--pb-border-focus);
+	outline-offset: var(--pb-focus-offset);
+}
+
+.history thead th {
+	position: sticky;
+	top: 0;
+	z-index: 1;
+	background: var(--pb-background-surface);
+}
+
+@media (height <= 440px) {
+	:host { height: auto; }
+	.history { max-height: 240px; }
+}
 
 .status-message {
 	position: absolute;
@@ -94,12 +135,13 @@ th, td {
 	text-align: center;
 	vertical-align: middle;
 	overflow-wrap: anywhere;
+	padding: 0;
 }
 
 th + th,
 th + td,
 td + td {
-	border-inline-start: 1px solid var(--pb-border-default);
+	border-inline-start: 1px solid var(--pb-border-strong);
 }
 
 .pokemon-column { width: var(--pb-guess-cell-size); }
@@ -156,10 +198,11 @@ thead th {
 }
 
 .empty-slot td {
-	height: var(--pb-guess-cell-size);
+	height: calc(var(--pb-guess-cell-size) + 1px);
 }
 
 tbody tr {
+	height: calc(var(--pb-guess-cell-size) + 1px);
 	background: var(--pb-background-surface);
 }
 
@@ -167,8 +210,8 @@ tbody:nth-of-type(even) tr {
 	background: var(--pb-background-subtle);
 }
 
-tbody + tbody {
-	border-top: 1px solid var(--pb-border-default);
+tbody + tbody :is(th, td) {
+	border-top: 1px solid var(--pb-border-strong);
 }
 
 :is(.guess-row, .example-row) td:has(pb-feedback-cell[data-feedback='green']) { background: var(--pb-feedback-match-bg); }

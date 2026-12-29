@@ -19,6 +19,7 @@ export class SearchComboboxComponent {
 	@Input() options: readonly SearchOption[] = [];
 	@Input() selectedId: number | null = null;
 	@Input() suggestionsEnabled = true;
+	@Input() showSelectedOption = false;
 	@Output() queryChange = new EventEmitter<string>();
 	@Output() optionSelected = new EventEmitter<number>();
 	@Output() submitted = new EventEmitter<void>();
@@ -26,7 +27,7 @@ export class SearchComboboxComponent {
 	open = false;
 	active = -1;
 	get listId(): string { return this.controlId + '-candidates'; }
-	get showSuggestions(): boolean { return this.suggestionsEnabled && this.open && this.query.trim() !== '' && this.selectedId === null; }
+	get showSuggestions(): boolean { return this.suggestionsEnabled && this.open && this.query.trim() !== '' && (this.selectedId === null || this.showSelectedOption); }
 	optionId(index: number): string { return this.controlId + '-candidate-' + index; }
 	update(value: string): void {
 		this.active = -1;
@@ -49,7 +50,7 @@ export class SearchComboboxComponent {
 			return;
 		}
 		if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-			if (!this.suggestionsEnabled || !this.options.length || this.selectedId !== null) return;
+			if (!this.suggestionsEnabled || !this.options.length || (this.selectedId !== null && !this.showSelectedOption)) return;
 			event.preventDefault();
 			this.open = true;
 			const count = this.options.length;

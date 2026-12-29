@@ -86,7 +86,8 @@ button:host {
 }
 
 :host.size-s.icon-only {
-	width: 24px;
+	width: var(--pb-chip-compact-size, 24px);
+	height: var(--pb-chip-compact-size, 24px);
 	padding: 0;
 }
 

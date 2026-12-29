@@ -6,13 +6,14 @@ import { IconButtonComponent } from '../icon-button/icon-button.component';
 import { IconComponent } from '../icon/icon.component';
 import { SwitchComponent } from '../switch/switch.component';
 import { ChipComponent } from '../chip/chip.component';
+import { GAME_BRAND, GAME_NAMES } from '../../game-brand';
 
 @Component({
 	selector: 'pb-game-header',
 	standalone: true,
 	imports: [RouterLink, RouterLinkActive, GlobalHeaderComponent, IconButtonComponent, IconComponent, SwitchComponent, ChipComponent],
 	template: `
-		<pb-global-header title="Pokémon Bartle" variant="sticky" [compact]="true">
+		<pb-global-header [title]="brand" variant="sticky" [compact]="true">
 			<nav leading class="game-nav" aria-label="ゲーム切り替え">
 				<button #menuButton type="button" class="back" aria-label="クイズ選択" title="クイズ選択" popovertarget="game-switcher" aria-controls="game-switcher"
 					data-track-name="open-game-switcher" (click)="placeMenu(menuButton, menu)">
@@ -25,11 +26,11 @@ import { ChipComponent } from '../chip/chip.component';
 					<div class="menu-games">
 						<a class="game-link" routerLink="/bartle" routerLinkActive="current" [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page" (click)="menu.hidePopover()" data-track-name="switch-to-bartle">
 							<span class="menu-art" aria-hidden="true"><pb-label-chip type="fire" [iconOnly]="true" size="s"></pb-label-chip><span>?</span></span>
-							<span>タイプを当てる</span>
+							<span>{{ gameNames.type }}</span>
 						</a>
 						<a class="game-link" routerLink="/pokemon-guess" routerLinkActive="current" [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page" (click)="menu.hidePopover()" data-track-name="switch-to-pokemon-guess">
-							<span class="menu-art pokemon-menu-art" aria-hidden="true"><img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/25.png" width="48" height="48" alt="" referrerpolicy="no-referrer"><span>?</span></span>
-							<span>ポケモンを当てる</span>
+							<span class="menu-art pokemon-menu-art" aria-hidden="true"><img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/25.png" width="40" height="40" alt="" referrerpolicy="no-referrer"><span>?</span></span>
+							<span>{{ gameNames.pokemon }}</span>
 						</a>
 					</div>
 				</div>
@@ -51,6 +52,8 @@ import { ChipComponent } from '../chip/chip.component';
 	styleUrl: './game-header.component.scss'
 })
 export class GameHeaderComponent {
+	readonly brand = GAME_BRAND;
+	readonly gameNames = GAME_NAMES;
 	readonly audio = inject(AudioService);
 	@Input() reference = false;
 	@Input() home = false;

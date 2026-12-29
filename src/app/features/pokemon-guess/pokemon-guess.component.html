@@ -1,19 +1,19 @@
 <pb-game-header (openHelp)="helpOpen.set(true)" (openSettings)="openSettings()"></pb-game-header>
 <div class="guess-game">
-	<pb-card background="gray" padding="none">
+	<pb-card background="gray" padding="none" class="quiz-hints">
 		<h2 class="hint-heading">QUIZ</h2>
 		@for (multiplier of multipliers; track multiplier) {
-			@if (groups()[multiplier].length) {
 				<pb-effectiveness-row [multiplier]="multiplier">
 					@for (type of groups()[multiplier]; track type) {
 						<pb-label-chip [type]="type" [label]="label(type)" [iconOnly]="true"></pb-label-chip>
+					} @empty {
+						<span class="no-type" aria-label="該当するタイプなし">–</span>
 					}
 				</pb-effectiveness-row>
-			}
 		}
 	</pb-card>
 	<p class="status-message" role="status" aria-live="polite">{{ announcement() }}</p>
-	<section class="history" aria-label="回答履歴">
+	<section class="history" aria-label="回答履歴" tabindex="0">
 		<pb-card padding="none">
 			<table><colgroup><col class="pokemon-column"><col span="5"></colgroup><thead><tr><th scope="col">ポケモン</th><th scope="col">世代</th><th scope="col">合計</th><th scope="col">タイプ1</th><th scope="col">タイプ2</th><th scope="col">段階</th></tr></thead>
 				@for (guess of state().guesses; track guess.id) {
@@ -45,13 +45,13 @@
 	@if (state().status === 'playing') {
 		<section class="answer" aria-label="ポケモンを回答">
 			<pb-search-combobox controlId="search" label="ポケモン名" placeholder="ポケモン名" [query]="query()"
-				[suggestionsEnabled]="formOptions().length > 0" [options]="formOptions()" [selectedId]="selection()" (queryChange)="updateQuery($event)"
-				(optionSelected)="chooseForm($event)" (submitted)="submit()"></pb-search-combobox>
+				[suggestionsEnabled]="answerOptions().length > 0" [showSelectedOption]="true" [options]="answerOptions()" [selectedId]="selection()" (queryChange)="updateQuery($event)"
+				(optionSelected)="chooseAnswer($event)" (submitted)="submit()"></pb-search-combobox>
 			<button pb-button type="button" data-track-name="submit-pokemon-guess" [attr.disabled]="selection() === null ? '' : null" (click)="submit()">決定</button>
 		</section>
 	}
 </div>
-<pb-result-modal [isOpen]="state().status !== 'playing'" [won]="state().status === 'won'" (playAgain)="next()">
+<pb-result-modal [isOpen]="state().status !== 'playing'" [won]="state().status === 'won'" [shareEnabled]="true" (playAgain)="next()" (share)="shareResult()">
 	<div result-target class="pokemon-result">
 		@if (state().status !== 'playing' && !missingSprites().has(state().answer.id)) {
 			<img [src]="'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/' + state().answer.pokemonId + '.png'"
@@ -62,15 +62,18 @@
 		}
 	</div>
 	<p result-stats class="result-turns">{{ state().guesses.length }} / {{ limit() }} TURNS</p>
+	@if (toastMessage()) {
+		<pb-toast result-overlay [type]="toastType()" [message]="toastMessage()!" [duration]="3000" [dismissible]="false" (dismiss)="toastMessage.set(null)"></pb-toast>
+	}
 </pb-result-modal>
 <pb-modal [isOpen]="helpOpen()" title="How to Play" (close)="helpOpen.set(false)">
 	<div class="help-content">
-		<p>ポケモンとその姿を当てる論理パズルゲームです。<br>タイプ相性と回答のヒントから、正解を特定しましょう。</p>
+		<p>タイプ相性を手がかりに、ポケモンを当てる論理パズルゲームです。<br>回答のヒントも使って、正解を特定しましょう。</p>
 		<h3 class="help-section-heading">判定方法</h3>
 		<div class="help-example">
 			<strong>e.g.) QUIZ</strong>
 			<div class="help-callout">
-				<pb-effectiveness-row [multiplier]="2"><pb-label-chip type="fighting" label="かくとう" [iconOnly]="true"></pb-label-chip><pb-label-chip type="bug" label="むし" [iconOnly]="true"></pb-label-chip><pb-label-chip type="fairy" label="フェアリー" [iconOnly]="true"></pb-label-chip></pb-effectiveness-row>
+				<pb-effectiveness-row [multiplier]="2" [divider]="false"><pb-label-chip type="fighting" label="かくとう" [iconOnly]="true"></pb-label-chip><pb-label-chip type="bug" label="むし" [iconOnly]="true"></pb-label-chip><pb-label-chip type="fairy" label="フェアリー" [iconOnly]="true"></pb-label-chip></pb-effectiveness-row>
 			</div>
 			<p><strong>意味：</strong> 相手は「かくとう・むし・フェアリー」が弱点です。</p>
 		</div>
@@ -105,8 +108,9 @@
 			</div>
 		</div>
 		<h3 class="help-section-heading">補足ルール</h3>
-		<ul><li>名前はひらがな・カタカナで入力できます。複数の姿があるポケモンは、名前を入力してから姿を選べます。姿まで直接入力することもできます。</li><li>世代と進化段階は差1、合計種族値は差1〜50が「近い」判定です。</li><li>タイプの順番が違う場合は「近い」判定です。全て一致しても別のポケモンや姿は不正解です。</li><li>相性が等倍のタイプは表示しません。特性や持ち物は考慮しません。</li></ul>
+		<ul><li>名前はひらがな・カタカナで入力できます。名前が一致したら候補を選ぶか、決定・Enterで回答します。複数の姿がある場合は姿まで入力するか、一覧から選びます。</li><li>世代と進化段階は差1、合計種族値は差1〜50が「近い」判定です。</li><li>タイプの順番が違う場合は「近い」判定です。全て一致しても別のポケモンや姿は不正解です。</li><li>相性が等倍のタイプは表示しません。特性や持ち物は考慮しません。</li></ul>
 		<div class="help-callout"><h3>難易度による違い</h3><p><strong>ピチュー級：</strong>10回以内に正解。<br><strong>ウインディ級：</strong>6回以内に正解。</p></div>
+		<pb-game-credits></pb-game-credits>
 	</div>
 </pb-modal>
 <pb-difficulty-settings [isOpen]="settingsOpen()" [options]="difficultyOptions" [selectedId]="'' + pendingLimit()"

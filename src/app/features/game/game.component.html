@@ -228,10 +228,12 @@
 			</div>
 		</pb-card>
 
-		<pb-modal [isOpen]="referenceOpen()" title="Reference" (close)="referenceOpen.set(false); chartZoomed.set(false)">
+		<pb-modal [isOpen]="referenceOpen()" title="Reference" (close)="referenceOpen.set(false)">
 			<div class="memo-container reference-content">
-				<pb-tabs [tabs]="getHistoryTabs()" [activeTabId]="activeHistoryTab()" (tabChange)="onHistoryTabChange($event)"></pb-tabs>
-				@if (activeHistoryTab() === 'history') {
+				@if (canUseTypeChart()) {
+					<pb-tabs [tabs]="getHistoryTabs()" [activeTabId]="activeHistoryTab()" (tabChange)="onHistoryTabChange($event)"></pb-tabs>
+				}
+				@if (!canUseTypeChart() || activeHistoryTab() === 'history') {
 				<!-- Top: Validation History lines -->
 				<div class="memo-section history-section">
 					<h3 class="memo-section-title">History</h3>
@@ -290,22 +292,13 @@
 				</div>
 				}
 				<!-- Type Chart Tab Content -->
-				@if (activeHistoryTab() === 'type-chart') {
-				@if (difficulty() === 'arcanine' || difficulty() === 'garchomp') {
-				<!-- Locked Message for Hard Modes -->
-				<div class="type-chart-locked">
-					<pb-icon name="lock" size="xl" class="locked-icon"></pb-icon>
-					<p class="locked-message">この難易度では<br>相性表は利用できません</p>
-				</div>
-				} @else {
+				@if (canUseTypeChart() && activeHistoryTab() === 'type-chart') {
 				<!-- Type Chart for Easy Modes -->
 				<div class="type-chart-embedded">
 					<div class="chart-toolbar">
 						<span class="chart-legend"><pb-icon name="battle-effective" size="sm" aria-hidden="true"></pb-icon> 2倍 <pb-icon name="battle-resisted" size="sm" aria-hidden="true"></pb-icon> 半減 <pb-icon name="battle-immune" size="sm" aria-hidden="true"></pb-icon> 0倍</span>
-						<button pb-button pattern="ghost" color="secondary" type="button" class="chart-zoom-button"
-							[attr.aria-pressed]="chartZoomed()" data-track-name="toggle-type-chart-zoom" (click)="chartZoomed.set(!chartZoomed())">
-							{{ chartZoomed() ? '縮小' : '拡大' }}
-						</button>
+						<span class="chart-zoom-hint" aria-hidden="true"><span class="touch-zoom-hint">ピンチで拡大</span><span class="mouse-zoom-hint">Ctrl＋ホイール</span></span>
+						<span id="chart-zoom-instructions" class="chart-instructions">ピンチ、ダブルタップまたはダブルクリック、Ctrl＋ホイールで拡大・縮小。キーボードは＋、－、0で操作できます。</span>
 					</div>
 					<!-- Top Header Label -->
 					<div class="type-chart-header-label">防御する側のポケモンのタイプ</div>
@@ -314,7 +307,7 @@
 						<!-- Left Side Label (Vertical) -->
 						<div class="type-chart-side-label">攻撃する側のわざのタイプ</div>
 
-						<div class="chart-scroll" [class.zoomed]="chartZoomed()" [attr.tabindex]="chartZoomed() ? 0 : null" role="region" aria-label="タイプ相性表">
+						<div class="chart-scroll" [pbChartZoom]="referenceOpen()" tabindex="0" role="region" aria-label="タイプ相性表" aria-describedby="chart-zoom-instructions">
 						<table class="type-chart-table-embedded" aria-label="攻撃側と防御側のタイプ相性">
 							<thead>
 								<tr>
@@ -368,7 +361,6 @@
 						</div>
 					</div>
 				</div>
-				}
 				}
 			</div>
 		</pb-modal>
@@ -442,11 +434,7 @@
 			</p>
 		</div>
 
-		<div class="help-footer">
-			<p>©2025 Pokémon. ©1995-2025 Nintendo/Creatures Inc./GAME FREAK inc.</p>
-			<p>本サイトでは、「Pokémon Game Sound Library」の利用規約に同意したうえで、当サイトで配布された音源を利用しています。</p>
-			<p>当サイトは個人が運営するファンサイトであり、株式会社ポケモン様を始めとした公式団体とは一切関係ありません。</p>
-		</div>
+		<pb-game-credits></pb-game-credits>
 	</div>
 </pb-modal>
 

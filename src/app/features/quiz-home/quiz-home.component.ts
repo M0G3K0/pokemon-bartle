@@ -4,6 +4,7 @@ import { CardComponent } from '../../core/components/card/card.component';
 import { ChipComponent } from '../../core/components/chip/chip.component';
 import { GameHeaderComponent } from '../../core/components/game-header/game-header.component';
 import { IconComponent } from '../../core/components/icon/icon.component';
+import { GAME_NAMES } from '../../core/game-brand';
 
 @Component({
 	selector: 'pb-quiz-home', standalone: true,
@@ -13,7 +14,7 @@ import { IconComponent } from '../../core/components/icon/icon.component';
 		<section class="choices" aria-label="クイズ一覧">
 			<a class="choice-link" routerLink="/bartle" aria-label="タイプを当てるゲームで遊ぶ" data-track-name="open-bartle"
 				[class.pressed]="pressedGame() === 'bartle'" (pointerdown)="beginPress($event, 'bartle')" (pointerup)="endPress()" (pointercancel)="endPress()" (pointerleave)="endPress()">
-				<pb-card padding="md"><div class="choice-title"><h2>タイプを当てる</h2><pb-icon class="choice-arrow" name="chevron-right" size="md" aria-hidden="true"></pb-icon></div>
+				<pb-card padding="md"><div class="choice-title"><div><h2>{{ gameNames.type }}</h2><p class="choice-description">タイプを当てる</p></div><pb-icon class="choice-arrow" name="chevron-right" size="md" aria-hidden="true"></pb-icon></div>
 					<div class="preview" aria-hidden="true">
 						<div class="preview-hints">
 							<div><span class="preview-verdict"><pb-icon name="battle-neutral" size="sm"></pb-icon></span><pb-label-chip type="fire" label="ほのお" [iconOnly]="true" size="s"></pb-label-chip></div>
@@ -26,7 +27,7 @@ import { IconComponent } from '../../core/components/icon/icon.component';
 			</a>
 			<a class="choice-link" routerLink="/pokemon-guess" aria-label="ポケモンを当てるゲームで遊ぶ" data-track-name="open-pokemon-guess"
 				[class.pressed]="pressedGame() === 'pokemon-guess'" (pointerdown)="beginPress($event, 'pokemon-guess')" (pointerup)="endPress()" (pointercancel)="endPress()" (pointerleave)="endPress()">
-				<pb-card padding="md"><div class="choice-title"><h2>ポケモンを当てる</h2><pb-icon class="choice-arrow" name="chevron-right" size="md" aria-hidden="true"></pb-icon></div>
+				<pb-card padding="md"><div class="choice-title"><div><h2>{{ gameNames.pokemon }}</h2><p class="choice-description">ポケモンを当てる</p></div><pb-icon class="choice-arrow" name="chevron-right" size="md" aria-hidden="true"></pb-icon></div>
 					<div class="preview" aria-hidden="true">
 						<div class="preview-hints">
 							<div><strong>×2</strong><pb-label-chip type="ground" label="じめん" [iconOnly]="true" size="s"></pb-label-chip></div>
@@ -46,6 +47,7 @@ import { IconComponent } from '../../core/components/icon/icon.component';
 	styleUrl: './quiz-home.component.scss'
 })
 export class QuizHomeComponent {
+	readonly gameNames = GAME_NAMES;
 	readonly silhouetteMissing = signal(false);
 	readonly pressedGame = signal<string | null>(null);
 	beginPress(event: PointerEvent, game: string): void {

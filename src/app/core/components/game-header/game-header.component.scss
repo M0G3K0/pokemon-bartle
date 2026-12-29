@@ -106,8 +106,7 @@
 }
 
 .pokemon-menu-art {
-	position: relative;
-	width: 48px;
+	width: auto;
 }
 
 .pokemon-menu-art img {
@@ -116,11 +115,6 @@
 	object-fit: contain;
 }
 
-.pokemon-menu-art span {
-	position: absolute;
-	color: var(--pb-text-inverse);
-	left: 40%;
-}
 
 .back:focus-visible,
 .game-menu a:focus-visible {

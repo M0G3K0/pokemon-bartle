@@ -1,7 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { PokemonGuessComponent, displayPokemonName } from './pokemon-guess.component';
-import { startGame } from './pokemon-guess';
+import { startGame, submitGuess } from './pokemon-guess';
+import { ClipboardService } from '../../core/services/clipboard.service';
 
 describe('PokemonGuessComponent', () => {
 	beforeEach(() => TestBed.configureTestingModule({ imports: [PokemonGuessComponent], providers: [provideRouter([])] }));
@@ -73,6 +74,8 @@ describe('PokemonGuessComponent', () => {
 		component.state.set(startGame(answer, 6, Date.now()));
 		fixture.detectChanges();
 		expect(fixture.nativeElement.querySelectorAll('.empty-slot').length).toBe(6);
+		expect(fixture.nativeElement.querySelectorAll('.quiz-hints pb-effectiveness-row').length).toBe(5);
+		expect(fixture.nativeElement.querySelectorAll('.quiz-hints .no-type').length).toBeGreaterThan(0);
 		expect(fixture.nativeElement.querySelectorAll('.empty-slot:first-child td').length).toBe(36);
 		expect(fixture.nativeElement.querySelector('.game-meta')).toBeNull();
 		const guess = component.pool.find(item => item.name === 'ポチエナ')!;
@@ -90,6 +93,7 @@ describe('PokemonGuessComponent', () => {
 		expect(component.selection()).toBeNull();
 		component.updateQuery('こだっく');
 		expect(component.selection()).not.toBeNull();
+		expect(component.answerOptions().map(item => item.name)).toEqual(['コダック']);
 		fixture.destroy();
 	});
 
@@ -109,6 +113,7 @@ describe('PokemonGuessComponent', () => {
 	it('offers only forms after a species is known and accepts omitted punctuation or suffixes', () => {
 		const fixture = TestBed.createComponent(PokemonGuessComponent);
 		const component = fixture.componentInstance;
+		component.state.set(startGame(component.pool.find(item => item.name === 'クスネ')!, 6, Date.now()));
 		component.updateQuery('おどり');
 		expect(component.formOptions()).toEqual([]);
 		component.updateQuery('おどりどり');
@@ -120,12 +125,44 @@ describe('PokemonGuessComponent', () => {
 		component.updateQuery('オドリドリ（ぱちぱち）');
 		expect(component.selection()).toBe(pom.id);
 		component.updateQuery('おどりどり');
-		component.chooseForm(pom.id);
-		expect(component.selection()).toBe(pom.id);
+		component.chooseAnswer(pom.id);
+		expect(component.state().guesses[0].id).toBe(pom.id);
+		expect(component.query()).toBe('');
 		component.updateQuery('ライチュウ');
 		expect(component.formOptions().map(item => item.name)).toEqual(['通常', 'アローラ']);
-		component.chooseForm(26);
 		expect(component.selection()).toBe(26);
+		component.submit();
+		expect(component.state().guesses[1].id).toBe(26);
+		component.updateQuery('らいちゅう');
+		expect(component.selection()).toBeNull();
+		expect(component.formOptions().map(item => item.name)).toEqual(['アローラ']);
+		component.chooseAnswer(component.formOptions()[0].id);
+		expect(component.state().guesses[2].name).toBe('ライチュウ（アローラのすがた）');
+		component.updateQuery('こだっく');
+		const duck = component.answerOptions()[0];
+		component.chooseAnswer(duck.id);
+		expect(component.state().guesses[3].id).toBe(duck.id);
+		expect(component.query()).toBe('');
+		fixture.destroy();
+	});
+
+	it('shares the answer with the result and five symbols per attempt', async () => {
+		const fixture = TestBed.createComponent(PokemonGuessComponent);
+		const component = fixture.componentInstance;
+		const target = component.pool.find(item => item.name === 'クスネ')!;
+		const first = component.pool.find(item => item.name === 'ポチエナ')!;
+		const state = submitGuess(submitGuess(startGame(target, 6, 0), first, 1), target, 2);
+		component.state.set(state);
+		const lines = component.getShareText().split('\n');
+		expect(lines[0]).toBe('Pokémon Bartle / PokéGuess');
+		expect(lines[1]).toBe('Win! 2/6　クスネ');
+		expect(Array.from(lines[2]).length).toBe(5);
+		expect(lines[3]).toBe('🟩🟩🟩🟩🟩');
+		expect(lines[4]).toBe('https://pokemon-bartle.web.app/pokemon-guess');
+		const copy = spyOn(TestBed.inject(ClipboardService), 'copy').and.resolveTo(true);
+		await component.shareResult();
+		expect(copy).toHaveBeenCalledWith(component.getShareText());
+		expect(component.toastType()).toBe('success');
 		fixture.destroy();
 	});
 });

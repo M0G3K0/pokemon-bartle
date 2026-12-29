@@ -15,6 +15,10 @@ import { TYPE_CHART } from '../../core/services/game-engine.service';
 import { AudioService } from '../../core/services/audio.service';
 import { IconComponent } from "../../core/components/icon/icon.component";
 import { TabsComponent } from '../../core/components/tabs/tabs.component';
+import { ChartZoomDirective } from './chart-zoom.directive';
+import { ClipboardService } from '../../core/services/clipboard.service';
+import { GAME_BRAND, GAME_NAMES, GAME_ROUTES, GAME_SHARE_ORIGIN } from '../../core/game-brand';
+import { GameCreditsComponent } from '../../core/components/game-credits/game-credits.component';
 
 const MASTER_TURNS = 6;
 const NORMAL_TURNS = 10;
@@ -37,6 +41,8 @@ const TOAST_DURATION_MS = 3000;
     ToastComponent,
     IconComponent,
     TabsComponent,
+    ChartZoomDirective,
+    GameCreditsComponent,
 
   ],
   templateUrl: './game.component.html',
@@ -44,6 +50,7 @@ const TOAST_DURATION_MS = 3000;
 })
 export class GameComponent implements OnInit, OnDestroy {
   private gameEngine = inject(GameEngineService);
+  private readonly clipboard = inject(ClipboardService);
   audioService = inject(AudioService);
   ngOnDestroy(): void { this.audioService.stopWinSound(); }
   private cdr = inject(ChangeDetectorRef);
@@ -114,8 +121,8 @@ export class GameComponent implements OnInit, OnDestroy {
   isHelpOpen = signal(false);
   isSettingsOpen = signal(false);
   referenceOpen = signal(false);
-  chartZoomed = signal(false);
   activeHistoryTab = signal<'history' | 'type-chart'>('history');
+  canUseTypeChart = computed(() => this.difficulty() === 'magikarp' || this.difficulty() === 'pichu');
   toastMessage = signal<string | null>(null);
 
   // Type Chart highlight state (for row/column highlight on hover/tap)
@@ -208,6 +215,8 @@ export class GameComponent implements OnInit, OnDestroy {
 
   applySettings() {
     this.difficulty.set(this.tempDifficulty());
+    this.activeHistoryTab.set('history');
+    this.onCellLeave();
     this.startGame(); // Restart on difficulty change
     this.isSettingsOpen.set(false);
   }
@@ -403,8 +412,7 @@ export class GameComponent implements OnInit, OnDestroy {
   }
 
   onHistoryTabChange(tabId: string) {
-    this.activeHistoryTab.set(tabId as 'history' | 'type-chart');
-    this.chartZoomed.set(false);
+    this.activeHistoryTab.set(tabId === 'type-chart' && this.canUseTypeChart() ? 'type-chart' : 'history');
   }
 
   getHistoryTabs() {
@@ -449,7 +457,7 @@ export class GameComponent implements OnInit, OnDestroy {
     return compositeKey.split('/');
   }
 
-  shareResult() {
+  async shareResult() {
     const result = this.gameResult();
     const turnCount = this.history.filter(h => h !== null).length;
 
@@ -460,7 +468,7 @@ export class GameComponent implements OnInit, OnDestroy {
       statusLine = `Lose... X/${this.maxTurns()}`;
     }
 
-    const title = 'Pokémon Bartle';
+    const title = GAME_BRAND + ' / ' + GAME_NAMES.type;
 
     const rows = [];
     // We always have 5 rows visually (grid-rows-5)
@@ -478,52 +486,11 @@ export class GameComponent implements OnInit, OnDestroy {
     }
 
     const rowsStr = rows.join('\n');
-    const url = '\nhttps://pokemon-bartle.web.app';
+    const url = '\n' + GAME_SHARE_ORIGIN + GAME_ROUTES.type;
     const shareText = `${title}\n${statusLine}\n${rowsStr}${url}`;
 
-    this.copyToClipboard(shareText);
-  }
-
-  // Robust Clipboard Copy with Fallback
-  private copyToClipboard(text: string) {
-    if (navigator.clipboard) {
-      navigator.clipboard.writeText(text).then(() => {
-        this.showToast('🎉 コピーしました！', 'success');
-      }).catch(err => {
-        console.warn('Clipboard API failed, retrying with fallback', err);
-        this.fallbackCopyTextToClipboard(text);
-      });
-    } else {
-      this.fallbackCopyTextToClipboard(text);
-    }
-  }
-
-  private fallbackCopyTextToClipboard(text: string) {
-    const textArea = document.createElement("textarea");
-    textArea.value = text;
-
-    // Ensure strict style to avoid layout shifts
-    textArea.style.position = "fixed";
-    textArea.style.left = "-9999px";
-    textArea.style.top = "0";
-    document.body.appendChild(textArea);
-
-    textArea.focus();
-    textArea.select();
-
-    try {
-      const successful = document.execCommand('copy');
-      if (successful) {
-        this.showToast('🎉 コピーしました！', 'success');
-      } else {
-        this.showToast('コピーに失敗しました', 'error');
-      }
-    } catch (err) {
-      console.error('Fallback copy failed', err);
-      this.showToast('コピーに失敗しました', 'error');
-    }
-
-    document.body.removeChild(textArea);
+    const copied = await this.clipboard.copy(shareText);
+    this.showToast(copied ? '🎉 コピーしました！' : 'コピーに失敗しました', copied ? 'success' : 'error');
   }
 
   // Format move helper - moved to method for scope access

@@ -63,8 +63,15 @@
 }
 
 h2 {
+	font-family: var(--pb-font-display);
 	font-size: var(--pb-font-size-title-m);
 	font-weight: var(--pb-font-weight-bold);
+}
+
+.choice-description {
+	font-size: var(--pb-font-size-body-sm);
+	color: var(--pb-text-secondary);
+	margin-top: var(--pb-spacing-xs);
 }
 
 .preview {
