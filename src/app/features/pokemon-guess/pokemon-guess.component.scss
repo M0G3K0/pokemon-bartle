@@ -92,16 +92,13 @@ h2, h3 {
 	bottom: 0;
 	z-index: 3;
 	padding-block: var(--pb-spacing-sm) var(--pb-spacing-md);
+	padding-inline: var(--pb-spacing-sm);
 	min-height: calc(var(--pb-control-height) + var(--pb-spacing-sm) + var(--pb-spacing-md));
 	background: var(--pb-background-canvas);
 }
 
 .answer > button {
 	min-height: var(--pb-control-height);
-}
-
-@media (width <= 28rem) {
-	.answer { padding-inline: var(--pb-spacing-sm); }
 }
 
 .quiz-hints { flex: none; }
