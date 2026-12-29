@@ -1,8 +1,9 @@
-import { Component, ElementRef, EventEmitter, Input, Output, ViewChild } from '@angular/core';
+import { Component, ElementRef, EventEmitter, HostListener, Input, Output, ViewChild, inject } from '@angular/core';
 import { FormFieldComponent } from '../form-field/form-field.component';
 import { IconButtonComponent } from '../icon-button/icon-button.component';
 
 export interface SearchOption { id: number; name: string; accessibleLabel?: string; spriteUrl?: string; }
+const IME_KEY_CODE = 229;
 
 @Component({
 	selector: 'pb-search-combobox',
@@ -12,6 +13,7 @@ export interface SearchOption { id: number; name: string; accessibleLabel?: stri
 	styleUrl: './search-combobox.component.scss'
 })
 export class SearchComboboxComponent {
+	private readonly host = inject(ElementRef<HTMLElement>);
 	@Input({ required: true }) controlId = 'search';
 	@Input() label = '検索';
 	@Input() placeholder = '';
@@ -23,18 +25,30 @@ export class SearchComboboxComponent {
 	@Output() queryChange = new EventEmitter<string>();
 	@Output() optionSelected = new EventEmitter<number>();
 	@Output() submitted = new EventEmitter<void>();
+	@Output() compositionChange = new EventEmitter<boolean>();
 	@ViewChild('searchInput') input?: ElementRef<HTMLInputElement>;
 	open = false;
 	active = -1;
+	composing = false;
+	@HostListener('focusout', ['$event']) onFocusOut(event: FocusEvent): void {
+		if (!(event.relatedTarget instanceof Node) || !this.host.nativeElement.contains(event.relatedTarget)) {
+			this.open = false;
+			this.active = -1;
+		}
+	}
+	startComposition(): void { this.composing = true; this.compositionChange.emit(true); }
+	endComposition(value: string): void { this.composing = false; this.update(value); this.compositionChange.emit(false); }
 	get listId(): string { return this.controlId + '-candidates'; }
 	get showSuggestions(): boolean { return this.suggestionsEnabled && this.open && this.query.trim() !== '' && (this.selectedId === null || this.showSelectedOption); }
 	optionId(index: number): string { return this.controlId + '-candidate-' + index; }
 	update(value: string): void {
+		if (this.composing) return;
 		this.active = -1;
 		this.open = true;
 		this.queryChange.emit(value);
 	}
 	choose(option: SearchOption): void {
+		if (this.composing) return;
 		this.active = -1;
 		this.open = false;
 		this.optionSelected.emit(option.id);
@@ -42,7 +56,7 @@ export class SearchComboboxComponent {
 	}
 	clear(): void { this.update(''); this.input?.nativeElement.focus(); }
 	onKey(event: KeyboardEvent): void {
-		if (event.isComposing) return;
+		if (event.isComposing || this.composing || event.keyCode === IME_KEY_CODE) return;
 		if (event.key === 'Escape') {
 			if (this.showSuggestions) event.preventDefault();
 			this.open = false;

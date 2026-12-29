@@ -20,15 +20,18 @@ export class AudioService {
 	 * Load sound preference from localStorage
 	 */
 	private loadSoundPreference(): boolean {
-		const stored = localStorage.getItem(this.STORAGE_KEY);
-		return stored !== null ? stored === 'true' : true; // Default: enabled
+		try {
+			const stored = localStorage.getItem(this.STORAGE_KEY);
+			return stored !== null ? stored === 'true' : true;
+		} catch { return true; }
 	}
 
 	/**
 	 * Save sound preference to localStorage
 	 */
 	private saveSoundPreference(enabled: boolean): void {
-		localStorage.setItem(this.STORAGE_KEY, String(enabled));
+		try { localStorage.setItem(this.STORAGE_KEY, String(enabled)); }
+		catch { /* The sound setting still applies for this session. */ }
 	}
 
 	/**

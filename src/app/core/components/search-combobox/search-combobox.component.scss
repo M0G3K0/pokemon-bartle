@@ -76,3 +76,8 @@ input:focus-visible {
 	outline: var(--pb-focus-width) solid var(--pb-border-focus);
 	outline-offset: var(--pb-focus-offset);
 }
+
+.suggestions button:focus-visible {
+	outline: var(--pb-focus-width) solid var(--pb-border-focus);
+	outline-offset: calc(-1 * var(--pb-focus-width));
+}

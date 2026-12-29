@@ -3,9 +3,42 @@ import { provideRouter } from '@angular/router';
 import { PokemonGuessComponent, displayPokemonName } from './pokemon-guess.component';
 import { startGame, submitGuess } from './pokemon-guess';
 import { ClipboardService } from '../../core/services/clipboard.service';
+import { AudioService } from '../../core/services/audio.service';
 
 describe('PokemonGuessComponent', () => {
-	beforeEach(() => TestBed.configureTestingModule({ imports: [PokemonGuessComponent], providers: [provideRouter([])] }));
+	beforeEach(() => { localStorage.removeItem('pokemon-bartle:pokemon'); TestBed.configureTestingModule({ imports: [PokemonGuessComponent], providers: [provideRouter([])] }); });
+	it('restores exact form, history, difficulty and finished result without replaying sound', () => {
+		const first = TestBed.createComponent(PokemonGuessComponent);
+		const game = first.componentInstance;
+		const target = game.pool.find(item => item.name === 'ライチュウ（アローラのすがた）')!;
+		game.limit.set(10); game.state.set(startGame(target, 10, 1));
+		game.updateQuery('ポチエナ'); game.submit();
+		first.destroy();
+		const second = TestBed.createComponent(PokemonGuessComponent);
+		expect(second.componentInstance.state().answer.id).toBe(target.id);
+		expect(second.componentInstance.state().guesses[0].name).toBe('ポチエナ');
+		expect(second.componentInstance.limit()).toBe(10);
+		second.componentInstance.updateQuery(target.name); second.componentInstance.submit();
+		const share = second.componentInstance.getShareText();
+		second.destroy();
+		const sound = spyOn(TestBed.inject(AudioService), 'playWinSound');
+		const third = TestBed.createComponent(PokemonGuessComponent);
+		third.detectChanges();
+		expect(third.componentInstance.state().status).toBe('won');
+		expect(third.componentInstance.getShareText()).toBe(share);
+		expect(sound).not.toHaveBeenCalled();
+		expect((third.nativeElement.querySelector('pb-result-modal dialog') as HTMLDialogElement).open).toBeTrue();
+		third.destroy();
+	});
+	it('falls back safely for malformed, old or unknown saved data', () => {
+		for (const raw of ['{', JSON.stringify({ version: 0, data: {} }), JSON.stringify({ version: 1, data: { answerId: -1, guesses: [], limit: 6, status: 'playing', startedAt: 1, finishedAt: null } })]) {
+			localStorage.setItem('pokemon-bartle:pokemon', raw);
+			const fixture = TestBed.createComponent(PokemonGuessComponent);
+			expect(fixture.componentInstance.state().status).toBe('playing');
+			expect(fixture.componentInstance.state().guesses.length).toBe(0);
+			fixture.destroy();
+		}
+	});
 	it('requires a complete exact name and never reveals candidates', () => {
 		const fixture = TestBed.createComponent(PokemonGuessComponent);
 		const component = fixture.componentInstance;

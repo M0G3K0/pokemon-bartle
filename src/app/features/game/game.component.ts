@@ -17,6 +17,7 @@ import { IconComponent } from "../../core/components/icon/icon.component";
 import { TabsComponent } from '../../core/components/tabs/tabs.component';
 import { ChartZoomDirective } from './chart-zoom.directive';
 import { ClipboardService } from '../../core/services/clipboard.service';
+import { GameStorageService } from '../../core/services/game-storage.service';
 import { GAME_BRAND, GAME_NAMES, GAME_ROUTES, GAME_SHARE_ORIGIN } from '../../core/game-brand';
 import { GameCreditsComponent } from '../../core/components/game-credits/game-credits.component';
 import { CalloutComponent } from '../../core/components/callout/callout.component';
@@ -25,6 +26,7 @@ const MASTER_TURNS = 6;
 const NORMAL_TURNS = 10;
 const HISTORY_ROWS_PER_COLUMN = 5;
 const TOAST_DURATION_MS = 3000;
+const MAX_TYPES = 2;
 
 @Component({
   selector: 'pb-game',
@@ -53,6 +55,7 @@ const TOAST_DURATION_MS = 3000;
 export class GameComponent implements OnInit, OnDestroy {
   private gameEngine = inject(GameEngineService);
   private readonly clipboard = inject(ClipboardService);
+  private readonly storage = inject(GameStorageService);
   audioService = inject(AudioService);
   ngOnDestroy(): void { this.audioService.stopWinSound(); }
   private cdr = inject(ChangeDetectorRef);
@@ -159,6 +162,7 @@ export class GameComponent implements OnInit, OnDestroy {
   };
 
   chipStates: Record<string, 'none' | 'cross' | 'circle' | 'double-circle'> = {};
+  hasMemo(): boolean { return this.types.some(type => this.chipStates[type] !== 'none'); }
   getMemoLabel(type: PokemonType): string {
     const stateLabels = { none: '未記入', circle: '丸', 'double-circle': '二重丸', cross: 'バツ' };
     return this.typeLabels[type] + '、' + stateLabels[this.chipStates[type] ?? 'none'];
@@ -166,7 +170,56 @@ export class GameComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.initializeChipStates();
-    this.startGame();
+    if (!this.storage.read('type', value => this.restore(value) ? true : null)) this.startGame();
+  }
+
+  private save(): void {
+    this.storage.write('type', { difficulty: this.difficulty(), target: this.target, history: this.history.filter(item => item !== null), chipStates: this.chipStates, result: this.gameResult() });
+  }
+
+  private restore(value: unknown): boolean {
+    if (!value || typeof value !== 'object') return false;
+    const data = value as Record<string, unknown>;
+    const difficulty = this.difficultyOptions.find(option => option.id === data['difficulty'])?.id;
+    const target = data['target'];
+    const history = data['history'];
+    const memo = data['chipStates'];
+    if (!difficulty || !Array.isArray(target) || target.length < 1 || target.length > (difficulty === 'magikarp' ? 1 : MAX_TYPES) || new Set(target).size !== target.length || !target.every(type => this.types.includes(type))) return false;
+    const maximum = difficulty === 'garchomp' ? MASTER_TURNS : NORMAL_TURNS;
+    if (!Array.isArray(history) || history.length > maximum || !memo || typeof memo !== 'object') return false;
+    const memoStates = memo as Record<string, unknown>;
+    if (!this.types.every(type => ['none', 'cross', 'circle', 'double-circle'].includes(memoStates[type] as string))) return false;
+    let result: 'win' | 'lose' | null = null;
+    const restored: NonNullable<(typeof this.history)[number]>[] = [];
+    for (const entry of history) {
+      if (!entry || typeof entry !== 'object' || result) return false;
+      const item = entry as Record<string, unknown>;
+      if ((item['mode'] !== 'attack' && item['mode'] !== 'solve') || typeof item['type'] !== 'string') return false;
+      const types = item['type'].split('/') as PokemonType[];
+      if (!types.length || types.length > (item['mode'] === 'attack' ? 1 : MAX_TYPES) || new Set(types).size !== types.length || !types.every(type => this.types.includes(type))) return false;
+      if (item['mode'] === 'attack') {
+        const multiplier = this.gameEngine.calculateEffectiveness(types[0], target);
+        if (item['multiplier'] !== multiplier || item['outcome'] !== this.gameEngine.getEffectivenessLabel(multiplier)) return false;
+        restored.push({ mode: 'attack', type: item['type'], outcome: item['outcome'] as string, multiplier });
+      } else {
+        const outcome = this.gameEngine.checkSolution(types, target);
+        if (item['outcome'] !== outcome) return false;
+        restored.push({ mode: 'solve', type: item['type'], outcome });
+        if (outcome === '🟩') result = 'win';
+        else if (difficulty === 'garchomp') result = 'lose';
+      }
+    }
+    if (!result && restored.length === maximum) result = 'lose';
+    if (data['result'] !== result) return false;
+    this.difficulty.set(difficulty);
+    this.target = target;
+    this.history = [...restored, ...Array(maximum - restored.length).fill(null)];
+    this.currentTurn.set(result ? restored.length : restored.length + 1);
+    this.isGameOver.set(result !== null);
+    this.gameResult.set(result);
+    this.chipStates = Object.fromEntries(this.types.map(type => [type, memoStates[type]])) as typeof this.chipStates;
+    for (const item of restored) if (item.mode === 'attack') this.updateMemo(item.type as PokemonType, item.outcome);
+    return true;
   }
 
   initializeChipStates() {
@@ -198,6 +251,7 @@ export class GameComponent implements OnInit, OnDestroy {
     this.initializeChipStates();
 
     console.log('Game Started. Target:', this.target); // Debug
+    this.save();
   }
 
   // Settings Logic
@@ -216,6 +270,7 @@ export class GameComponent implements OnInit, OnDestroy {
   }
 
   applySettings() {
+    if (this.difficulty() === this.tempDifficulty()) { this.isSettingsOpen.set(false); return; }
     this.difficulty.set(this.tempDifficulty());
     this.activeHistoryTab.set('history');
     this.onCellLeave();
@@ -276,6 +331,7 @@ export class GameComponent implements OnInit, OnDestroy {
       ...this.chipStates,
       [type]: sequence[current] || 'circle'
     };
+    this.save();
   }
 
   updateStagingPreview() {
@@ -386,6 +442,7 @@ export class GameComponent implements OnInit, OnDestroy {
     this.selectedType2.set(null);
     this.stagingOutcome.set(null);
     this.stagingMultiplier.set(null);
+    this.save();
   }
 
   updateMemo(type: PokemonType, outcome: string) {

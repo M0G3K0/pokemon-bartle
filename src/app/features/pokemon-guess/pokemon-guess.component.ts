@@ -12,12 +12,13 @@ import { EffectivenessRowComponent } from '../../core/components/effectiveness-r
 import { SearchComboboxComponent } from '../../core/components/search-combobox/search-combobox.component';
 import { GameEngineService, PokemonType } from '../../core/services/game-engine.service';
 import { ClipboardService } from '../../core/services/clipboard.service';
+import { GameStorageService } from '../../core/services/game-storage.service';
 import { ToastComponent } from '../../core/components/toast/toast.component';
 import { GameCreditsComponent } from '../../core/components/game-credits/game-credits.component';
 import { CalloutComponent } from '../../core/components/callout/callout.component';
 import { GAME_BRAND, GAME_NAMES, GAME_ROUTES, GAME_SHARE_ORIGIN } from '../../core/game-brand';
 import data from './pokemon-candidate.json';
-import { Colour, GAME_LIMITS, Pokemon, choosePokemon, effectivenessHints, judgeGuess, startGame, submitGuess } from './pokemon-guess';
+import { Colour, GAME_LIMITS, GameState, Pokemon, choosePokemon, effectivenessHints, judgeGuess, startGame, submitGuess } from './pokemon-guess';
 
 const QUADRUPLE = 4;
 const DOUBLE = 2;
@@ -69,6 +70,7 @@ export class PokemonGuessComponent implements OnDestroy {
 	private readonly engine = inject(GameEngineService);
 	private readonly audio = inject(AudioService);
 	private readonly clipboard = inject(ClipboardService);
+	private readonly storage = inject(GameStorageService);
 	readonly toastMessage = signal<string | null>(null);
 	readonly toastType = signal<'success' | 'error'>('success');
 	readonly pool = data as Pokemon[];
@@ -99,8 +101,9 @@ export class PokemonGuessComponent implements OnDestroy {
 		return guess && answer ? [{ ...example, guess, answer, result: judgeGuess(answer, guess) }] : [];
 	});
 	readonly limit = signal<typeof GAME_LIMITS[number]>(GAME_LIMITS[0]);
-	readonly state = signal(startGame(choosePokemon(this.pool), this.limit(), Date.now()));
+	readonly state = signal(this.initialState());
 	readonly query = signal('');
+	readonly composing = signal(false);
 	readonly settingsOpen = signal(false);
 	readonly helpOpen = signal(false);
 	readonly missingSprites = signal<ReadonlySet<number>>(new Set<number>());
@@ -158,6 +161,31 @@ export class PokemonGuessComponent implements OnDestroy {
 	});
 	readonly judge = judgeGuess;
 	readonly displayName = displayPokemonName;
+	private initialState(): GameState {
+		const restored = this.storage.read('pokemon', value => this.restore(value));
+		const state = restored ?? startGame(choosePokemon(this.pool), this.limit(), Date.now());
+		this.limit.set(state.limit);
+		this.save(state);
+		return state;
+	}
+	private restore(value: unknown): GameState | null {
+		if (!value || typeof value !== 'object') return null;
+		const data = value as Record<string, unknown>;
+		if ((data['limit'] !== GAME_LIMITS[0] && data['limit'] !== GAME_LIMITS[1]) || !Array.isArray(data['guesses']) || typeof data['startedAt'] !== 'number' || !Number.isFinite(data['startedAt']) || data['startedAt'] < 0 || (data['finishedAt'] !== null && (typeof data['finishedAt'] !== 'number' || !Number.isFinite(data['finishedAt']) || data['finishedAt'] < data['startedAt']))) return null;
+		const answer = this.pool.find(item => item.id === data['answerId']);
+		if (!answer) return null;
+		let state = startGame(answer, data['limit'], data['startedAt'] as number);
+		for (const id of data['guesses']) {
+			const guess = this.pool.find(item => item.id === id);
+			if (!guess || state.status !== 'playing' || state.guesses.some(item => item.id === id)) return null;
+			state = submitGuess(state, guess, data['finishedAt'] as number ?? state.startedAt);
+		}
+		if (state.status !== data['status'] || (state.status === 'playing') !== (data['finishedAt'] === null)) return null;
+		return state;
+	}
+	private save(state: GameState): void {
+		this.storage.write('pokemon', { answerId: state.answer.id, guesses: state.guesses.map(item => item.id), limit: state.limit, status: state.status, startedAt: state.startedAt, finishedAt: state.finishedAt });
+	}
 	markSpriteMissing(id: number): void {
 		this.missingSprites.update(ids => new Set([...ids, id]));
 	}
@@ -183,6 +211,7 @@ export class PokemonGuessComponent implements OnDestroy {
 		this.audio.stopWinSound();
 		this.toastMessage.set(null);
 		this.state.set(startGame(choosePokemon(this.pool), this.limit(), Date.now()));
+		this.save(this.state());
 		this.updateQuery('');
 		this.announcement.set('新しい問題を始めました');
 		this.focus('search');
@@ -204,6 +233,7 @@ export class PokemonGuessComponent implements OnDestroy {
 		this.toastMessage.set(copied ? '🎉 コピーしました！' : 'コピーに失敗しました');
 	}
 	submit(): void {
+		if (this.composing()) return;
 		const selected = this.matches().find(item => item.id === this.selection());
 		if (!selected) return;
 		this.submitPokemon(selected);
@@ -211,6 +241,7 @@ export class PokemonGuessComponent implements OnDestroy {
 	private submitPokemon(selected: Pokemon): void {
 		if (this.state().status !== 'playing' || this.state().guesses.some(item => item.id === selected.id)) return;
 		this.state.update(state => submitGuess(state, selected, Date.now()));
+		this.save(this.state());
 		this.updateQuery('');
 		const state = this.state();
 		if (state.status === 'playing') {

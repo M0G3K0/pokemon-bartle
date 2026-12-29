@@ -2,6 +2,41 @@ import { TestBed } from '@angular/core/testing';
 import { SearchComboboxComponent } from './search-combobox.component';
 
 describe('SearchComboboxComponent', () => {
+	it('does not emit or submit partial IME composition and commits the final value', () => {
+		const fixture = TestBed.createComponent(SearchComboboxComponent);
+		fixture.componentRef.setInput('query', 'えねこ');
+		fixture.componentRef.setInput('selectedId', 1);
+		fixture.detectChanges();
+		const component = fixture.componentInstance;
+		spyOn(component.queryChange, 'emit'); spyOn(component.submitted, 'emit');
+		const input = fixture.nativeElement.querySelector('input') as HTMLInputElement;
+		input.dispatchEvent(new CompositionEvent('compositionstart'));
+		input.value = 'えねころろ'; input.dispatchEvent(new Event('input'));
+		fixture.detectChanges();
+		expect(input.value).toBe('えねころろ');
+		expect(component.queryChange.emit).not.toHaveBeenCalled();
+		input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', isComposing: true }));
+		expect(component.submitted.emit).not.toHaveBeenCalled();
+		input.dispatchEvent(new CompositionEvent('compositionend'));
+		expect(component.queryChange.emit).toHaveBeenCalledWith('えねころろ');
+		input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+		expect(component.submitted.emit).toHaveBeenCalled();
+		fixture.destroy();
+	});
+	it('keeps the list open when focus moves from input to a candidate', () => {
+		const fixture = TestBed.createComponent(SearchComboboxComponent);
+		fixture.componentRef.setInput('query', 'ウパー');
+		fixture.componentRef.setInput('options', [{ id: 1, name: '通常' }, { id: 2, name: 'パルデア' }]);
+		fixture.detectChanges();
+		const input = fixture.nativeElement.querySelector('input') as HTMLInputElement;
+		input.focus(); fixture.detectChanges();
+		const option = fixture.nativeElement.querySelector('[role="option"]') as HTMLButtonElement;
+		expect(option.tabIndex).toBe(0);
+		input.dispatchEvent(new FocusEvent('focusout', { relatedTarget: option, bubbles: true }));
+		fixture.detectChanges();
+		expect(fixture.nativeElement.querySelectorAll('[role="option"]').length).toBe(2);
+		fixture.destroy();
+	});
 	it('moves through options and emits a selection using the keyboard', () => {
 		const fixture = TestBed.createComponent(SearchComboboxComponent);
 		fixture.componentRef.setInput('controlId', 'test-search');
@@ -21,7 +56,7 @@ describe('SearchComboboxComponent', () => {
 		fixture.destroy();
 	});
 
-	it('does not expose suggestions or combobox semantics in exact-entry mode', () => {
+	it('does not expose suggestions in exact-entry mode', () => {
 		const fixture = TestBed.createComponent(SearchComboboxComponent);
 		fixture.componentRef.setInput('controlId', 'exact-search');
 		fixture.componentRef.setInput('query', 'ぴか');
@@ -33,7 +68,8 @@ describe('SearchComboboxComponent', () => {
 		input.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown' }));
 		fixture.detectChanges();
 		expect(fixture.nativeElement.querySelector('[role="listbox"]')).toBeNull();
-		expect(input.getAttribute('role')).toBeNull();
+		expect(input.getAttribute('role')).toBe('combobox');
+		expect(input.getAttribute('aria-expanded')).toBe('false');
 		const clear = fixture.nativeElement.querySelector('pb-icon-button.clear-search');
 		expect(clear.classList.contains('circle')).toBeTrue();
 		spyOn(fixture.componentInstance.queryChange, 'emit');

@@ -437,8 +437,9 @@
 	</div>
 </pb-modal>
 
-<pb-difficulty-settings [isOpen]="isSettingsOpen()" [options]="difficultyOptions" [selectedId]="tempDifficulty()"
-	(optionSelected)="selectDifficulty($event)" (cancelled)="cancelSettings()" (applied)="applySettings()"></pb-difficulty-settings>
+<pb-difficulty-settings [isOpen]="isSettingsOpen()" [options]="difficultyOptions" [selectedId]="tempDifficulty()" [currentId]="difficulty()"
+	[hasProgress]="currentTurn() > 1 || isGameOver() || hasMemo()"
+	(optionSelected)="selectDifficulty($event)" (cancelled)="cancelSettings()" (applied)="applySettings()" (resetRequested)="cancelSettings(); startGame()"></pb-difficulty-settings>
 
 <!-- Result Modal -->
 <pb-result-modal [isOpen]="isGameOver()" [won]="gameResult() === 'win'" [shareEnabled]="true"

@@ -8,6 +8,7 @@ describe('GameComponent', () => {
   let fixture: ComponentFixture<GameComponent>;
 
   beforeEach(async () => {
+    localStorage.removeItem('pokemon-bartle:type');
     await TestBed.configureTestingModule({
       imports: [GameComponent],
       providers: [provideRouter([])]
@@ -17,6 +18,23 @@ describe('GameComponent', () => {
     fixture = TestBed.createComponent(GameComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
+  });
+
+  it('restores the target, history, difficulty and manual memo and retains them on unchanged apply', () => {
+    component.target = ['fire'];
+    component.selectType('water'); component.submitAction(); component.toggleChipState('grass');
+    const history = component.history.filter(Boolean);
+    fixture.destroy();
+    const restored = TestBed.createComponent(GameComponent);
+    restored.detectChanges();
+    const game = restored.componentInstance;
+    expect(game.target).toEqual(['fire']);
+    expect(game.history.filter(Boolean)).toEqual(history);
+    expect(game.chipStates['grass']).toBe('circle');
+    game.tempDifficulty.set(game.difficulty()); game.applySettings();
+    expect(game.history.filter(Boolean)).toEqual(history);
+    expect(game.chipStates['grass']).toBe('circle');
+    restored.destroy();
   });
 
   it('should create', () => {

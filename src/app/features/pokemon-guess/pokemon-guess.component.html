@@ -46,8 +46,8 @@
 		<section class="answer" aria-label="ポケモンを回答">
 			<pb-search-combobox controlId="search" label="ポケモン名" placeholder="ポケモン名" [query]="query()"
 				[suggestionsEnabled]="answerOptions().length > 0" [showSelectedOption]="true" [options]="answerOptions()" [selectedId]="selection()" (queryChange)="updateQuery($event)"
-				(optionSelected)="chooseAnswer($event)" (submitted)="submit()"></pb-search-combobox>
-			<button pb-button type="button" data-track-name="submit-pokemon-guess" [attr.disabled]="selection() === null ? '' : null" (click)="submit()">決定</button>
+				(optionSelected)="chooseAnswer($event)" (submitted)="submit()" (compositionChange)="composing.set($event)"></pb-search-combobox>
+			<button pb-button type="button" data-track-name="submit-pokemon-guess" [attr.disabled]="selection() === null || composing() ? '' : null" (click)="submit()">決定</button>
 		</section>
 	}
 </div>
@@ -121,4 +121,5 @@
 	</div>
 </pb-modal>
 <pb-difficulty-settings [isOpen]="settingsOpen()" [options]="difficultyOptions" [selectedId]="'' + pendingLimit()"
-	(optionSelected)="selectDifficulty($event)" (cancelled)="settingsOpen.set(false)" (applied)="applySettings()"></pb-difficulty-settings>
+	[currentId]="'' + limit()" [hasProgress]="state().guesses.length > 0"
+	(optionSelected)="selectDifficulty($event)" (cancelled)="settingsOpen.set(false)" (applied)="applySettings()" (resetRequested)="settingsOpen.set(false); next()"></pb-difficulty-settings>
