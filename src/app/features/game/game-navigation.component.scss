@@ -49,7 +49,11 @@
 
 .type-keyboard { gap: var(--pb-spacing-sm); }
 
-.game-content { gap: var(--pb-spacing-lg); }
+.game-content {
+	max-width: var(--pb-game-content-max-width);
+	padding: var(--pb-game-content-padding);
+	gap: var(--pb-spacing-lg);
+}
 .control-area { gap: var(--pb-spacing-sm); }
 
 .type-keyboard .type-chip:focus-visible,

@@ -11,9 +11,9 @@
 	min-height: 0;
 	gap: var(--pb-spacing-md);
 	width: 100%;
-	max-width: 46rem;
+	max-width: var(--pb-game-content-max-width);
 	margin: 0 auto;
-	padding: var(--pb-spacing-md);
+	padding: var(--pb-game-content-padding);
 	color: var(--pb-text-primary);
 }
 

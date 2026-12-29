@@ -4,6 +4,10 @@
 // ============================================
 
 :root {
+	// Shared game board layout
+	--pb-game-content-max-width: 28rem;
+	--pb-game-content-padding: var(--pb-spacing-sm);
+
 	// ----------------------------------------
 	// Button Component - Primary
 	// ----------------------------------------
@@ -69,4 +73,8 @@
 	--pb-input-font-size: var(--pb-font-size-body-md);
 	--pb-input-font-size-touch: 1rem;
 	--pb-control-height: calc(var(--pb-spacing-2xl) + var(--pb-spacing-sm));
+}
+
+@media (width <= 360px) {
+	:root { --pb-game-content-padding: var(--pb-spacing-xs); }
 }
