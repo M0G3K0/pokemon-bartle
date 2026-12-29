@@ -14,6 +14,7 @@ export class TypeIconComponent {
   }
 
   @Input() size: 's' | 'm' = 's';
+  @Input() darkIcon = false;
 
   private _type = signal<string>('normal');
   // Image URL computing

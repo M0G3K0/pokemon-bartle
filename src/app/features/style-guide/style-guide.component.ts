@@ -12,6 +12,9 @@ import { CatalogItemComponent } from '../../core/components/catalog-item/catalog
 import { LayoutComponent } from '../../core/components/layout/layout.component';
 import { ButtonComponent } from '../../core/components/button/button.component';
 import { ModalComponent } from '../../core/components/modal/modal.component';
+import { FeedbackCellComponent } from '../../core/components/feedback-cell/feedback-cell.component';
+import { EffectivenessRowComponent } from '../../core/components/effectiveness-row/effectiveness-row.component';
+import { FormFieldComponent } from '../../core/components/form-field/form-field.component';
 import { LucideAngularModule, Settings, HelpCircle, Share2, Info } from 'lucide-angular';
 import { SemanticColors, RadiusScale, SpacingScale, ZIndexScale } from '../../../design-system/tokens';
 
@@ -49,7 +52,10 @@ interface LabelChipItem {
 		SubSectionHeaderComponent,
 		CatalogItemComponent,
 		LayoutComponent,
-		ModalComponent
+		ModalComponent,
+		FeedbackCellComponent,
+		EffectivenessRowComponent,
+		FormFieldComponent
 	],
 	templateUrl: './style-guide.component.html',
 	styleUrl: './style-guide.component.css'
@@ -104,6 +110,7 @@ export class StyleGuideComponent {
 		'rock', 'ghost', 'dragon', 'dark', 'steel', 'fairy'
 	];
 
+	// eslint-disable-next-line @typescript-eslint/no-magic-numbers -- Named color-scale stops are data.
 	primitiveScales = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950];
 
 	typeTranslations: Record<string, string> = {

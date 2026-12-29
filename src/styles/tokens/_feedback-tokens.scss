@@ -1,0 +1,6 @@
+// Guess feedback is separate from game win/lose colors.
+:root {
+	--pb-feedback-match-bg: var(--pb-color-win-100);
+	--pb-feedback-near-bg: #fef3c7;
+	--pb-feedback-miss-bg: var(--pb-color-gray-100);
+}

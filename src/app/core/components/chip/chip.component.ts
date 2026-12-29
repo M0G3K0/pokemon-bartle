@@ -1,6 +1,8 @@
-import { Component, Input, signal, Output, EventEmitter } from '@angular/core';
+import { Component, ElementRef, inject, Input, signal, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TypeIconComponent } from '../type-icon/type-icon.component';
+
+const LIGHT_TYPES = new Set(['normal', 'fire', 'water', 'electric', 'grass', 'ice', 'ground', 'flying', 'psychic', 'bug', 'rock', 'steel', 'fairy']);
 
 @Component({
 	selector: 'pb-label-chip, button[pb-action-chip]',
@@ -12,10 +14,13 @@ import { TypeIconComponent } from '../type-icon/type-icon.component';
 		'[class]': 'hostClasses',
 		'[style.background-color]': 'typeBackgroundColor',
 		'[style.color]': 'typeTextColor',
+		'[attr.aria-label]': 'iconOnly ? label || getType() : null',
+		'[attr.role]': 'iconOnly && !isButton ? "img" : null',
 		'(click)': 'handleClick($event)'
 	}
 })
 export class ChipComponent {
+	private readonly element = inject(ElementRef<HTMLElement>);
 	@Input() label = '';
 	@Input() withIcon = false;
 	@Input() iconOnly = false;
@@ -44,8 +49,11 @@ export class ChipComponent {
 	}
 
 	get typeTextColor(): string {
-		return this._type() ? '#ffffff' : 'var(--pb-color-gray-800)';
+		return this.usesDarkForeground ? 'var(--pb-color-gray-950)' : this._type() ? '#ffffff' : 'var(--pb-color-gray-800)';
 	}
+
+	get usesDarkForeground(): boolean { return LIGHT_TYPES.has(this._type() ?? ''); }
+	get isButton(): boolean { return this.element.nativeElement.tagName === 'BUTTON'; }
 
 	handleClick(event: Event) {
 		const target = event.currentTarget as HTMLElement;

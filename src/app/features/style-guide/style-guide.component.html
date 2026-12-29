@@ -374,6 +374,19 @@
 		</pb-layout>
 	</section>
 
+	<section aria-labelledby="guess-components">
+		<h2 id="guess-components">推理ゲームの共通部品</h2>
+		<pb-card padding="md">
+			<pb-effectiveness-row [multiplier]="2"><pb-label-chip type="dark" label="あく" [iconOnly]="true"></pb-label-chip></pb-effectiveness-row>
+			<pb-feedback-cell state="green" label="世代" value="8"></pb-feedback-cell>
+			<pb-feedback-cell state="yellow" label="合計種族値" value="220" direction="up"></pb-feedback-cell>
+			<pb-feedback-cell state="gray" label="タイプ" value="ほのお"></pb-feedback-cell>
+			<pb-form-field controlId="guide-search" label="名前を検索" hint="名前の一部を入力">
+				<input id="guide-search" type="search" aria-describedby="guide-search-hint">
+			</pb-form-field>
+		</pb-card>
+	</section>
+
 	<pb-modal [isOpen]="isModalOpen" [title]="dialogText.exampleTitle" [showFooter]="true"
 		(close)="isModalOpen = false">
 		<p class="mb-lg">{{ dialogText.exampleBody1 }}</p>
