@@ -20,4 +20,11 @@ describe('GameComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('keeps the same turn limits for standard and master difficulties', () => {
+    component.difficulty.set('arcanine');
+    expect(component.maxTurns()).toBe(10);
+    component.difficulty.set('garchomp');
+    expect(component.maxTurns()).toBe(6);
+  });
 });

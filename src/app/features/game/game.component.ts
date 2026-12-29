@@ -16,6 +16,10 @@ import { IconComponent } from "../../core/components/icon/icon.component";
 import { SwitchComponent } from '../../core/components/switch/switch.component';
 import { TabsComponent } from '../../core/components/tabs/tabs.component';
 
+const MASTER_TURNS = 6;
+const NORMAL_TURNS = 10;
+const HISTORY_ROWS_PER_COLUMN = 5;
+const TOAST_DURATION_MS = 3000;
 
 @Component({
   selector: 'pb-game',
@@ -65,7 +69,7 @@ export class GameComponent implements OnInit {
 
   // Turn State
   currentTurn = signal(1);
-  maxTurns = computed(() => this.difficulty() === 'garchomp' ? 6 : 10);
+  maxTurns = computed(() => this.difficulty() === 'garchomp' ? MASTER_TURNS : NORMAL_TURNS);
   isGameOver = signal(false);
   gameResult = signal<'win' | 'lose' | null>(null);
 
@@ -442,9 +446,9 @@ export class GameComponent implements OnInit {
 
     const rows = [];
     // We always have 5 rows visually (grid-rows-5)
-    for (let i = 0; i < 5; i++) {
+    for (let i = 0; i < HISTORY_ROWS_PER_COLUMN; i++) {
       const left = this.history[i];
-      const right = this.history[i + 5];
+      const right = this.history[i + HISTORY_ROWS_PER_COLUMN];
 
       if (!left) break; // Optimization
 
@@ -528,7 +532,7 @@ export class GameComponent implements OnInit {
     setTimeout(() => {
       this.toastMessage.set(null);
       this.cdr.detectChanges();
-    }, 3000);
+    }, TOAST_DURATION_MS);
   }
 
   getTypeShortLabel(type: PokemonType): string {

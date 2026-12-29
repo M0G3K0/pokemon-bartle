@@ -1,5 +1,9 @@
 import { Injectable } from '@angular/core';
 
+const TYPE_CONFIGURATION_COUNT = 171;
+const SINGLE_TYPE_COUNT = 18;
+const CRITICAL_MULTIPLIER = 4;
+
 export type PokemonType =
 	'normal' | 'fire' | 'water' | 'electric' | 'grass' | 'ice' |
 	'fighting' | 'poison' | 'ground' | 'flying' | 'psychic' | 'bug' |
@@ -53,9 +57,9 @@ export class GameEngineService {
 		// Pick strictly from the 171 pool to be uniform
 		// 18 single, 153 dual. Total 171.
 		// Index 0-170.
-		const index = Math.floor(Math.random() * 171);
+		const index = Math.floor(Math.random() * TYPE_CONFIGURATION_COUNT);
 
-		if (index < 18) {
+		if (index < SINGLE_TYPE_COUNT) {
 			// Single types
 			return [ALL_TYPES[index]];
 		} else {
@@ -95,7 +99,7 @@ export class GameEngineService {
 	getEffectivenessLabel(multiplier: number): 'critical' | 'effective' | 'neutral' | 'resisted' | 'immune' {
 		if (multiplier === 0) return 'immune';
 		if (multiplier > 1.0) {
-			return multiplier >= 4 ? 'critical' : 'effective'; // Standard logic usually treats >1 as effective, but spec has 'Critical' for x4.
+			return multiplier >= CRITICAL_MULTIPLIER ? 'critical' : 'effective'; // Standard logic usually treats >1 as effective, but spec has 'Critical' for x4.
 		}
 		if (multiplier < 1.0) return 'resisted';
 		return 'neutral';
