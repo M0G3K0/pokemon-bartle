@@ -24,16 +24,7 @@ input[type='text'] {
 	top: 50%;
 	right: var(--pb-spacing-xs);
 	transform: translateY(-50%);
-	width: 32px;
-	height: 32px;
-	display: grid;
-	place-items: center;
-	color: var(--pb-text-secondary);
-	border-radius: var(--pb-radius-sm);
-	cursor: pointer;
 }
-
-.clear-search:hover { background: var(--pb-background-subtle); }
 
 .suggestions {
 	position: absolute;
@@ -55,13 +46,30 @@ input[type='text'] {
 	min-height: 40px;
 	padding: var(--pb-spacing-sm) var(--pb-spacing-md);
 	text-align: left;
+	font-family: var(--pb-font-sans);
+	font-size: var(--pb-font-size-body-sm);
+	line-height: var(--pb-line-height-relaxed);
 }
 
 .suggestions button { cursor: pointer; }
+
+.suggestions button.with-sprite {
+	display: flex;
+	align-items: center;
+	gap: var(--pb-spacing-sm);
+	padding-block: var(--pb-spacing-xs);
+}
+
+.suggestions button img {
+	flex: none;
+	object-fit: contain;
+	image-rendering: pixelated;
+}
+
 .suggestions button:hover, .suggestions button[aria-selected='true'] { background: var(--pb-background-subtle); }
 .no-match { color: var(--pb-text-secondary); }
 
-input:focus-visible, .clear-search:focus-visible {
+input:focus-visible {
 	outline: var(--pb-focus-width) solid var(--pb-border-focus);
 	outline-offset: var(--pb-focus-offset);
 }

@@ -11,6 +11,7 @@
 	align-items: center;
 	justify-content: center;
 	gap: var(--pb-spacing-sm);
+
 	/* 8px - Default spacing */
 	white-space: nowrap;
 
@@ -43,8 +44,8 @@ button:host {
 	}
 
 	&:focus-visible {
-		outline: 2px solid var(--pb-border-focus);
-		outline-offset: 2px;
+		outline: var(--pb-focus-width) solid var(--pb-border-focus);
+		outline-offset: var(--pb-focus-offset);
 	}
 }
 
@@ -56,9 +57,11 @@ button:host {
 :host.size-m {
 	height: 40px;
 	font-size: var(--pb-font-size-body-md);
+
 	/* 14px */
 	line-height: var(--pb-line-height-relaxed);
 	padding: 0 var(--pb-spacing-lg);
+
 	/* 16px */
 }
 
@@ -71,11 +74,14 @@ button:host {
 :host.size-s {
 	height: 24px;
 	font-size: var(--pb-font-size-body-sm);
+
 	/* 12px */
 	line-height: var(--pb-line-height-relaxed);
 	padding: 0 var(--pb-spacing-sm);
+
 	/* 8px */
 	gap: var(--pb-spacing-xs);
+
 	/* 4px - Tighter spacing for small size */
 }
 
@@ -88,10 +94,12 @@ button:host {
 :host.size-xs {
 	height: 20px;
 	font-size: var(--pb-font-size-body-xs);
+
 	/* 10px */
 	line-height: var(--pb-line-height-relaxed);
 	padding: 0 6px;
 	gap: var(--pb-spacing-xs);
+
 	/* 4px */
 }
 

@@ -15,3 +15,16 @@
 	height: 100%;
 	display: block;
 }
+
+:host(.battle-effective),
+:host(.battle-neutral),
+:host(.battle-resisted),
+:host(.battle-immune) {
+	mask: var(--pb-icon-mask) center / contain no-repeat;
+	.icon-img { opacity: 0; }
+}
+
+:host(.battle-effective) { background-color: var(--pb-battle-effective); }
+:host(.battle-neutral) { background-color: var(--pb-battle-neutral); }
+:host(.battle-resisted) { background-color: var(--pb-battle-resisted); }
+:host(.battle-immune) { background-color: var(--pb-battle-immune); }

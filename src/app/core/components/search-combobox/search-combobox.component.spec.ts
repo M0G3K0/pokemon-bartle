@@ -20,4 +20,25 @@ describe('SearchComboboxComponent', () => {
 		expect(component.optionSelected.emit).toHaveBeenCalledWith(2);
 		fixture.destroy();
 	});
+
+	it('does not expose suggestions or combobox semantics in exact-entry mode', () => {
+		const fixture = TestBed.createComponent(SearchComboboxComponent);
+		fixture.componentRef.setInput('controlId', 'exact-search');
+		fixture.componentRef.setInput('query', 'ぴか');
+		fixture.componentRef.setInput('options', [{ id: 1, name: 'ピカチュウ' }]);
+		fixture.componentRef.setInput('suggestionsEnabled', false);
+		fixture.detectChanges();
+		const input = fixture.nativeElement.querySelector('input') as HTMLInputElement;
+		input.focus();
+		input.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown' }));
+		fixture.detectChanges();
+		expect(fixture.nativeElement.querySelector('[role="listbox"]')).toBeNull();
+		expect(input.getAttribute('role')).toBeNull();
+		const clear = fixture.nativeElement.querySelector('pb-icon-button.clear-search');
+		expect(clear.classList.contains('circle')).toBeTrue();
+		spyOn(fixture.componentInstance.queryChange, 'emit');
+		clear.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+		expect(fixture.componentInstance.queryChange.emit).toHaveBeenCalledWith('');
+		fixture.destroy();
+	});
 });

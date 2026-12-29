@@ -68,7 +68,8 @@ h2 {
 }
 
 .preview {
-	display: flex;
+	display: grid;
+	grid-template-columns: 92px 20px 68px;
 	align-items: center;
 	justify-content: center;
 	gap: var(--pb-spacing-sm);
@@ -83,15 +84,10 @@ h2 {
 	.preview { gap: var(--pb-spacing-lg); }
 }
 
-.preview-types, .preview-target {
+.preview-target {
 	display: flex;
 	align-items: center;
 	gap: var(--pb-spacing-xs);
-}
-
-.attack-symbol {
-	font-size: 32px;
-	line-height: 1;
 }
 
 .preview-target {
@@ -114,6 +110,12 @@ h2 {
 	width: 32px;
 	font-size: var(--pb-font-size-body-xs);
 	text-align: right;
+}
+
+.preview-verdict {
+	display: flex;
+	width: 32px;
+	justify-content: flex-end;
 }
 
 .mystery {

@@ -15,9 +15,10 @@ import { IconComponent } from '../../core/components/icon/icon.component';
 				[class.pressed]="pressedGame() === 'bartle'" (pointerdown)="beginPress($event, 'bartle')" (pointerup)="endPress()" (pointercancel)="endPress()" (pointerleave)="endPress()">
 				<pb-card padding="md"><div class="choice-title"><h2>タイプを当てる</h2><pb-icon class="choice-arrow" name="chevron-right" size="md" aria-hidden="true"></pb-icon></div>
 					<div class="preview" aria-hidden="true">
-						<div class="preview-types"><span class="attack-symbol">⚔️</span><pb-label-chip type="fire" label="ほのお" [iconOnly]="true" size="touch"></pb-label-chip></div>
-						<pb-icon name="chevron-right" size="sm"></pb-icon>
-						<pb-icon name="battle-effective" size="lg"></pb-icon>
+						<div class="preview-hints">
+							<div><span class="preview-verdict"><pb-icon name="battle-neutral" size="sm"></pb-icon></span><pb-label-chip type="fire" label="ほのお" [iconOnly]="true" size="s"></pb-label-chip></div>
+							<div><span class="preview-verdict"><pb-icon name="battle-effective" size="sm"></pb-icon></span><pb-label-chip type="ground" label="じめん" [iconOnly]="true" size="s"></pb-label-chip></div>
+						</div>
 						<pb-icon name="chevron-right" size="md"></pb-icon>
 						<div class="preview-target"><span class="mystery">?</span></div>
 					</div>

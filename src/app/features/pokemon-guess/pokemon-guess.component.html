@@ -44,9 +44,9 @@
 	</section>
 	@if (state().status === 'playing') {
 		<section class="answer" aria-label="ポケモンを回答">
-			<pb-search-combobox controlId="search" label="名前や姿を検索" placeholder="ポケモン名" [query]="query()"
-				[options]="searchOptions()" [selectedId]="selection()" (queryChange)="updateQuery($event)"
-				(optionSelected)="chooseSuggestion($event)" (submitted)="submit()"></pb-search-combobox>
+			<pb-search-combobox controlId="search" label="ポケモン名" placeholder="ポケモン名" [query]="query()"
+				[suggestionsEnabled]="formOptions().length > 0" [options]="formOptions()" [selectedId]="selection()" (queryChange)="updateQuery($event)"
+				(optionSelected)="chooseForm($event)" (submitted)="submit()"></pb-search-combobox>
 			<button pb-button type="button" data-track-name="submit-pokemon-guess" [attr.disabled]="selection() === null ? '' : null" (click)="submit()">決定</button>
 		</section>
 	}
@@ -76,13 +76,26 @@
 		</div>
 		<div class="help-example">
 			<strong>e.g.) ポチエナ</strong>
-			<div class="help-feedback">
-				<div><span>世代</span><pb-feedback-cell label="世代" state="gray" value="3" direction="up"></pb-feedback-cell></div>
-				<div><span>合計</span><pb-feedback-cell label="合計種族値" state="yellow" value="220" direction="up"></pb-feedback-cell></div>
-				<div><span>タイプ1</span><pb-feedback-cell label="タイプ1" state="green" value="あく" iconType="dark"></pb-feedback-cell></div>
-				<div><span>タイプ2</span><pb-feedback-cell label="タイプ2" state="green" value="なし"></pb-feedback-cell></div>
-				<div><span>段階</span><pb-feedback-cell label="進化段階" state="green" value="1"></pb-feedback-cell></div>
-			</div>
+			<pb-card padding="none">
+				<table aria-label="ポチエナの回答例">
+					<colgroup><col class="pokemon-column"><col span="5"></colgroup>
+					<thead><tr><th scope="col">ポケモン</th><th scope="col">世代</th><th scope="col">合計</th><th scope="col">タイプ1</th><th scope="col">タイプ2</th><th scope="col">段階</th></tr></thead>
+					<tbody><tr class="example-row">
+						<th scope="row" class="pokemon-cell">
+							@if (missingSprites().has(261)) {
+								<span class="sprite-fallback">ポチエナ</span>
+							} @else {
+								<img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/261.png" alt="ポチエナ" width="64" height="64" loading="lazy" referrerpolicy="no-referrer" (error)="markSpriteMissing(261)">
+							}
+						</th>
+						<td><pb-feedback-cell [tableCell]="true" label="世代" state="gray" value="3" direction="up"></pb-feedback-cell></td>
+						<td><pb-feedback-cell [tableCell]="true" label="合計種族値" state="yellow" value="220" direction="up"></pb-feedback-cell></td>
+						<td><pb-feedback-cell [tableCell]="true" label="タイプ1" state="green" value="あく" iconType="dark"></pb-feedback-cell></td>
+						<td><pb-feedback-cell [tableCell]="true" label="タイプ2" state="green" value="なし"></pb-feedback-cell></td>
+						<td><pb-feedback-cell [tableCell]="true" label="進化段階" state="green" value="1"></pb-feedback-cell></td>
+					</tr></tbody>
+				</table>
+			</pb-card>
 			<p><strong>意味：</strong> 相手は第3世代より後に登場し、合計種族値は220より少し大きい、進化前のあく単タイプです。</p>
 			<div class="help-callout help-legend">
 				<div><span class="help-swatch match"></span><strong>一致</strong><span>正解と同じ</span></div>
@@ -92,7 +105,7 @@
 			</div>
 		</div>
 		<h3 class="help-section-heading">補足ルール</h3>
-		<ul><li>世代と進化段階は差1、合計種族値は差1〜50が「近い」判定です。</li><li>タイプの順番が違う場合は「近い」判定です。全て一致しても別のポケモンや姿は不正解です。</li><li>相性が等倍のタイプは表示しません。特性や持ち物は考慮しません。</li></ul>
+		<ul><li>名前はひらがな・カタカナで入力できます。複数の姿があるポケモンは、名前を入力してから姿を選べます。姿まで直接入力することもできます。</li><li>世代と進化段階は差1、合計種族値は差1〜50が「近い」判定です。</li><li>タイプの順番が違う場合は「近い」判定です。全て一致しても別のポケモンや姿は不正解です。</li><li>相性が等倍のタイプは表示しません。特性や持ち物は考慮しません。</li></ul>
 		<div class="help-callout"><h3>難易度による違い</h3><p><strong>ピチュー級：</strong>10回以内に正解。<br><strong>ウインディ級：</strong>6回以内に正解。</p></div>
 	</div>
 </pb-modal>

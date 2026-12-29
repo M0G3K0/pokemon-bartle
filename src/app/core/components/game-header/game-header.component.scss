@@ -46,28 +46,81 @@
 	top: calc(var(--pb-menu-top) + var(--pb-spacing-xs));
 	left: var(--pb-menu-left);
 	margin: 0;
-	padding: var(--pb-spacing-xs);
+	padding: var(--pb-spacing-sm);
 	background: var(--pb-background-surface);
 	border: 1px solid var(--pb-border-default);
 	border-radius: var(--pb-radius-sm);
 	box-shadow: var(--pb-shadow-md);
-	min-width: 160px;
+	width: 272px;
 	max-width: calc(100vw - 16px);
 }
 
 .game-menu a {
-	display: block;
-	padding: var(--pb-spacing-sm) var(--pb-spacing-md);
-	font-size: var(--pb-font-size-body-md);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: var(--pb-spacing-xs);
+	padding: var(--pb-spacing-sm);
+	font-size: var(--pb-font-size-body-sm);
 	color: var(--pb-text-primary);
 	border-radius: var(--pb-radius-sm);
 	text-decoration: none;
+	white-space: nowrap;
 }
 
-.game-menu a:hover,
-.game-menu a.current { background: var(--pb-background-subtle); }
+.game-menu a:hover { background: var(--pb-background-subtle); }
 
-.game-menu a.current { font-weight: var(--pb-font-weight-bold); }
+.game-menu a.current {
+	background: var(--pb-background-subtle);
+	box-shadow: inset 0 0 0 2px var(--pb-border-strong);
+	font-weight: var(--pb-font-weight-bold);
+}
+
+.game-menu .home-link {
+	justify-content: flex-start;
+	min-height: 40px;
+}
+
+.menu-games {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: var(--pb-spacing-xs);
+	padding-top: var(--pb-spacing-sm);
+	margin-top: var(--pb-spacing-xs);
+	border-top: 1px solid var(--pb-border-default);
+}
+
+.game-menu .game-link {
+	flex-direction: column;
+	min-height: 80px;
+}
+
+.menu-art {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: var(--pb-spacing-xs);
+	height: 48px;
+	font-family: var(--pb-font-display);
+	color: var(--pb-text-secondary);
+}
+
+.pokemon-menu-art {
+	position: relative;
+	width: 48px;
+}
+
+.pokemon-menu-art img {
+	filter: brightness(0);
+	opacity: 0.85;
+	object-fit: contain;
+}
+
+.pokemon-menu-art span {
+	position: absolute;
+	color: var(--pb-text-inverse);
+	left: 40%;
+}
 
 .back:focus-visible,
 .game-menu a:focus-visible {

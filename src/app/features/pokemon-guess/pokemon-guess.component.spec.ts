@@ -5,17 +5,19 @@ import { startGame } from './pokemon-guess';
 
 describe('PokemonGuessComponent', () => {
 	beforeEach(() => TestBed.configureTestingModule({ imports: [PokemonGuessComponent], providers: [provideRouter([])] }));
-	it('requires an explicit valid selection and removes answered candidates', () => {
+	it('requires a complete exact name and never reveals candidates', () => {
 		const fixture = TestBed.createComponent(PokemonGuessComponent);
 		const component = fixture.componentInstance;
 		const answer = component.pool.find(item => item.name === 'クスネ')!;
 		const guess = component.pool.find(item => item.name === 'ポチエナ')!;
 		component.state.set(startGame(answer, 6, Date.now()));
 		component.updateQuery('ぽち');
-		expect(component.matches().map(item => item.id)).toContain(guess.id);
+		expect(component.matches()).toEqual([]);
+		fixture.detectChanges();
+		expect(fixture.nativeElement.querySelector('[role="listbox"]')).toBeNull();
 		component.submit();
 		expect(component.state().guesses.length).toBe(0);
-		component.select(String(guess.id)); component.submit();
+		component.updateQuery(guess.name); component.submit();
 		expect(component.state().guesses.length).toBe(1);
 		component.updateQuery('ポチエナ');
 		expect(component.matches().length).toBe(0);
@@ -26,7 +28,7 @@ describe('PokemonGuessComponent', () => {
 		const component = fixture.componentInstance;
 		const answer = component.pool.find(item => item.name === 'クスネ')!;
 		component.state.set(startGame(answer, 6, Date.now()));
-		component.updateQuery(answer.name); component.select(String(answer.id)); component.submit();
+		component.updateQuery(answer.name); component.submit();
 		expect(component.state().status).toBe('won');
 		component.next();
 		expect(component.state().status).toBe('playing');
@@ -40,7 +42,7 @@ describe('PokemonGuessComponent', () => {
 		const guess = component.pool.find(item => item.name === 'ポチエナ')!;
 		component.state.set(startGame(answer, 10, Date.now()));
 		component.limit.set(10);
-		component.updateQuery(guess.name); component.select(String(guess.id)); component.submit();
+		component.updateQuery(guess.name); component.submit();
 		component.openSettings(); component.pendingLimit.set(6); component.settingsOpen.set(false);
 		expect(component.state().guesses.length).toBe(1);
 		component.openSettings(); component.pendingLimit.set(6); component.applySettings();
@@ -54,7 +56,7 @@ describe('PokemonGuessComponent', () => {
 		const answer = component.pool.find(item => item.name === 'サワムラー')!;
 		const guess = component.pool.find(item => item.name === 'エビワラー')!;
 		component.state.set(startGame(answer, 10, Date.now()));
-		component.updateQuery(guess.name); component.select(String(guess.id)); component.submit();
+		component.updateQuery(guess.name); component.submit();
 		fixture.detectChanges();
 		expect(component.state().status).toBe('playing');
 		expect(fixture.nativeElement.querySelector('.pokemon-cell img').getAttribute('alt')).toBe('エビワラー');
@@ -74,7 +76,7 @@ describe('PokemonGuessComponent', () => {
 		expect(fixture.nativeElement.querySelectorAll('.empty-slot:first-child td').length).toBe(36);
 		expect(fixture.nativeElement.querySelector('.game-meta')).toBeNull();
 		const guess = component.pool.find(item => item.name === 'ポチエナ')!;
-		component.updateQuery(guess.name); component.select(String(guess.id)); component.submit();
+		component.updateQuery(guess.name); component.submit();
 		fixture.detectChanges();
 		expect(fixture.nativeElement.querySelectorAll('.empty-slot').length).toBe(5);
 		expect(fixture.nativeElement.querySelectorAll('.guess-row').length).toBe(1);
@@ -86,7 +88,7 @@ describe('PokemonGuessComponent', () => {
 		expect(component.state().limit).toBe(6);
 		component.updateQuery('ぴか');
 		expect(component.selection()).toBeNull();
-		component.updateQuery('ぴかちゅう');
+		component.updateQuery('こだっく');
 		expect(component.selection()).not.toBeNull();
 		fixture.destroy();
 	});
@@ -101,6 +103,29 @@ describe('PokemonGuessComponent', () => {
 		expect(component.selection()).toBe(form.id);
 		expect(displayPokemonName('ケンタロス（パルデアのすがた・ブレイズしゅ）')).toBe('パルデアケンタロス（ブレイズしゅ）');
 		expect(new Set(component.pool.map(item => displayPokemonName(item.name))).size).toBe(component.pool.length);
+		fixture.destroy();
+	});
+
+	it('offers only forms after a species is known and accepts omitted punctuation or suffixes', () => {
+		const fixture = TestBed.createComponent(PokemonGuessComponent);
+		const component = fixture.componentInstance;
+		component.updateQuery('おどり');
+		expect(component.formOptions()).toEqual([]);
+		component.updateQuery('おどりどり');
+		expect(component.selection()).toBeNull();
+		expect(component.formOptions().map(item => item.name)).toEqual(['めらめら', 'ぱちぱち', 'ふらふら', 'まいまい']);
+		const pom = component.pool.find(item => item.slug === 'oricorio-pom-pom')!;
+		component.updateQuery('おどりどりぱちぱち');
+		expect(component.selection()).toBe(pom.id);
+		component.updateQuery('オドリドリ（ぱちぱち）');
+		expect(component.selection()).toBe(pom.id);
+		component.updateQuery('おどりどり');
+		component.chooseForm(pom.id);
+		expect(component.selection()).toBe(pom.id);
+		component.updateQuery('ライチュウ');
+		expect(component.formOptions().map(item => item.name)).toEqual(['通常', 'アローラ']);
+		component.chooseForm(26);
+		expect(component.selection()).toBe(26);
 		fixture.destroy();
 	});
 });

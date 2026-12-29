@@ -5,22 +5,33 @@ import { GlobalHeaderComponent } from '../global-header/global-header.component'
 import { IconButtonComponent } from '../icon-button/icon-button.component';
 import { IconComponent } from '../icon/icon.component';
 import { SwitchComponent } from '../switch/switch.component';
+import { ChipComponent } from '../chip/chip.component';
 
 @Component({
 	selector: 'pb-game-header',
 	standalone: true,
-	imports: [RouterLink, RouterLinkActive, GlobalHeaderComponent, IconButtonComponent, IconComponent, SwitchComponent],
+	imports: [RouterLink, RouterLinkActive, GlobalHeaderComponent, IconButtonComponent, IconComponent, SwitchComponent, ChipComponent],
 	template: `
 		<pb-global-header title="Pokémon Bartle" variant="sticky" [compact]="true">
 			<nav leading class="game-nav" aria-label="ゲーム切り替え">
-				<button #menuButton type="button" class="back" aria-label="クイズ選択" title="クイズ選択" popovertarget="game-switcher"
+				<button #menuButton type="button" class="back" aria-label="クイズ選択" title="クイズ選択" popovertarget="game-switcher" aria-controls="game-switcher"
 					data-track-name="open-game-switcher" (click)="placeMenu(menuButton, menu)">
 					<pb-icon name="quiz-menu" size="sm" aria-hidden="true"></pb-icon>
 				</button>
 				<div #menu id="game-switcher" class="game-menu" popover="auto">
-					<a routerLink="/" routerLinkActive="current" [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page" (click)="menu.hidePopover()" data-track-name="switch-to-home">ホーム</a>
-					<a routerLink="/bartle" routerLinkActive="current" [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page" (click)="menu.hidePopover()" data-track-name="switch-to-bartle">タイプを当てる</a>
-					<a routerLink="/pokemon-guess" routerLinkActive="current" [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page" (click)="menu.hidePopover()" data-track-name="switch-to-pokemon-guess">ポケモンを当てる</a>
+					<a class="home-link" routerLink="/" routerLinkActive="current" [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page" (click)="menu.hidePopover()" data-track-name="switch-to-home">
+						<pb-icon name="home" size="sm" aria-hidden="true"></pb-icon><span>ホーム</span>
+					</a>
+					<div class="menu-games">
+						<a class="game-link" routerLink="/bartle" routerLinkActive="current" [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page" (click)="menu.hidePopover()" data-track-name="switch-to-bartle">
+							<span class="menu-art" aria-hidden="true"><pb-label-chip type="fire" [iconOnly]="true" size="s"></pb-label-chip><span>?</span></span>
+							<span>タイプを当てる</span>
+						</a>
+						<a class="game-link" routerLink="/pokemon-guess" routerLinkActive="current" [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page" (click)="menu.hidePopover()" data-track-name="switch-to-pokemon-guess">
+							<span class="menu-art pokemon-menu-art" aria-hidden="true"><img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/25.png" width="48" height="48" alt="" referrerpolicy="no-referrer"><span>?</span></span>
+							<span>ポケモンを当てる</span>
+						</a>
+					</div>
 				</div>
 			</nav>
 			<div actions class="actions">

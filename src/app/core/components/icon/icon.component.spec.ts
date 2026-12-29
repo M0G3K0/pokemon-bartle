@@ -21,4 +21,16 @@ describe('IconComponent', () => {
 	it('should create', () => {
 		expect(component).toBeTruthy();
 	});
+
+	it('uses token-colored, labelled battle icons without changing ordinary icons', () => {
+		fixture.componentRef.setInput('name', 'battle-effective');
+		fixture.detectChanges();
+		expect(fixture.nativeElement.classList.contains('battle-effective')).toBeTrue();
+		expect(fixture.nativeElement.style.getPropertyValue('--pb-icon-mask')).toContain('battle-effective.svg');
+		expect(fixture.nativeElement.querySelector('img').alt).toBe('ばつぐん：2倍以上');
+		fixture.componentRef.setInput('name', 'home');
+		fixture.detectChanges();
+		expect(fixture.nativeElement.classList.contains('battle-effective')).toBeFalse();
+		expect(fixture.nativeElement.querySelector('img').alt).toBe('home');
+	});
 });

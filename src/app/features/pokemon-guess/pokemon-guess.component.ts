@@ -20,7 +20,7 @@ const HALF = 0.5;
 const QUARTER = 0.25;
 const KANA_OFFSET = 0x60;
 function normalizeName(value: string): string {
-	return value.trim().normalize('NFKC').toLocaleLowerCase().replace(/[\u3041-\u3096]/g, char => String.fromCharCode(char.charCodeAt(0) + KANA_OFFSET));
+	return value.trim().normalize('NFKC').toLocaleLowerCase().replace(/[\u3041-\u3096]/g, char => String.fromCharCode(char.charCodeAt(0) + KANA_OFFSET)).replace(/[\s()・]/g, '');
 }
 
 export function displayPokemonName(name: string): string {
@@ -32,8 +32,22 @@ export function displayPokemonName(name: string): string {
 	return name.replace(/のすがた(?=[）・])/g, '');
 }
 
-function pokemonNames(name: string): string[] {
-	return [normalizeName(name), normalizeName(displayPokemonName(name))];
+function formLabel(pokemon: Pokemon): string {
+	const suffix = pokemon.name.slice(pokemon.baseName.length).replace(/^（|）$/g, '');
+	return suffix.replace(/(?:のすがた|スタイル|フォルム|タイプ)$/g, '') || '通常';
+}
+
+function pokemonNames(pokemon: Pokemon): string[] {
+	const compact = displayPokemonName(pokemon.name);
+	const label = formLabel(pokemon);
+	const aliases = [pokemon.name, compact];
+	if (pokemon.name !== pokemon.baseName) {
+		aliases.push(pokemon.baseName + label, compact.replace(/(?:スタイル|フォルム|タイプ|のすがた)）?$/g, ''));
+		if (label.endsWith(pokemon.baseName)) aliases.push(label, pokemon.baseName + label.slice(0, -pokemon.baseName.length));
+	} else {
+		aliases.push(pokemon.baseName + '通常');
+	}
+	return aliases.map(normalizeName);
 }
 const labels: Record<PokemonType, string> = {
 	normal: 'ノーマル', fire: 'ほのお', water: 'みず', electric: 'でんき', grass: 'くさ', ice: 'こおり',
@@ -53,7 +67,7 @@ export class PokemonGuessComponent implements OnDestroy {
 	readonly limit = signal<typeof GAME_LIMITS[number]>(GAME_LIMITS[0]);
 	readonly state = signal(startGame(choosePokemon(this.pool), this.limit(), Date.now()));
 	readonly query = signal('');
-	readonly selection = signal<number | null>(null);
+	readonly chosenForm = signal<number | null>(null);
 	readonly settingsOpen = signal(false);
 	readonly helpOpen = signal(false);
 	readonly missingSprites = signal<ReadonlySet<number>>(new Set<number>());
@@ -74,9 +88,29 @@ export class PokemonGuessComponent implements OnDestroy {
 		const query = normalizeName(this.query());
 		if (!query) return [];
 		const used = new Set(this.state().guesses.map(item => item.id));
-		return this.pool.filter(item => !used.has(item.id) && pokemonNames(item.name).some(name => name.includes(query)));
+		return this.pool.filter(item => !used.has(item.id) && pokemonNames(item).includes(query));
 	});
-	readonly searchOptions = computed(() => this.matches().map(item => ({ id: item.id, name: displayPokemonName(item.name) })));
+	readonly exactSpeciesForms = computed(() => {
+		const query = normalizeName(this.query());
+		if (!query) return [];
+		const forms = this.pool.filter(item => normalizeName(item.baseName) === query);
+		return forms.length > 1 ? forms : [];
+	});
+	readonly formOptions = computed(() => {
+		const used = new Set(this.state().guesses.map(item => item.id));
+		return this.exactSpeciesForms().filter(item => !used.has(item.id)).map(item => ({
+			id: item.id,
+			name: formLabel(item),
+			accessibleLabel: item.name,
+			spriteUrl: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/' + item.pokemonId + '.png'
+		}));
+	});
+	readonly selection = computed(() => {
+		const selected = this.chosenForm();
+		if (selected !== null && this.matches().some(item => item.id === selected)) return selected;
+		if (this.exactSpeciesForms().length) return null;
+		return this.matches().length === 1 ? this.matches()[0].id : null;
+	});
 	readonly judge = judgeGuess;
 	readonly displayName = displayPokemonName;
 	markSpriteMissing(id: number): void {
@@ -86,16 +120,15 @@ export class PokemonGuessComponent implements OnDestroy {
 	ngOnDestroy(): void { this.audio.stopWinSound(); }
 	label(type: PokemonType | undefined): string { return type ? labels[type] : 'なし'; }
 	updateQuery(value: string): void {
+		this.chosenForm.set(null);
 		this.query.set(value);
-		const exact = this.matches().filter(item => pokemonNames(item.name).includes(normalizeName(value)));
-		this.selection.set(exact.length === 1 ? exact[0].id : null);
 	}
-	select(value: string): void { this.selection.set(value ? Number(value) : null); }
-	chooseSuggestion(id: number): void {
-		const item = this.matches().find(candidate => candidate.id === id);
-		if (!item) return;
-		this.query.set(displayPokemonName(item.name));
-		this.selection.set(item.id);
+	chooseForm(id: number): void {
+		const option = this.formOptions().find(item => item.id === id);
+		const pokemon = option && this.pool.find(item => item.id === id);
+		if (!pokemon) return;
+		this.query.set(displayPokemonName(pokemon.name));
+		this.chosenForm.set(pokemon.id);
 	}
 	openSettings(): void { this.pendingLimit.set(this.limit()); this.settingsOpen.set(true); }
 	applySettings(): void {
@@ -107,7 +140,7 @@ export class PokemonGuessComponent implements OnDestroy {
 	next(): void {
 		this.audio.stopWinSound();
 		this.state.set(startGame(choosePokemon(this.pool), this.limit(), Date.now()));
-		this.query.set(''); this.selection.set(null);
+		this.updateQuery('');
 		this.announcement.set('新しい問題を始めました');
 		this.focus('search');
 	}
@@ -115,7 +148,7 @@ export class PokemonGuessComponent implements OnDestroy {
 		const selected = this.matches().find(item => item.id === this.selection());
 		if (!selected) return;
 		this.state.update(state => submitGuess(state, selected, Date.now()));
-		this.query.set(''); this.selection.set(null);
+		this.updateQuery('');
 		const state = this.state();
 		if (state.status === 'playing') {
 			this.announcement.set(`${selected.name}は不正解。残り${state.limit - state.guesses.length}回`);

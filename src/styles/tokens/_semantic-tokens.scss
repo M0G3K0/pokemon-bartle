@@ -19,7 +19,7 @@
 	--pb-background-canvas: var(--pb-color-gray-50); // #f9fafb: Page background
 	--pb-background-surface: #fff; // white: Cards, Modals, Components
 	--pb-background-subtle: var(--pb-color-gray-100); // #f3f4f6: Secondary areas, hover states
-	--pb-background-callout: var(--pb-color-gray-200); // Distinct supporting information
+	--pb-background-callout: var(--pb-background-subtle); // Supporting information, distinguished by its border
 	--pb-background-overlay: #00000080; // Semi-transparent black: Modal overlays
 
 	// ----------------------------------------
@@ -29,7 +29,7 @@
 	--pb-border-subtle: var(--pb-color-gray-100); // #f3f4f6: Subtle dividers
 	--pb-border-strong: var(--pb-color-gray-300); // More visible separation
 	--pb-border-focus: var(--pb-color-gray-400); // #9ca3af: shared focus indicator
-	--pb-focus-width: 3px;
+	--pb-focus-width: 2px;
 	--pb-focus-offset: 0;
 
 	// ----------------------------------------
@@ -38,6 +38,10 @@
 	--pb-icon-default: var(--pb-color-gray-600); // #4b5563: Default icons
 	--pb-icon-interactive: var(--pb-color-gray-700); // #374151: Interactive icons
 	--pb-icon-subtle: var(--pb-color-gray-400); // #9ca3af: Subtle/disabled icons
+	--pb-battle-effective: var(--pb-color-win-700);
+	--pb-battle-neutral: var(--pb-color-gray-600);
+	--pb-battle-resisted: var(--pb-color-amber-700);
+	--pb-battle-immune: var(--pb-color-gray-900);
 
 	// ----------------------------------------
 	// Action Colors - Primary

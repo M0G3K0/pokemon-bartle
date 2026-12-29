@@ -21,11 +21,26 @@
 	height: var(--pb-spacing-2xl);
 }
 
+.memo-item .memo-overlay {
+	--pb-battle-effective: var(--pb-text-primary);
+	--pb-battle-neutral: var(--pb-text-primary);
+	--pb-battle-immune: var(--pb-text-primary);
+
+	width: var(--pb-spacing-2xl);
+	height: var(--pb-spacing-2xl);
+	margin: auto;
+	border-radius: var(--pb-radius-sm);
+	background: color-mix(in srgb, var(--pb-background-surface) 56%, transparent);
+	pointer-events: none;
+}
+
 .modal-content pb-icon { vertical-align: middle; }
 
 .type-keyboard { gap: var(--pb-spacing-sm); }
 
-.type-keyboard .type-chip:focus-visible {
+.type-keyboard .type-chip:focus-visible,
+.type-keyboard button.type-chip.selected[data-pokemon-type]:focus-visible,
+.mode-button:focus-visible {
 	outline: var(--pb-focus-width) solid var(--pb-border-focus);
 	outline-offset: var(--pb-focus-offset);
 }
@@ -115,6 +130,11 @@
 
 .chart-scroll.zoomed .type-chart-cell-embedded .effectiveness-symbol {
 	font-size: var(--pb-font-size-title-l);
+}
+
+.type-chart-cell-embedded .effectiveness-symbol pb-icon {
+	max-width: 85%;
+	max-height: 85%;
 }
 
 .chart-scroll:focus-visible {

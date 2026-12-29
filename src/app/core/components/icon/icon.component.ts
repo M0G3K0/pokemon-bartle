@@ -21,6 +21,7 @@ import { CommonModule } from '@angular/common';
 	styleUrl: './icon.component.scss',
 	host: {
 		'[class]': 'hostClasses',
+		'[style.--pb-icon-mask]': 'isBattleIcon ? "url(" + iconPath + ")" : null',
 		'[style.width.px]': 'getSize()',
 		'[style.height.px]': 'getSize()'
 	}
@@ -36,7 +37,19 @@ export class IconComponent {
 	@Input() customSize?: number;
 
 	get hostClasses(): string {
-		return `size-${this.size}`;
+		return `size-${this.size}${this.isBattleIcon ? ' ' + this.name : ''}`;
+	}
+
+	get isBattleIcon(): boolean { return this.name.startsWith('battle-'); }
+
+	get iconAlt(): string {
+		const labels: Record<string, string> = {
+			'battle-effective': 'ばつぐん：2倍以上',
+			'battle-neutral': '等倍：1倍',
+			'battle-resisted': 'いまひとつ：0.5倍以下',
+			'battle-immune': '無効：0倍'
+		};
+		return labels[this.name] || this.name;
 	}
 
 	getSize(): number {

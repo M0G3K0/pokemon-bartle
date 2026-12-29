@@ -1,13 +1,13 @@
 import { Component, ElementRef, EventEmitter, Input, Output, ViewChild } from '@angular/core';
 import { FormFieldComponent } from '../form-field/form-field.component';
-import { IconComponent } from '../icon/icon.component';
+import { IconButtonComponent } from '../icon-button/icon-button.component';
 
-export interface SearchOption { id: number; name: string; }
+export interface SearchOption { id: number; name: string; accessibleLabel?: string; spriteUrl?: string; }
 
 @Component({
 	selector: 'pb-search-combobox',
 	standalone: true,
-	imports: [FormFieldComponent, IconComponent],
+	imports: [FormFieldComponent, IconButtonComponent],
 	templateUrl: './search-combobox.component.html',
 	styleUrl: './search-combobox.component.scss'
 })
@@ -18,6 +18,7 @@ export class SearchComboboxComponent {
 	@Input() query = '';
 	@Input() options: readonly SearchOption[] = [];
 	@Input() selectedId: number | null = null;
+	@Input() suggestionsEnabled = true;
 	@Output() queryChange = new EventEmitter<string>();
 	@Output() optionSelected = new EventEmitter<number>();
 	@Output() submitted = new EventEmitter<void>();
@@ -25,7 +26,7 @@ export class SearchComboboxComponent {
 	open = false;
 	active = -1;
 	get listId(): string { return this.controlId + '-candidates'; }
-	get showSuggestions(): boolean { return this.open && this.query.trim() !== '' && this.selectedId === null; }
+	get showSuggestions(): boolean { return this.suggestionsEnabled && this.open && this.query.trim() !== '' && this.selectedId === null; }
 	optionId(index: number): string { return this.controlId + '-candidate-' + index; }
 	update(value: string): void {
 		this.active = -1;
@@ -48,7 +49,7 @@ export class SearchComboboxComponent {
 			return;
 		}
 		if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-			if (!this.options.length || this.selectedId !== null) return;
+			if (!this.suggestionsEnabled || !this.options.length || this.selectedId !== null) return;
 			event.preventDefault();
 			this.open = true;
 			const count = this.options.length;
