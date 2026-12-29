@@ -252,7 +252,6 @@ export class GameComponent implements OnInit, OnDestroy {
     };
     this.initializeChipStates();
 
-    console.log('Game Started. Target:', this.target); // Debug
     this.save();
   }
 
