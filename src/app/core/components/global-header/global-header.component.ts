@@ -5,7 +5,7 @@ import { Component, HostBinding, Input } from '@angular/core';
   standalone: true,
   imports: [],
   templateUrl: './global-header.component.html',
-  styleUrls: ['./global-header.component.scss']
+  styleUrls: ['./global-header.component.scss', './global-header-responsive.component.scss']
 })
 export class GlobalHeaderComponent {
   @Input({ required: true }) title!: string;

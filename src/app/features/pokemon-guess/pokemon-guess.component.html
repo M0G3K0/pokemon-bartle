@@ -1,6 +1,6 @@
 <pb-global-header title="Pokémon Bartle" variant="sticky">
 	<div actions class="header-actions">
-		<a routerLink="/" aria-label="クイズ選択に戻る" data-track-name="back-to-quiz-home">←</a>
+		<a routerLink="/" class="back-link" aria-label="クイズ選択に戻る" data-track-name="back-to-quiz-home"><pb-icon name="chevron-right" size="sm" aria-hidden="true"></pb-icon></a>
 		<pb-icon-button icon="help-circle" label="ヘルプ" (action)="helpOpen.set(true)"></pb-icon-button>
 		<pb-icon-button icon="settings" label="設定" (action)="openSettings()"></pb-icon-button>
 	</div>

@@ -1,0 +1,9 @@
+@media (width <= 420px) {
+	.header {
+		flex-wrap: wrap;
+		gap: var(--pb-spacing-xs) var(--pb-spacing-sm);
+		padding: var(--pb-spacing-sm) var(--pb-spacing-md);
+	}
+
+	.title-section h1 { white-space: nowrap; }
+}

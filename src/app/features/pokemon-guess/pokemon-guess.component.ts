@@ -4,6 +4,7 @@ import { ButtonComponent } from '../../core/components/button/button.component';
 import { CardComponent } from '../../core/components/card/card.component';
 import { ChipComponent } from '../../core/components/chip/chip.component';
 import { GlobalHeaderComponent } from '../../core/components/global-header/global-header.component';
+import { IconComponent } from '../../core/components/icon/icon.component';
 import { IconButtonComponent } from '../../core/components/icon-button/icon-button.component';
 import { ModalComponent } from '../../core/components/modal/modal.component';
 import { FeedbackCellComponent } from '../../core/components/feedback-cell/feedback-cell.component';
@@ -32,7 +33,7 @@ const labels: Record<PokemonType, string> = {
 
 @Component({
 	selector: 'pb-pokemon-guess', standalone: true,
-	imports: [RouterLink, ButtonComponent, CardComponent, ChipComponent, GlobalHeaderComponent, IconButtonComponent, ModalComponent, FeedbackCellComponent, EffectivenessRowComponent, FormFieldComponent],
+	imports: [RouterLink, ButtonComponent, CardComponent, ChipComponent, GlobalHeaderComponent, IconComponent, IconButtonComponent, ModalComponent, FeedbackCellComponent, EffectivenessRowComponent, FormFieldComponent],
 	templateUrl: './pokemon-guess.component.html', styleUrl: './pokemon-guess.component.scss'
 })
 export class PokemonGuessComponent implements OnDestroy {

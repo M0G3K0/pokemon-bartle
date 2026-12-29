@@ -40,7 +40,7 @@ const TOAST_DURATION_MS = 3000;
 
   ],
   templateUrl: './game.component.html',
-  styleUrl: './game.component.scss'
+  styleUrls: ['./game.component.scss', './game-navigation.component.scss']
 })
 export class GameComponent implements OnInit {
   private gameEngine = inject(GameEngineService);
