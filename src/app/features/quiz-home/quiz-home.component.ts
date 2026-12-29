@@ -3,13 +3,13 @@ import { RouterLink } from '@angular/router';
 import { CardComponent } from '../../core/components/card/card.component';
 import { ChipComponent } from '../../core/components/chip/chip.component';
 import { FeedbackCellComponent } from '../../core/components/feedback-cell/feedback-cell.component';
-import { GlobalHeaderComponent } from '../../core/components/global-header/global-header.component';
+import { GameHeaderComponent } from '../../core/components/game-header/game-header.component';
 
 @Component({
 	selector: 'pb-quiz-home', standalone: true,
-	imports: [RouterLink, CardComponent, ChipComponent, FeedbackCellComponent, GlobalHeaderComponent],
+	imports: [RouterLink, CardComponent, ChipComponent, FeedbackCellComponent, GameHeaderComponent],
 	template: `
-		<pb-global-header title="Pokémon Bartle"></pb-global-header>
+		<pb-game-header [home]="true"></pb-game-header>
 		<section class="choices" aria-label="クイズ一覧">
 			<a class="choice-link" routerLink="/bartle" aria-label="タイプを当てるゲームで遊ぶ" data-track-name="open-bartle">
 				<pb-card padding="md"><div class="choice-title"><h2>タイプを当てる</h2><span aria-hidden="true">えらぶ ›</span></div>

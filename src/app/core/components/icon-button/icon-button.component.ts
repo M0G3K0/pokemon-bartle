@@ -15,12 +15,14 @@ export type IconButtonVariant = 'ghost' | 'outline';
     '(keydown.space)': 'onSpaceDown($event)',
     '(keyup.space)': 'onSpaceUp($event)',
     '[attr.aria-label]': 'label',
+    '[attr.title]': 'tooltip || label',
     'role': 'button',
     'tabindex': '0'
   }
 })
 export class IconButtonComponent {
   @Input() label = 'Button';
+  @Input() tooltip = '';
   @Input() variant: IconButtonVariant = 'ghost';
   @Input() icon?: string;
   @Input() size: 's' | 'm' = 'm';

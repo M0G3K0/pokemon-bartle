@@ -3,13 +3,12 @@ import { ButtonComponent } from '../../core/components/button/button.component';
 import { CardComponent } from '../../core/components/card/card.component';
 import { ChipComponent } from '../../core/components/chip/chip.component';
 import { GameHeaderComponent } from '../../core/components/game-header/game-header.component';
-import { IconComponent } from '../../core/components/icon/icon.component';
 import { DifficultySettingsComponent } from '../../core/components/difficulty-settings/difficulty-settings.component';
 import { AudioService } from '../../core/services/audio.service';
 import { ModalComponent } from '../../core/components/modal/modal.component';
 import { FeedbackCellComponent } from '../../core/components/feedback-cell/feedback-cell.component';
 import { EffectivenessRowComponent } from '../../core/components/effectiveness-row/effectiveness-row.component';
-import { FormFieldComponent } from '../../core/components/form-field/form-field.component';
+import { SearchComboboxComponent } from '../../core/components/search-combobox/search-combobox.component';
 import { GameEngineService, PokemonType } from '../../core/services/game-engine.service';
 import data from './pokemon-candidate.json';
 import { GAME_LIMITS, Pokemon, choosePokemon, effectivenessHints, judgeGuess, startGame, submitGuess } from './pokemon-guess';
@@ -33,23 +32,23 @@ const labels: Record<PokemonType, string> = {
 
 @Component({
 	selector: 'pb-pokemon-guess', standalone: true,
-	imports: [ButtonComponent, CardComponent, ChipComponent, GameHeaderComponent, DifficultySettingsComponent, IconComponent, ModalComponent, FeedbackCellComponent, EffectivenessRowComponent, FormFieldComponent],
+	imports: [ButtonComponent, CardComponent, ChipComponent, GameHeaderComponent, DifficultySettingsComponent, ModalComponent, FeedbackCellComponent, EffectivenessRowComponent, SearchComboboxComponent],
 	templateUrl: './pokemon-guess.component.html', styleUrl: './pokemon-guess.component.scss'
 })
 export class PokemonGuessComponent implements OnDestroy {
 	private readonly engine = inject(GameEngineService);
 	private readonly audio = inject(AudioService);
 	readonly pool = data as Pokemon[];
-	readonly limit = signal<typeof GAME_LIMITS[number]>(GAME_LIMITS[1]);
+	readonly limit = signal<typeof GAME_LIMITS[number]>(GAME_LIMITS[0]);
 	readonly state = signal(startGame(choosePokemon(this.pool), this.limit(), Date.now()));
 	readonly query = signal('');
 	readonly selection = signal<number | null>(null);
 	readonly settingsOpen = signal(false);
 	readonly helpOpen = signal(false);
-	readonly pendingLimit = signal<typeof GAME_LIMITS[number]>(GAME_LIMITS[1]);
+	readonly pendingLimit = signal<typeof GAME_LIMITS[number]>(GAME_LIMITS[0]);
 	readonly difficultyOptions = [
-		{ id: String(GAME_LIMITS[1]), title: 'NORMAL', description: '10 Turns.' },
-		{ id: String(GAME_LIMITS[0]), title: 'MASTER', description: '6 Turns.' }
+		{ id: String(GAME_LIMITS[1]), title: 'EASY', description: '10 Turns.' },
+		{ id: String(GAME_LIMITS[0]), title: 'NORMAL', description: '6 Turns.' }
 	];
 	selectDifficulty(value: string): void {
 		const option = GAME_LIMITS.find(item => String(item) === value);
@@ -74,8 +73,18 @@ export class PokemonGuessComponent implements OnDestroy {
 
 	ngOnDestroy(): void { this.audio.stopWinSound(); }
 	label(type: PokemonType | undefined): string { return type ? labels[type] : 'なし'; }
-	updateQuery(value: string): void { this.query.set(value); this.selection.set(null); }
+	updateQuery(value: string): void {
+		this.query.set(value);
+		const exact = this.matches().filter(item => normalizeName(item.name) === normalizeName(value));
+		this.selection.set(exact.length === 1 ? exact[0].id : null);
+	}
 	select(value: string): void { this.selection.set(value ? Number(value) : null); }
+	chooseSuggestion(id: number): void {
+		const item = this.matches().find(candidate => candidate.id === id);
+		if (!item) return;
+		this.query.set(item.name);
+		this.selection.set(item.id);
+	}
 	openSettings(): void { this.pendingLimit.set(this.limit()); this.settingsOpen.set(true); }
 	applySettings(): void {
 		const changed = this.limit() !== this.pendingLimit();

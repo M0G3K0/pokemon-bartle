@@ -7,12 +7,20 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 	standalone: true,
 	imports: [CommonModule],
 	templateUrl: './switch.component.html',
-	styleUrl: './switch.component.scss',
+	styleUrls: ['./switch.component.scss', './switch-responsive.component.scss'],
 	host: {
 		'[class.checked]': 'checked',
 		'[class.disabled]': 'disabled',
 		'[class.size-sm]': 'size === "sm"',
-		'(click)': 'toggle()'
+		'[class.compact]': 'compact',
+		'role': 'switch',
+		'[attr.aria-label]': 'accessibleLabel || label || null',
+		'[attr.aria-checked]': 'checked',
+		'[attr.aria-disabled]': 'disabled',
+		'[attr.tabindex]': 'disabled ? -1 : 0',
+		'(click)': 'toggle()',
+		'(keydown.space)': 'onKey($event)',
+		'(keydown.enter)': 'onKey($event)'
 	},
 	providers: [
 		{
@@ -27,6 +35,8 @@ export class SwitchComponent implements ControlValueAccessor {
 	@Input() disabled = false;
 	@Input() label = '';
 	@Input() size: 'md' | 'sm' = 'md';
+	@Input() accessibleLabel = '';
+	@Input() compact = false;
 
 	@Output() checkedChange = new EventEmitter<boolean>();
 
@@ -42,6 +52,11 @@ export class SwitchComponent implements ControlValueAccessor {
 			this.onChange(this.checked);
 			this.onTouched();
 		}
+	}
+
+	onKey(event: Event): void {
+		event.preventDefault();
+		if (!(event as KeyboardEvent).repeat) this.toggle();
 	}
 
 	// ControlValueAccessor implementation

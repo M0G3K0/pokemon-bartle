@@ -20,3 +20,12 @@
 	width: var(--pb-spacing-2xl);
 	height: var(--pb-spacing-2xl);
 }
+
+.modal-content pb-icon { vertical-align: middle; }
+
+.type-keyboard { gap: var(--pb-spacing-sm); }
+
+.type-keyboard .type-chip:focus-visible {
+	outline: var(--pb-focus-width) solid var(--pb-border-focus);
+	outline-offset: var(--pb-focus-offset);
+}

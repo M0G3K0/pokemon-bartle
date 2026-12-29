@@ -15,6 +15,7 @@ import { ModalComponent } from '../../core/components/modal/modal.component';
 import { FeedbackCellComponent } from '../../core/components/feedback-cell/feedback-cell.component';
 import { EffectivenessRowComponent } from '../../core/components/effectiveness-row/effectiveness-row.component';
 import { FormFieldComponent } from '../../core/components/form-field/form-field.component';
+import { SearchComboboxComponent } from '../../core/components/search-combobox/search-combobox.component';
 import { GameHeaderComponent } from '../../core/components/game-header/game-header.component';
 import { DifficultySettingsComponent } from '../../core/components/difficulty-settings/difficulty-settings.component';
 import { LucideAngularModule, Settings, HelpCircle, Share2, Info } from 'lucide-angular';
@@ -58,6 +59,7 @@ interface LabelChipItem {
 		FeedbackCellComponent,
 		EffectivenessRowComponent,
 		FormFieldComponent,
+		SearchComboboxComponent,
 		GameHeaderComponent,
 		DifficultySettingsComponent
 	],
@@ -68,6 +70,14 @@ export class StyleGuideComponent {
 	isModalOpen = false;
 	demoDifficultyOpen = false;
 	demoDifficulty = 'normal';
+	demoQuery = '';
+	demoSelectedId: number | null = null;
+	readonly demoSearchOptions = [{ id: 1, name: 'ピカチュウ' }, { id: 2, name: 'ピチュー' }, { id: 3, name: 'ライチュウ' }];
+	get demoMatches() { return this.demoSearchOptions.filter(item => item.name.includes(this.demoQuery)); }
+	chooseDemoOption(id: number): void {
+		const item = this.demoSearchOptions.find(option => option.id === id);
+		if (item) { this.demoSelectedId = id; this.demoQuery = item.name; }
+	}
 	readonly demoDifficulties = [
 		{ id: 'normal', title: 'NORMAL', description: '10 Turns.' },
 		{ id: 'master', title: 'MASTER', description: '6 Turns.' }

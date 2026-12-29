@@ -18,7 +18,7 @@
 						<!-- Left: Mode Icon -->
 						<div class="history-mode-icon">
 							<div>
-								<pb-icon [name]="item.mode === 'attack' ? 'battle-attack' : 'battle-solve'" size="sm"></pb-icon>
+								{{ item.mode === 'attack' ? '⚔️' : '❓' }}
 							</div>
 						</div>
 
@@ -44,7 +44,7 @@
 						<div class="history-outcome">
 							@if (item.mode === 'solve') {
 							<!-- Solve Outcomes -->
-							<pb-icon [name]="item.outcome === '🟩' ? 'battle-correct' : item.outcome === '🟨' ? 'battle-partial' : 'battle-none'" size="sm"></pb-icon>
+							<span>{{ item.outcome }}</span>
 							} @else {
 							<!-- Attack Outcomes -->
 							@if (difficulty() === 'pichu' && item.multiplier !== undefined) {
@@ -60,14 +60,14 @@
 							} @else {
 							<!-- Other modes: Show icons -->
 							@if (item.outcome === 'critical') {
-							<span><pb-icon name="battle-effective" size="sm"></pb-icon></span>
+							<span><pb-icon name="battle-effective" size="md"></pb-icon></span>
 							}
 							@else if (item.outcome === 'effective') {
-							<span><pb-icon name="battle-effective" size="sm"></pb-icon></span>
+							<span><pb-icon name="battle-effective" size="md"></pb-icon></span>
 							}
-							@else if (item.outcome === 'neutral') { <span class="text-neutral"><pb-icon name="battle-neutral" size="sm"></pb-icon></span> }
-							@else if (item.outcome === 'resisted') { <span><pb-icon name="battle-resisted" size="sm"></pb-icon></span> }
-							@else if (item.outcome === 'immune') { <span><pb-icon name="battle-immune" size="sm"></pb-icon></span> }
+							@else if (item.outcome === 'neutral') { <span class="text-neutral"><pb-icon name="battle-neutral" size="md"></pb-icon></span> }
+							@else if (item.outcome === 'resisted') { <span><pb-icon name="battle-resisted" size="md"></pb-icon></span> }
+							@else if (item.outcome === 'immune') { <span><pb-icon name="battle-immune" size="md"></pb-icon></span> }
 							}
 							}
 						</div>
@@ -101,7 +101,7 @@
 					<!-- Left: Mode Icon -->
 					<div class="staging-mode-icon">
 						<div>
-							<pb-icon [name]="mode() === 'attack' ? 'battle-attack' : 'battle-solve'" size="sm"></pb-icon>
+							{{ mode() === 'attack' ? '⚔️' : '❓' }}
 						</div>
 					</div>
 
@@ -138,9 +138,9 @@
 						<span>
 							@if (mode() === 'solve') {
 							<!-- Solve mode: 🟩/🟨/⬛ -->
-							@if (outcome === 'perfect') { <pb-icon name="battle-correct" size="sm"></pb-icon> }
-							@else if (outcome === 'partial') { <pb-icon name="battle-partial" size="sm"></pb-icon> }
-							@else { <pb-icon name="battle-none" size="sm"></pb-icon> }
+							@if (outcome === 'perfect') { 🟩 }
+							@else if (outcome === 'partial') { 🟨 }
+							@else { ⬛ }
 							} @else {
 							<!-- Attack mode -->
 							@if (difficulty() === 'pichu' && stagingMultiplier() !== null) {
@@ -153,11 +153,11 @@
 							@else if (stagingMultiplier() === 0) { ×0 }
 							} @else {
 							<!-- Normal/Master mode: Show icons ⭕/⚪/🔺/✖ -->
-							@if (outcome === 'critical') { <pb-icon name="battle-effective" size="sm"></pb-icon> }
-							@else if (outcome === 'effective') { <pb-icon name="battle-effective" size="sm"></pb-icon> }
-							@else if (outcome === 'neutral') { <pb-icon name="battle-neutral" size="sm"></pb-icon> }
-							@else if (outcome === 'resisted') { <pb-icon name="battle-resisted" size="sm"></pb-icon> }
-							@else if (outcome === 'immune') { <pb-icon name="battle-immune" size="sm"></pb-icon> }
+							@if (outcome === 'critical') { <pb-icon name="battle-effective" size="md"></pb-icon> }
+							@else if (outcome === 'effective') { <pb-icon name="battle-effective" size="md"></pb-icon> }
+							@else if (outcome === 'neutral') { <pb-icon name="battle-neutral" size="md"></pb-icon> }
+							@else if (outcome === 'resisted') { <pb-icon name="battle-resisted" size="md"></pb-icon> }
+							@else if (outcome === 'immune') { <pb-icon name="battle-immune" size="md"></pb-icon> }
 							}
 							}
 						</span>
@@ -185,12 +185,12 @@
 				<div class="mode-selector">
 					<button class="mode-button" [class.active]="mode() === 'attack'"
 						[class.inactive]="mode() !== 'attack'" (click)="setMode('attack')">
-						<span><pb-icon name="battle-attack" size="sm"></pb-icon></span>
+						<span>⚔️</span>
 						<span>Attack</span>
 					</button>
 					<button class="mode-button" [class.active]="mode() === 'solve'"
 						[class.inactive]="mode() !== 'solve'" (click)="setMode('solve')">
-						<span><pb-icon name="battle-solve" size="sm"></pb-icon></span>
+						<span>❓</span>
 						<span>Solve</span>
 					</button>
 				</div>
@@ -249,7 +249,7 @@
 					<!-- Critical/Effective -->
 					<div class="history-row">
 						<div class="history-content">
-							<div class="history-emoji"><pb-icon name="battle-effective" size="sm"></pb-icon></div>
+							<div class="history-emoji"><pb-icon name="battle-effective" size="md"></pb-icon></div>
 							<div class="history-chips">
 								@for (t of memoData.critical; track t) {
 								<pb-label-chip [type]="t" [iconOnly]="true" size="s"></pb-label-chip>
@@ -264,7 +264,7 @@
 					<!-- Neutral -->
 					<div class="history-row">
 						<div class="history-content">
-							<div class="history-emoji"><pb-icon name="battle-neutral" size="sm"></pb-icon></div>
+							<div class="history-emoji"><pb-icon name="battle-neutral" size="md"></pb-icon></div>
 							<div class="history-chips">
 								@for (t of memoData.neutral; track t) {
 								<pb-label-chip [type]="t" [iconOnly]="true" size="s"></pb-label-chip>
@@ -276,7 +276,7 @@
 					<!-- Resisted -->
 					<div class="history-row">
 						<div class="history-content">
-							<div class="history-emoji"><pb-icon name="battle-resisted" size="sm"></pb-icon></div>
+							<div class="history-emoji"><pb-icon name="battle-resisted" size="md"></pb-icon></div>
 							<div class="history-chips">
 								@for (t of memoData.resisted; track t) {
 								<pb-label-chip [type]="t" [iconOnly]="true" size="s"></pb-label-chip>
@@ -288,7 +288,7 @@
 					<!-- Immune -->
 					<div class="history-row">
 						<div class="history-content">
-							<div class="history-emoji"><pb-icon name="battle-immune" size="sm"></pb-icon></div>
+							<div class="history-emoji"><pb-icon name="battle-immune" size="md"></pb-icon></div>
 							<div class="history-chips">
 								@for (t of memoData.immune; track t) {
 								<pb-label-chip [type]="t" [iconOnly]="true" size="s"></pb-label-chip>
@@ -379,14 +379,13 @@
 <!-- Dialogs -->
 <pb-modal [isOpen]="isHelpOpen()" title="How to Play" (close)="toggleHelp()">
 	<div class="modal-content">
-		<h3 class="modal-title">How To Play</h3>
-		<p class="modal-text">ポケモンの「タイプ」を当てる論理パズルゲームです、攻撃して相性を確かめ、正解のタイプを特定しましょう。</p>
+		<p class="modal-text">ポケモンの「タイプ」を当てる論理パズルゲームです。<br>攻撃して相性を確かめ、正解のタイプを特定しましょう。</p>
 
 		<h4 class="section-header">判定方法</h4>
 		<section class="help-section">
 			<div>
 				<div class="help-example">
-					<span>e.g.)<pb-icon name="battle-attack" size="sm"></pb-icon>Attack</span>
+					<span>e.g.)⚔️Attack</span>
 					<pb-label-chip type="water" label="みず" size="s"></pb-label-chip>
 				</div>
 				<div class="help-example-desc">
@@ -403,20 +402,20 @@
 			<br>
 			<div>
 				<div class="help-example">
-					<span>e.g.)<pb-icon name="battle-solve" size="sm"></pb-icon>Solve</span>
+					<span>e.g.)❓Solve</span>
 					<div class="result-chips">
 						<pb-label-chip type="dragon" label="ドラゴン" size="s"></pb-label-chip>
 						<pb-label-chip type="fairy" label="フェアリー" size="s"></pb-label-chip>
 					</div>
 				</div>
 				<div class="help-example-desc">
-					<strong>結果：<pb-icon name="battle-partial" size="sm"></pb-icon> (Close)</strong><br>
+					<strong>結果：🟨 (Close)</strong><br>
 					<strong>意味：</strong>相手は「ドラゴン」か「フェアリー」の片方だけを持ってます。
 				</div>
 				<div class="help-callout">
-					<div><strong><pb-icon name="battle-correct" size="sm"></pb-icon> (Correct)</strong>: すべてのタイプが一致しました。クリアです<pb-icon name="battle-win" size="sm"></pb-icon></div>
-					<div><strong><pb-icon name="battle-partial" size="sm"></pb-icon> (Close)</strong>: ひとつのタイプだけあってます。</div>
-					<div><strong><pb-icon name="battle-none" size="sm"></pb-icon> (Miss)</strong>: 選んだタイプは含まれません。</div>
+					<div><strong>🟩 (Correct)</strong>: すべてのタイプが一致しました。クリアです🎉</div>
+					<div><strong>🟨 (Close)</strong>: ひとつのタイプだけあってます。</div>
+					<div><strong>⬛ (Miss)</strong>: 選んだタイプは含まれません。</div>
 				</div>
 			</div>
 		</section>
@@ -435,7 +434,7 @@
 			<div class="section-header">難易度による違い</div>
 			<p>
 				<strong>NORMALモード</strong>：10回までに正解を当てることがクリアの条件になります。<br>
-				<strong>MASTERモード</strong>：6回が回数上限になります。また、<pb-icon name="battle-solve" size="sm"></pb-icon>Solveで回答できるのがが1回きりになります。<br>
+				<strong>MASTERモード</strong>：6回が回数上限になります。また、❓Solveで回答できるのがが1回きりになります。<br>
 				<strong>EASYモード</strong>：<pb-icon name="battle-effective" size="sm"></pb-icon>/<pb-icon name="battle-neutral" size="sm"></pb-icon>/<pb-icon name="battle-resisted" size="sm"></pb-icon>/<pb-icon name="battle-immune" size="sm"></pb-icon>による表示ではなく、攻撃が通る倍率（×4、×0.5など）が表示されます。また、カンニング用にいつでもタイプ相性表がみられます。
 			</p>
 		</div>
@@ -458,7 +457,7 @@
 		<!-- Header -->
 		<div class="result-header" [class.win]="gameResult() === 'win'" [class.lose]="gameResult() === 'lose'">
 			<div class="result-emoji">
-				<pb-icon [name]="gameResult() === 'win' ? 'battle-win' : 'battle-lose'" size="xl"></pb-icon>
+				{{ gameResult() === 'win' ? '🎉' : '💀' }}
 			</div>
 			<h2 class="result-title" [class.win]="gameResult() === 'win'" [class.lose]="gameResult() === 'lose'">
 				{{ gameResult() === 'win' ? 'YOU WIN!' : 'GAME OVER' }}

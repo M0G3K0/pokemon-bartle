@@ -1,0 +1,19 @@
+<pb-form-field [controlId]="controlId" [label]="label" [hideLabel]="true">
+	<input #searchInput [id]="controlId" type="text" inputmode="search" role="combobox" autocomplete="off"
+		aria-autocomplete="list" [attr.aria-controls]="showSuggestions ? listId : null" [attr.aria-expanded]="showSuggestions"
+		[attr.aria-activedescendant]="showSuggestions && active >= 0 ? optionId(active) : null"
+		[value]="query" (input)="update($any($event.target).value)" (keydown)="onKey($event)"
+		(focus)="open = true" (blur)="open = false" [placeholder]="placeholder">
+</pb-form-field>
+@if (query) {
+	<button type="button" class="clear-search" aria-label="入力をクリア" (click)="clear()"><pb-icon name="x" size="sm" aria-hidden="true"></pb-icon></button>
+}
+@if (showSuggestions) {
+	<div class="suggestions" [id]="listId" role="listbox" aria-label="候補">
+		@for (item of options; track item.id; let index = $index) {
+			<button type="button" role="option" tabindex="-1" [id]="optionId(index)" [attr.aria-selected]="active === index"
+				(pointerdown)="$event.preventDefault()" (click)="choose(item)">{{ item.name }}</button>
+		}
+		@if (!options.length) { <div class="no-match">候補なし</div> }
+	</div>
+}

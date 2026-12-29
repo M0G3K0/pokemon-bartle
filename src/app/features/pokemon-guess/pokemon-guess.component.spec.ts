@@ -11,7 +11,7 @@ describe('PokemonGuessComponent', () => {
 		const answer = component.pool.find(item => item.name === 'クスネ')!;
 		const guess = component.pool.find(item => item.name === 'ポチエナ')!;
 		component.state.set(startGame(answer, 6, Date.now()));
-		component.updateQuery('ぽちえな');
+		component.updateQuery('ぽち');
 		expect(component.matches().map(item => item.id)).toContain(guess.id);
 		component.submit();
 		expect(component.state().guesses.length).toBe(0);
@@ -39,6 +39,7 @@ describe('PokemonGuessComponent', () => {
 		const answer = component.pool.find(item => item.name === 'クスネ')!;
 		const guess = component.pool.find(item => item.name === 'ポチエナ')!;
 		component.state.set(startGame(answer, 10, Date.now()));
+		component.limit.set(10);
 		component.updateQuery(guess.name); component.select(String(guess.id)); component.submit();
 		component.openSettings(); component.pendingLimit.set(6); component.settingsOpen.set(false);
 		expect(component.state().guesses.length).toBe(1);
@@ -56,7 +57,8 @@ describe('PokemonGuessComponent', () => {
 		component.updateQuery(guess.name); component.select(String(guess.id)); component.submit();
 		fixture.detectChanges();
 		expect(component.state().status).toBe('playing');
-		expect(fixture.nativeElement.textContent).toContain('エビワラー · 不正解');
+		expect(fixture.nativeElement.querySelector('.pokemon-cell').textContent).toContain('エビワラー');
+		expect(fixture.nativeElement.querySelector('.pokemon-cell').textContent).toContain('不正解');
 		fixture.destroy();
 	});
 	it('shows the specified number of remaining slots and no live timer', () => {
@@ -66,12 +68,23 @@ describe('PokemonGuessComponent', () => {
 		component.state.set(startGame(answer, 6, Date.now()));
 		fixture.detectChanges();
 		expect(fixture.nativeElement.querySelectorAll('.empty-slot').length).toBe(6);
+		expect(fixture.nativeElement.querySelectorAll('.empty-slot:first-child td').length).toBe(36);
 		expect(fixture.nativeElement.querySelector('.game-meta')).toBeNull();
 		const guess = component.pool.find(item => item.name === 'ポチエナ')!;
 		component.updateQuery(guess.name); component.select(String(guess.id)); component.submit();
 		fixture.detectChanges();
 		expect(fixture.nativeElement.querySelectorAll('.empty-slot').length).toBe(5);
-		expect(fixture.nativeElement.querySelectorAll('.name-row').length).toBe(1);
+		expect(fixture.nativeElement.querySelectorAll('.guess-row').length).toBe(1);
+		fixture.destroy();
+	});
+	it('defaults to six turns and selects an unambiguous exact name automatically', () => {
+		const fixture = TestBed.createComponent(PokemonGuessComponent);
+		const component = fixture.componentInstance;
+		expect(component.state().limit).toBe(6);
+		component.updateQuery('ぴか');
+		expect(component.selection()).toBeNull();
+		component.updateQuery('ぴかちゅう');
+		expect(component.selection()).not.toBeNull();
 		fixture.destroy();
 	});
 });

@@ -1,18 +1,19 @@
 import { Component, Input } from '@angular/core';
 import { ChipComponent } from '../chip/chip.component';
+import { IconComponent } from '../icon/icon.component';
 
 export type FeedbackState = 'green' | 'yellow' | 'gray';
 
 @Component({
-	selector: 'pb-feedback-cell', standalone: true, imports: [ChipComponent],
-	template: `<span class="feedback" role="img" [class]="state" [attr.aria-label]="accessibleLabel">
-		<span aria-hidden="true" class="marker">{{ marker }}</span>
+	selector: 'pb-feedback-cell', standalone: true, imports: [ChipComponent, IconComponent],
+	template: `<span class="feedback" role="img" [class]="state" [attr.aria-label]="accessibleLabel" [title]="accessibleLabel">
+		@if (direction) { <pb-icon [name]="direction === 'up' ? 'arrow-up' : 'arrow-down'" size="sm" aria-hidden="true"></pb-icon> }
 		@if (iconType) { <pb-label-chip aria-hidden="true" [type]="iconType" [label]="value" [iconOnly]="true" size="xs"></pb-label-chip> }
-		@else { <span aria-hidden="true">{{ value }}{{ arrow }}</span> }
+		@else { <span aria-hidden="true">{{ value }}</span> }
 	</span>`,
 	styles: [`
 		:host { display: block; min-width: 0; }
-		.feedback { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 var(--pb-spacing-xs); min-height: 2.5rem; padding: var(--pb-spacing-xs); border-radius: var(--pb-radius-sm); font-weight: var(--pb-font-weight-bold); overflow-wrap: anywhere; }
+		.feedback { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--pb-spacing-xs); min-height: 64px; padding: var(--pb-spacing-xs); border-radius: var(--pb-radius-sm); font-weight: var(--pb-font-weight-bold); overflow-wrap: anywhere; }
 		.green { background: var(--pb-feedback-match-bg); }
 		.yellow { background: var(--pb-feedback-near-bg); }
 		.gray { background: var(--pb-feedback-miss-bg); }
@@ -24,8 +25,6 @@ export class FeedbackCellComponent {
 	@Input() label = '';
 	@Input() iconType = '';
 	@Input() direction: 'up' | 'down' | null = null;
-	get marker(): string { return this.state === 'green' ? '○' : this.state === 'yellow' ? '△' : '×'; }
-	get arrow(): string { return this.direction === 'up' ? '↑' : this.direction === 'down' ? '↓' : ''; }
 	get accessibleLabel(): string {
 		const status = this.state === 'green' ? '一致' : this.state === 'yellow' ? '近い' : '違う';
 		const direction = this.direction === 'up' ? '正解はより大きい' : this.direction === 'down' ? '正解はより小さい' : '';

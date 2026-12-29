@@ -10,22 +10,24 @@
 	--pb-text-primary: var(--pb-color-gray-900); // #111827: Main text
 	--pb-text-secondary: var(--pb-color-gray-600); // #4b5563: Descriptions, helpers
 	--pb-text-tertiary: var(--pb-color-gray-400); // #9ca3af: Placeholders, disabled
-	--pb-text-inverse: #ffffff; // white: Text on dark backgrounds
+	--pb-text-inverse: #fff; // white: Text on dark backgrounds
 
 	// ----------------------------------------
 	// Background Colors
 	// ----------------------------------------
 	--pb-background-canvas: var(--pb-color-gray-50); // #f9fafb: Page background
-	--pb-background-surface: #ffffff; // white: Cards, Modals, Components
+	--pb-background-surface: #fff; // white: Cards, Modals, Components
 	--pb-background-subtle: var(--pb-color-gray-100); // #f3f4f6: Secondary areas, hover states
-	--pb-background-overlay: rgba(0, 0, 0, 0.5); // Semi-transparent black: Modal overlays
+	--pb-background-overlay: #00000080; // Semi-transparent black: Modal overlays
 
 	// ----------------------------------------
 	// Border Colors
 	// ----------------------------------------
 	--pb-border-default: var(--pb-color-gray-200); // #e5e7eb: Standard borders
 	--pb-border-subtle: var(--pb-color-gray-100); // #f3f4f6: Subtle dividers
-	--pb-border-focus: var(--pb-color-gray-700); // #374151: Input focus rings
+	--pb-border-focus: var(--pb-color-gray-400); // #9ca3af: shared focus indicator
+	--pb-focus-width: 3px;
+	--pb-focus-offset: 0;
 
 	// ----------------------------------------
 	// Icon Colors
@@ -40,7 +42,7 @@
 	--pb-action-primary: var(--pb-color-gray-800); // #1f2937: Default state
 	--pb-action-primary-hover: var(--pb-color-gray-700); // #374151: Hover state
 	--pb-action-primary-active: var(--pb-color-gray-900); // #111827: Active/pressed state
-	--pb-action-primary-foreground: #ffffff; // white: Text on primary buttons
+	--pb-action-primary-foreground: #fff; // white: Text on primary buttons
 
 	// ----------------------------------------
 	// Action Colors - Secondary

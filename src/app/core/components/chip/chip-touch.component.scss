@@ -1,8 +1,8 @@
 /* Larger touch targets without changing compact display chips. */
 :host.size-touch {
 	height: calc(var(--pb-spacing-xl) + var(--pb-spacing-xs));
-	font-size: var(--pb-font-size-body-md);
-	padding: 0 var(--pb-spacing-sm);
+	font-size: var(--pb-font-size-body-sm);
+	padding: 0 var(--pb-spacing-md);
 	gap: var(--pb-spacing-xs);
 }
 
@@ -15,4 +15,9 @@
 :host.size-touch .icon-wrapper {
 	width: 20px;
 	height: 20px;
+}
+
+button:host:focus-visible {
+	outline: var(--pb-focus-width) solid var(--pb-border-focus);
+	outline-offset: var(--pb-focus-offset);
 }

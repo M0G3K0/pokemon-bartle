@@ -21,15 +21,16 @@
 	border-radius: var(--pb-radius-full);
 	color: var(--pb-text-primary);
 }
-.back pb-icon { transform: rotate(180deg); }
 
 .sound {
 	font-size: var(--pb-font-size-body-sm);
-	padding: var(--pb-spacing-xs);
+	color: var(--pb-text-secondary);
 }
-.back:hover, .sound:hover { background: var(--pb-button-ghost-bg-hover); }
+.back:hover { background: var(--pb-button-ghost-bg-hover); }
 
-.back:focus-visible, .sound:focus-visible {
+.back[aria-current="page"] { background: var(--pb-background-subtle); }
+
+.back:focus-visible {
 	outline: 2px solid var(--pb-border-focus);
 	outline-offset: 2px;
 }

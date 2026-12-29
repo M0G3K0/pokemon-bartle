@@ -55,23 +55,12 @@ h2, h3 {
 	white-space: nowrap;
 }
 
-input[type='search'], select {
-	width: 100%;
-	border: 1px solid var(--pb-input-border);
-	background: var(--pb-input-bg);
-	color: var(--pb-input-text);
-	border-radius: var(--pb-radius-sm);
-	padding: var(--pb-spacing-sm);
-	font-size: 1rem;
-}
-
-select option { padding: var(--pb-spacing-xs); }
 
 table {
 	width: 100%;
 	table-layout: fixed;
 	border-collapse: separate;
-	border-spacing: 2px;
+	border-spacing: var(--pb-spacing-xs);
 	font-size: var(--pb-font-size-body-sm);
 }
 
@@ -81,22 +70,48 @@ th, td {
 	overflow-wrap: anywhere;
 }
 
-.name-row th {
-	text-align: left;
-	padding: var(--pb-spacing-sm) var(--pb-spacing-xs) var(--pb-spacing-xs);
-}
+.pokemon-column { width: 28%; }
 
-.empty-slot td {
-	height: 36px;
-	background: var(--pb-background-surface);
-	border: 2px solid var(--pb-border-default);
-	border-radius: var(--pb-radius-sm);
+thead th {
+	font-size: var(--pb-font-size-body-xs);
+	font-weight: var(--pb-font-weight-regular);
 	color: var(--pb-text-secondary);
 }
 
-.empty-slot pb-icon {
-	opacity: 0.25;
-	vertical-align: middle;
+.pokemon-cell {
+	background: var(--pb-background-surface);
+	border: 1px solid var(--pb-border-default);
+	border-radius: var(--pb-radius-sm);
+	padding: var(--pb-spacing-xs);
+	font-size: var(--pb-font-size-body-xs);
+	line-height: var(--pb-line-height-tight);
+}
+
+.pokemon-cell img {
+	display: block;
+	margin: auto;
+	image-rendering: pixelated;
+}
+
+.pokemon-cell > span:not(.visually-hidden) {
+	display: block;
+	overflow-wrap: anywhere;
+}
+
+.visually-hidden {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+.empty-slot td {
+	height: 64px;
+	background: var(--pb-background-surface);
+	border: 1px solid var(--pb-border-default);
+	border-radius: var(--pb-radius-sm);
 }
 
 .hint-heading {

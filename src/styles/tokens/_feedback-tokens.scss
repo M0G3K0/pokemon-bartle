@@ -1,6 +1,17 @@
 // Guess feedback is separate from game win/lose colors.
 :root {
-	--pb-feedback-match-bg: var(--pb-color-win-100);
-	--pb-feedback-near-bg: #fef3c7;
-	--pb-feedback-miss-bg: var(--pb-color-gray-100);
+	--pb-color-amber-50: #fffbeb;
+	--pb-color-amber-100: #fef3c7;
+	--pb-color-amber-200: #fde68a;
+	--pb-color-amber-300: #fcd34d;
+	--pb-color-amber-400: #fbbf24;
+	--pb-color-amber-500: #f59e0b;
+	--pb-color-amber-600: #d97706;
+	--pb-color-amber-700: #b45309;
+	--pb-color-amber-800: #92400e;
+	--pb-color-amber-900: #78350f;
+	--pb-color-amber-950: #451a03;
+	--pb-feedback-match-bg: var(--pb-color-win-300);
+	--pb-feedback-near-bg: var(--pb-color-amber-300);
+	--pb-feedback-miss-bg: var(--pb-color-gray-300);
 }

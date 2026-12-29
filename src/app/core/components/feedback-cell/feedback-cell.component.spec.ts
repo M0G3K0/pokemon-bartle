@@ -9,7 +9,8 @@ describe('FeedbackCellComponent', () => {
 		fixture.componentInstance.label = '合計種族値';
 		fixture.componentInstance.direction = 'up';
 		fixture.detectChanges();
-		expect(fixture.nativeElement.textContent).toContain('△');
+		expect(fixture.nativeElement.querySelector('pb-icon img').getAttribute('src')).toContain('arrow-up.svg');
+		expect(fixture.nativeElement.textContent).not.toContain('△');
 		expect(fixture.nativeElement.querySelector('.feedback').getAttribute('aria-label')).toContain('近い、正解はより大きい');
 	});
 });

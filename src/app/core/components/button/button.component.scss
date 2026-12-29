@@ -26,12 +26,14 @@
 	letter-spacing: var(--pb-letter-spacing-wide);
 
 	/* Visual */
-	border: 0 !important;
+	border: 0;
+
 	/* Force remove physical border */
 	outline: none;
+
 	/* Ensure no default interactive outline */
 	border-radius: var(--pb-radius-sm);
-	transition: all 0.2s ease-in-out;
+	transition: background 0.2s ease-in-out, color 0.2s ease-in-out, transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
 
 	/* Disabled State */
 	&[disabled] {
@@ -42,8 +44,8 @@
 
 	/* Focus Visible */
 	&:focus-visible {
-		outline: 3px solid var(--pb-color-gray-400) !important;
-		outline-offset: 0;
+		outline: var(--pb-focus-width) solid var(--pb-border-focus);
+		outline-offset: var(--pb-focus-offset);
 	}
 }
 
@@ -101,7 +103,8 @@
 /* Outline - All Colors */
 :host.outline {
 	background: transparent;
-	border: 0 !important;
+	border: 0;
+
 	/* Force remove border */
 
 	&:hover {
@@ -116,6 +119,7 @@
 /* Primary Outline */
 :host.outline.primary {
 	/* Use inset box-shadow instead of border */
+
 	/* If shadow class is present, we need to be careful. Ideally use a dedicated element for border or combine shadows */
 	box-shadow: inset 0 0 0 2px var(--pb-action-primary);
 	color: var(--pb-action-primary);

@@ -19,4 +19,5 @@ export class GlobalHeaderComponent {
   @HostBinding('class.compact-header') get isCompact() {
     return this.compact;
   }
+  @HostBinding('attr.title') readonly nativeTooltip: null = null;
 }
