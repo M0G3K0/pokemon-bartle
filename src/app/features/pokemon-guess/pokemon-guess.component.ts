@@ -74,31 +74,12 @@ export class PokemonGuessComponent implements OnDestroy {
 	readonly toastMessage = signal<string | null>(null);
 	readonly toastType = signal<'success' | 'error'>('success');
 	readonly pool = data as Pokemon[];
-	readonly helpExamples = [
-		{
-			guess: 'poochyena', answer: 'nickit', title: '単タイプの例',
-			explanations: [
-				{ label: '世代', text: '3に対して正解は8。2以上違うので灰色、↑は正解の世代が後であることを示します。' },
-				{ label: '合計', text: '220に対して正解は245。合計種族値の差が50以内なので黄色、↑は正解の値が大きいという意味です。' },
-				{ label: 'タイプ1', text: 'どちらも「あく」なので緑色。' },
-				{ label: 'タイプ2', text: 'どちらも単タイプ（なし）なので緑色。' },
-				{ label: '段階', text: 'どちらも進化前の段階1なので緑色。進化しないポケモンも段階1です。' }
-			]
-		},
-		{
-			guess: 'flygon', answer: 'garchomp', title: '複合タイプの例',
-			explanations: [
-				{ label: '世代', text: '3に対して正解は4。差が1なので黄色。' },
-				{ label: '合計', text: '520に対して正解は600。差が50より大きいので灰色。' },
-				{ label: 'タイプ1', text: 'じめんは正解のタイプ2にあるので黄色。' },
-				{ label: 'タイプ2', text: 'ドラゴンは正解のタイプ1にあるので黄色。タイプの順番まで一致したときだけ緑色です。' },
-				{ label: '段階', text: 'どちらも2回進化した段階3なので緑色。段階の差が1なら黄色です。' }
-			]
-		}
-	].flatMap(example => {
-		const guess = this.pool.find(item => item.slug === example.guess);
-		const answer = this.pool.find(item => item.slug === example.answer);
-		return guess && answer ? [{ ...example, guess, answer, result: judgeGuess(answer, guess) }] : [];
+	readonly helpAnswer = this.pool.find(item => item.slug === 'flygon');
+	readonly helpGroups = this.helpAnswer ? effectivenessHints(this.helpAnswer, this.engine) : null;
+	readonly helpExamples = ['garchomp', 'trapinch', 'noivern'].flatMap(slug => {
+		const guess = this.pool.find(item => item.slug === slug);
+		const answer = this.helpAnswer;
+		return guess && answer ? [{ guess, answer, result: judgeGuess(answer, guess) }] : [];
 	});
 	readonly limit = signal<typeof GAME_LIMITS[number]>(GAME_LIMITS[0]);
 	readonly state = signal(this.initialState());

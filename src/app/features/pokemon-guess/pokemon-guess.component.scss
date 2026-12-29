@@ -47,7 +47,7 @@ h2, h3 {
 	font-weight: var(--pb-font-weight-bold);
 }
 
-.quiz-hints {
+:is(.quiz-hints, .help-quiz-hints) {
 	--pb-effectiveness-row-padding-block: var(--pb-spacing-xs);
 }
 
@@ -57,7 +57,7 @@ h2, h3 {
 }
 
 @media (width <= 420px) {
-	.quiz-hints {
+	:is(.quiz-hints, .help-quiz-hints) {
 		--pb-effectiveness-row-gap: var(--pb-spacing-sm);
 		--pb-effectiveness-row-padding-inline: var(--pb-spacing-md);
 		--pb-effectiveness-multiplier-width: 40px;
@@ -66,7 +66,7 @@ h2, h3 {
 }
 
 @media (width < 380px) {
-	.quiz-hints {
+	:is(.quiz-hints, .help-quiz-hints) {
 		--pb-effectiveness-row-padding-inline: var(--pb-spacing-sm);
 		--pb-effectiveness-row-gap: var(--pb-spacing-xs);
 		--pb-effectiveness-multiplier-width: 32px;
@@ -75,7 +75,7 @@ h2, h3 {
 }
 
 @media (width < 360px) {
-	.quiz-hints { --pb-chip-compact-size: 20px; }
+	:is(.quiz-hints, .help-quiz-hints) { --pb-chip-compact-size: 20px; }
 }
 
 .answer, .history {
@@ -238,36 +238,38 @@ tbody + tbody :is(th, td) {
 	border-bottom: 1px solid var(--pb-border-strong);
 }
 
-.help-example {
-	display: grid;
-	gap: var(--pb-spacing-sm);
+tbody tr.example-label {
+	height: auto;
+
+	th {
+		padding: var(--pb-spacing-xs) var(--pb-spacing-sm);
+		text-align: left;
+		background: var(--pb-background-subtle);
+		border-block: 1px solid var(--pb-border-strong);
+	}
 }
 
-.help-explanation {
-	display: grid;
-	grid-template-columns: max-content minmax(0, 1fr);
-	gap: var(--pb-spacing-xs) var(--pb-spacing-sm);
+.example-answer td {
+	font-weight: var(--pb-font-weight-bold);
 }
 
-.help-explanation dt { font-weight: var(--pb-font-weight-bold); }
-.help-explanation dd { margin: 0; }
+.help-rules {
+	font-size: var(--pb-font-size-body-xs);
 
-.help-legend > div {
-	display: grid;
-	grid-template-columns: 16px 48px 1fr;
-	align-items: center;
-	gap: var(--pb-spacing-xs);
+	thead th { color: var(--pb-text-primary); }
+	.rule-match { background: var(--pb-feedback-match-bg); }
+	.rule-near { background: var(--pb-feedback-near-bg); }
+	.rule-miss { background: var(--pb-feedback-miss-bg); }
+
+	tbody tr {
+		height: auto;
+		border-top: 1px solid var(--pb-border-strong);
+	}
+
+	:is(th, td) { padding: var(--pb-spacing-sm) var(--pb-spacing-xs); }
 }
 
-.help-swatch {
-	width: 16px;
-	height: 16px;
-	border-radius: var(--pb-radius-sm);
-}
-
-.help-swatch.match { background: var(--pb-feedback-match-bg); }
-.help-swatch.near { background: var(--pb-feedback-near-bg); }
-.help-swatch.miss { background: var(--pb-feedback-miss-bg); }
+.help-directions { font-size: var(--pb-font-size-body-xs); }
 
 .pokemon-result {
 	display: flex;

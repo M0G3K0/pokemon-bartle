@@ -199,17 +199,20 @@ describe('PokemonGuessComponent', () => {
 		fixture.destroy();
 	});
 
-	it('illustrates single-type matches and reversed dual-type positions using real data', () => {
+	it('illustrates three answers against one real Flygon target', () => {
 		const fixture = TestBed.createComponent(PokemonGuessComponent);
-		const examples = fixture.componentInstance.helpExamples;
-		expect(examples.length).toBe(2);
-		expect(examples[0].guess.types.length).toBe(1);
-		expect(examples[0].result.types).toEqual(['green', 'green']);
-		expect(examples[1].guess.types).toEqual(['ground', 'dragon']);
-		expect(examples[1].answer.types).toEqual(['dragon', 'ground']);
-		expect(examples[1].result.types).toEqual(['yellow', 'yellow']);
-		expect(examples[1].result.generation.colour).toBe('yellow');
-		expect(examples[1].result.bst.colour).toBe('gray');
+		const component = fixture.componentInstance;
+		const examples = component.helpExamples;
+		expect(component.helpAnswer?.slug).toBe('flygon');
+		expect(component.helpGroups?.[4]).toContain('ice');
+		expect(examples.map(example => example.guess.slug)).toEqual(['garchomp', 'trapinch', 'noivern']);
+		expect(examples.every(example => example.answer.slug === 'flygon')).toBeTrue();
+		expect(examples[0].result.types).toEqual(['yellow', 'yellow']);
+		expect(examples[0].result.generation.colour).toBe('yellow');
+		expect(examples[1].result.types).toEqual(['green', 'gray']);
+		expect(examples[1].result.stage.colour).toBe('gray');
+		expect(examples[2].result.types).toEqual(['gray', 'green']);
+		expect(examples[2].result.bst.colour).toBe('yellow');
 		fixture.destroy();
 	});
 });

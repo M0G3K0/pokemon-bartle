@@ -22,16 +22,21 @@
 }
 
 .choice-link pb-card {
-	background-image: linear-gradient(var(--pb-action-secondary), var(--pb-action-secondary));
-	background-repeat: no-repeat;
-	background-size: 0 100%;
-	transition: background-size 0.32s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, transform 0.12s ease-out;
+	transition: background-color 0.12s ease-out, transform 0.12s ease-out;
 }
 
 .choice-arrow { transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1); }
 
 @media (hover: hover) and (pointer: fine) {
-	.choice-link:hover pb-card {
+	.choice-link pb-card {
+		background-image: linear-gradient(var(--pb-action-secondary), var(--pb-action-secondary));
+		background-repeat: no-repeat;
+		background-size: 0 100%;
+		transition: background-size 0.32s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, transform 0.12s ease-out;
+	}
+
+	.choice-link:hover pb-card,
+	.choice-link:focus-visible pb-card {
 		background-size: 100% 100%;
 		border-color: var(--pb-border-focus);
 	}
@@ -39,16 +44,11 @@
 	.choice-link:hover .choice-arrow { transform: translateX(var(--pb-spacing-xs)); }
 }
 
-.choice-link:focus-visible pb-card,
-.choice-link:active pb-card,
-.choice-link.pressed pb-card {
-	background-size: 100% 100%;
-}
-
 .choice-link:active pb-card,
 .choice-link.pressed pb-card {
 	transform: scale(0.98);
-	transition-duration: 0.12s;
+	background-color: var(--pb-background-subtle);
+	transition: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

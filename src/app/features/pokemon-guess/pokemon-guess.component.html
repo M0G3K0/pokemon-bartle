@@ -68,52 +68,74 @@
 </pb-result-modal>
 <pb-modal [isOpen]="helpOpen()" title="How to Play" (close)="helpOpen.set(false)">
 	<div class="help-content">
-		<p>タイプ相性を手がかりに、ポケモンを当てる論理パズルゲームです。<br>回答のヒントも使って、正解を特定しましょう。</p>
-		<h3 class="help-section-heading">判定方法</h3>
-		<div class="help-example">
-			<strong>e.g.) QUIZ</strong>
-			<pb-callout>
-				<pb-effectiveness-row [multiplier]="2" [divider]="false"><pb-label-chip type="fighting" label="かくとう" [iconOnly]="true"></pb-label-chip><pb-label-chip type="bug" label="むし" [iconOnly]="true"></pb-label-chip><pb-label-chip type="fairy" label="フェアリー" [iconOnly]="true"></pb-label-chip></pb-effectiveness-row>
-			</pb-callout>
-			<p><strong>意味：</strong> 相手は「かくとう・むし・フェアリー」が弱点です。</p>
-		</div>
-		<pb-callout class="help-legend">
-			<div><span class="help-swatch match"></span><strong>一致</strong><span>正解と同じ</span></div>
-			<div><span class="help-swatch near"></span><strong>近い</strong><span>数値が近い、またはタイプの順番が違う</span></div>
-			<div><span class="help-swatch miss"></span><strong>不一致</strong><span>正解とは異なる</span></div>
-			<p>↑ 正解の値が大きい　↓ 正解の値が小さい</p>
-		</pb-callout>
-		@for (example of helpExamples; track example.guess.id) {
-		<div class="help-example">
-			<strong>{{ example.title }}：{{ example.guess.name }}</strong>
-			<p>正解が「{{ example.answer.name }}」の場合</p>
+		<p>タイプ相性と回答のヒントから、ポケモンを当てましょう。</p>
+		<h3 class="help-section-heading">出題例</h3>
+		@if (helpAnswer; as answer) {
+			@if (helpGroups; as groups) {
+				<pb-card background="gray" padding="none" class="help-quiz-hints">
+					@for (multiplier of multipliers; track multiplier; let first = $first) {
+						<pb-effectiveness-row [multiplier]="multiplier" [divider]="!first">
+							@for (type of groups[multiplier]; track type) {
+								<pb-label-chip [type]="type" [label]="label(type)" [iconOnly]="true"></pb-label-chip>
+							} @empty {
+								<span class="no-type" aria-label="該当するタイプなし">–</span>
+							}
+						</pb-effectiveness-row>
+					}
+				</pb-card>
+			}
 			<pb-card padding="none">
-				<table [attr.aria-label]="example.guess.name + 'の回答例'">
+				<table aria-label="フライゴンを正解とした回答例">
 					<colgroup><col class="pokemon-column"><col span="5"></colgroup>
 					<thead><tr><th scope="col">ポケモン</th><th scope="col">世代</th><th scope="col">合計</th><th scope="col">タイプ1</th><th scope="col">タイプ2</th><th scope="col">段階</th></tr></thead>
-					<tbody><tr class="example-row">
-						<th scope="row" class="pokemon-cell">
-							@if (missingSprites().has(example.guess.id)) {
-								<span class="sprite-fallback">{{ example.guess.name }}</span>
-							} @else {
-								<img [src]="'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/' + example.guess.pokemonId + '.png'" [alt]="example.guess.name" width="64" height="64" loading="lazy" referrerpolicy="no-referrer" (error)="markSpriteMissing(example.guess.id)">
-							}
-						</th>
-						<td><pb-feedback-cell [tableCell]="true" label="世代" [state]="example.result.generation.colour" [value]="'' + example.guess.generation" [direction]="example.result.generation.direction"></pb-feedback-cell></td>
-						<td><pb-feedback-cell [tableCell]="true" label="合計種族値" [state]="example.result.bst.colour" [value]="'' + example.guess.bst" [direction]="example.result.bst.direction"></pb-feedback-cell></td>
-						<td><pb-feedback-cell [tableCell]="true" label="タイプ1" [state]="example.result.types[0]" [value]="label(example.guess.types[0])" [iconType]="example.guess.types[0]"></pb-feedback-cell></td>
-						<td><pb-feedback-cell [tableCell]="true" label="タイプ2" [state]="example.result.types[1]" [value]="label(example.guess.types[1])" [iconType]="example.guess.types[1] || ''"></pb-feedback-cell></td>
-						<td><pb-feedback-cell [tableCell]="true" label="進化段階" [state]="example.result.stage.colour" [value]="'' + example.guess.stage" [direction]="example.result.stage.direction"></pb-feedback-cell></td>
-					</tr></tbody>
+					<tbody>
+						<tr class="example-label"><th scope="rowgroup" colspan="6">正解：{{ answer.name }}</th></tr>
+						<tr class="example-answer">
+							<th scope="row" class="pokemon-cell" [attr.title]="answer.name">
+								@if (missingSprites().has(answer.id)) {
+									<span class="sprite-fallback">{{ answer.name }}</span>
+								} @else {
+									<img [src]="'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/' + answer.pokemonId + '.png'" [alt]="answer.name" width="64" height="64" loading="lazy" referrerpolicy="no-referrer" (error)="markSpriteMissing(answer.id)">
+								}
+							</th>
+							<td>{{ answer.generation }}</td><td>{{ answer.bst }}</td>
+							<td><pb-label-chip [type]="answer.types[0]" [label]="label(answer.types[0])" [iconOnly]="true" size="xs"></pb-label-chip></td>
+							<td><pb-label-chip [type]="answer.types[1]" [label]="label(answer.types[1])" [iconOnly]="true" size="xs"></pb-label-chip></td>
+							<td>{{ answer.stage }}</td>
+						</tr>
+					</tbody>
+					<tbody><tr class="example-label"><th scope="rowgroup" colspan="6">回答例</th></tr></tbody>
+					@for (example of helpExamples; track example.guess.id) {
+						<tbody><tr class="example-row">
+							<th scope="row" class="pokemon-cell" [attr.title]="example.guess.name">
+								@if (missingSprites().has(example.guess.id)) {
+									<span class="sprite-fallback">{{ example.guess.name }}</span>
+								} @else {
+									<img [src]="'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/' + example.guess.pokemonId + '.png'" [alt]="example.guess.name" width="64" height="64" loading="lazy" referrerpolicy="no-referrer" (error)="markSpriteMissing(example.guess.id)">
+								}
+							</th>
+							<td><pb-feedback-cell [tableCell]="true" label="世代" [state]="example.result.generation.colour" [value]="'' + example.guess.generation" [direction]="example.result.generation.direction"></pb-feedback-cell></td>
+							<td><pb-feedback-cell [tableCell]="true" label="合計種族値" [state]="example.result.bst.colour" [value]="'' + example.guess.bst" [direction]="example.result.bst.direction"></pb-feedback-cell></td>
+							<td><pb-feedback-cell [tableCell]="true" label="タイプ1" [state]="example.result.types[0]" [value]="label(example.guess.types[0])" [iconType]="example.guess.types[0]"></pb-feedback-cell></td>
+							<td><pb-feedback-cell [tableCell]="true" label="タイプ2" [state]="example.result.types[1]" [value]="label(example.guess.types[1])" [iconType]="example.guess.types[1] || ''"></pb-feedback-cell></td>
+							<td><pb-feedback-cell [tableCell]="true" label="進化段階" [state]="example.result.stage.colour" [value]="'' + example.guess.stage" [direction]="example.result.stage.direction"></pb-feedback-cell></td>
+						</tr></tbody>
+					}
 				</table>
 			</pb-card>
-			<dl class="help-explanation">
-				@for (detail of example.explanations; track detail.label) {
-					<dt>{{ detail.label }}</dt><dd>{{ detail.text }}</dd>
-				}
-			</dl>
-		</div>
 		}
+		<h3 class="help-section-heading">判定方法</h3>
+		<pb-card padding="none">
+			<table class="help-rules" aria-label="各項目の色の判定ルール">
+				<thead><tr><th scope="col">項目</th><th scope="col" class="rule-match">一致</th><th scope="col" class="rule-near">近い</th><th scope="col" class="rule-miss">不一致</th></tr></thead>
+				<tbody>
+					<tr><th scope="row">世代・段階</th><td>同じ</td><td>差1</td><td>差2以上</td></tr>
+					<tr><th scope="row">合計</th><td>同じ</td><td>差1〜50</td><td>差51以上</td></tr>
+					<tr><th scope="row">タイプ</th><td>同じ位置</td><td>別の位置</td><td>含まれない</td></tr>
+				</tbody>
+			</table>
+		</pb-card>
+		<p class="help-directions">↑ 正解の値が大きい　↓ 正解の値が小さい<br>段階：進化前・進化なしは1、進化するごとに＋1。</p>
 		<h3 class="help-section-heading">補足ルール</h3>
 		<ul><li>全てのヒントが一致しても別のポケモンや姿なら不正解です。</li><li>相性が等倍のタイプは表示しません。特性や持ち物は考慮しません。</li></ul>
 		<pb-callout heading="難易度による違い"><p><strong>ピチュー級：</strong>10回以内に正解。<br><strong>ウインディ級：</strong>6回以内に正解。</p></pb-callout>
