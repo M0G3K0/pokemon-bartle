@@ -374,6 +374,38 @@
 		</pb-layout>
 	</section>
 
+	<section aria-labelledby="guess-components">
+		<h2 id="guess-components">推理ゲームの共通部品</h2>
+		<pb-callout heading="難易度による違い"><p>ピチュー級：10回以内に正解。</p><p>ウインディ級：6回以内に正解。</p></pb-callout>
+		<pb-game-header (openSettings)="demoDifficultyOpen = true"></pb-game-header>
+		<pb-difficulty-settings [isOpen]="demoDifficultyOpen" [options]="demoDifficulties" [selectedId]="demoDifficulty" [currentId]="demoDifficulty"
+			(optionSelected)="demoDifficulty = $event" (cancelled)="demoDifficultyOpen = false" (applied)="demoDifficultyOpen = false"></pb-difficulty-settings>
+		<pb-new-problem [hasProgress]="true"></pb-new-problem>
+		<pb-card padding="md">
+			<pb-label-chip type="fire" label="ほのお" size="touch"></pb-label-chip>
+			<pb-label-chip type="water" label="みず" [iconOnly]="true" size="touch"></pb-label-chip>
+			<pb-icon name="battle-effective" size="sm"></pb-icon>
+			<pb-icon name="battle-neutral" size="sm"></pb-icon>
+			<pb-icon name="battle-resisted" size="sm"></pb-icon>
+			<pb-icon name="battle-immune" size="sm"></pb-icon>
+			<pb-effectiveness-row [multiplier]="2"><pb-label-chip type="dark" label="あく" [iconOnly]="true"></pb-label-chip></pb-effectiveness-row>
+			<pb-feedback-cell state="green" label="世代" value="8"></pb-feedback-cell>
+			<pb-feedback-cell state="yellow" label="合計種族値" value="220" direction="up"></pb-feedback-cell>
+			<pb-feedback-cell state="gray" label="タイプ" value="ほのお"></pb-feedback-cell>
+			<pb-form-field controlId="guide-search" label="名前を検索" hint="名前の一部を入力">
+				<input id="guide-search" type="search" aria-describedby="guide-search-hint">
+			</pb-form-field>
+			<pb-search-combobox controlId="guide-combobox" label="ポケモン検索" placeholder="例：ピ" [query]="demoQuery"
+				[options]="demoMatches" [selectedId]="demoSelectedId" (queryChange)="demoQuery = $event; demoSelectedId = null"
+				(optionSelected)="chooseDemoOption($event)"></pb-search-combobox>
+			<button pb-button (click)="demoResultWon = true; demoResultOpen = true">Win result</button>
+			<button pb-button pattern="outline" (click)="demoResultWon = false; demoResultOpen = true">Lose result</button>
+			<pb-result-modal [isOpen]="demoResultOpen" [won]="demoResultWon" (playAgain)="demoResultOpen = false">
+				<div result-target><pb-label-chip type="fire" label="ほのお"></pb-label-chip></div>
+			</pb-result-modal>
+		</pb-card>
+	</section>
+
 	<pb-modal [isOpen]="isModalOpen" [title]="dialogText.exampleTitle" [showFooter]="true"
 		(close)="isModalOpen = false">
 		<p class="mb-lg">{{ dialogText.exampleBody1 }}</p>

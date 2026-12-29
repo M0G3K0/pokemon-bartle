@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, ElementRef, ViewChild, OnChanges, SimpleChanges } from '@angular/core';
+import { AfterViewInit, Component, Input, Output, EventEmitter, ElementRef, ViewChild, OnChanges, SimpleChanges } from '@angular/core';
 import { IconButtonComponent } from '../icon-button/icon-button.component';
 
 @Component({
@@ -8,17 +8,22 @@ import { IconButtonComponent } from '../icon-button/icon-button.component';
   templateUrl: './modal.component.html',
   styleUrl: './modal.component.scss' // Updated to scss
 })
-export class ModalComponent implements OnChanges {
+export class ModalComponent implements OnChanges, AfterViewInit {
   @Input() isOpen = false;
   @Input() title = '';
   @Input() showHeader = true;
   @Input() showFooter = false;
+  @Input() dismissible = true;
   @Input() variant: 'default' | 'alert' = 'default'; // Maybe needed later
 
   // eslint-disable-next-line @angular-eslint/no-output-native
   @Output() close = new EventEmitter<void>();
 
   @ViewChild('dialog') dialogRef!: ElementRef<HTMLDialogElement>;
+
+  ngAfterViewInit(): void {
+    if (this.isOpen && !this.dialogRef.nativeElement.open) this.dialogRef.nativeElement.showModal();
+  }
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes['isOpen'] && this.dialogRef) {
@@ -32,7 +37,11 @@ export class ModalComponent implements OnChanges {
   }
 
   closeModal() {
-    this.close.emit();
+    if (this.dismissible) this.close.emit();
+  }
+
+  handleCancel(event: Event): void {
+    if (!this.dismissible) event.preventDefault();
   }
 
   onNativeClose() {
@@ -42,7 +51,7 @@ export class ModalComponent implements OnChanges {
   }
 
   handleBackdropClick(event: MouseEvent) {
-    if (event.target === this.dialogRef.nativeElement) {
+    if (this.dismissible && event.target === this.dialogRef.nativeElement) {
       this.closeModal();
     }
   }

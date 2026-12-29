@@ -1,0 +1,61 @@
+.modal-content {
+	display: flex;
+	flex-direction: column;
+	gap: var(--pb-spacing-md);
+	color: var(--pb-text-primary);
+}
+
+.settings-section-title {
+	font-size: var(--pb-font-size-body-sm);
+	font-weight: var(--pb-font-weight-bold);
+	color: var(--pb-text-secondary);
+	text-transform: uppercase;
+	letter-spacing: var(--pb-letter-spacing-wide);
+}
+
+.settings-options {
+	display: flex;
+	flex-direction: column;
+	gap: var(--pb-spacing-sm);
+}
+
+.difficulty-card {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: var(--pb-spacing-md);
+	border-radius: var(--pb-radius-sm);
+	border: 1px solid var(--pb-color-gray-200);
+	transition: background-color 0.2s;
+	text-align: left;
+	cursor: pointer;
+}
+
+@media (hover: hover) and (pointer: fine) {
+	.difficulty-card:hover { background-color: var(--pb-color-gray-50); }
+}
+
+.difficulty-card:active { background-color: var(--pb-color-gray-50); }
+
+.difficulty-card.selected {
+	outline: 3px solid var(--pb-color-gray-700);
+	outline-offset: -3px;
+}
+
+.difficulty-card:focus-visible {
+	outline: var(--pb-focus-width) solid var(--pb-border-focus);
+	outline-offset: var(--pb-focus-offset);
+}
+.difficulty-title { font-weight: var(--pb-font-weight-bold); }
+
+.difficulty-desc {
+	font-size: var(--pb-font-size-caption);
+	color: var(--pb-text-secondary);
+}
+
+.modal-footer {
+	width: 100%;
+	display: flex;
+	justify-content: flex-end;
+	gap: var(--pb-spacing-sm);
+}

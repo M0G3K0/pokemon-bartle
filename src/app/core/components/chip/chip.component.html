@@ -1,6 +1,6 @@
 @if ((withIcon || iconOnly) && getType()) {
 <div class="icon-wrapper">
-	<pb-type-icon [type]="getType()!" [size]="size === 'm' ? 'm' : 's'"></pb-type-icon>
+	<pb-type-icon [type]="getType()!" [size]="size === 'm' || size === 'touch' ? 'm' : 's'"></pb-type-icon>
 </div>
 }
 

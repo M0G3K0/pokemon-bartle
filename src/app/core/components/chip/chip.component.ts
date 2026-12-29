@@ -1,4 +1,4 @@
-import { Component, Input, signal, Output, EventEmitter } from '@angular/core';
+import { Component, ElementRef, inject, Input, signal, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TypeIconComponent } from '../type-icon/type-icon.component';
 
@@ -7,20 +7,23 @@ import { TypeIconComponent } from '../type-icon/type-icon.component';
 	standalone: true,
 	imports: [CommonModule, TypeIconComponent],
 	templateUrl: './chip.component.html',
-	styleUrl: './chip.component.scss',
+	styleUrls: ['./chip.component.scss', './chip-touch.component.scss'],
 	host: {
 		'[class]': 'hostClasses',
 		'[style.background-color]': 'typeBackgroundColor',
 		'[style.color]': 'typeTextColor',
+		'[attr.aria-label]': 'iconOnly ? label || getType() : null',
+		'[attr.role]': 'iconOnly && !isButton ? "img" : null',
 		'(click)': 'handleClick($event)'
 	}
 })
 export class ChipComponent {
+	private readonly element = inject(ElementRef<HTMLElement>);
 	@Input() label = '';
 	@Input() withIcon = false;
 	@Input() iconOnly = false;
 	@Input() radius: 'sm' | 'full' = 'sm';
-	@Input() size: 'xs' | 's' | 'm' = 's';
+	@Input() size: 'xs' | 's' | 'touch' | 'm' = 's';
 
 	@Input() set type(value: string | undefined) {
 		if (value) this._type.set(value.toLowerCase());
@@ -46,6 +49,8 @@ export class ChipComponent {
 	get typeTextColor(): string {
 		return this._type() ? '#ffffff' : 'var(--pb-color-gray-800)';
 	}
+
+	get isButton(): boolean { return this.element.nativeElement.tagName === 'BUTTON'; }
 
 	handleClick(event: Event) {
 		const target = event.currentTarget as HTMLElement;

@@ -1,10 +1,10 @@
-@import url('https://fonts.googleapis.com/css2?family=BIZ+UDGothic:wght@400;700&family=Press+Start+2P&family=DotGothic16&family=Roboto+Mono:wght@400;700&display=swap');
+@import 'https://fonts.googleapis.com/css2?family=BIZ+UDGothic:wght@400;700&family=Press+Start+2P&family=DotGothic16&family=Roboto+Mono:wght@400;700&display=swap';
 
 // ============================================
 // DESIGN TOKENS
 // CSS Variables for Design System
 // ============================================
-@import './styles/tokens/index.scss';
+@import './styles/tokens/index';
 
 // ============================================
 // TAILWIND CSS
@@ -13,10 +13,22 @@
 @tailwind components;
 @tailwind utilities;
 
+// Native controls use the same focus indicator as our components.
+:where(button, a[href], input, select, textarea, [tabindex]):focus-visible {
+	outline: var(--pb-focus-width) solid var(--pb-border-focus);
+	outline-offset: var(--pb-focus-offset);
+}
+
 // ============================================
 // TYPOGRAPHY UTILITIES
 // ============================================
 @layer components {
+	.pb-game-board-intro {
+		display: flex;
+		flex-direction: column;
+		gap: var(--pb-game-board-action-gap);
+	}
+
 	.text-title-l {
 		font-family: var(--pb-font-display);
 		font-size: var(--pb-font-size-title-l);

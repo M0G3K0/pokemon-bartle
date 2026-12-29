@@ -1,0 +1,319 @@
+:host {
+	display: flex;
+	flex-direction: column;
+	min-height: 100dvh;
+}
+
+.guess-game {
+	display: flex;
+	flex-direction: column;
+	flex: 1;
+	min-height: 0;
+	gap: var(--pb-spacing-md);
+	width: 100%;
+	max-width: var(--pb-game-content-max-width);
+	margin: 0 auto;
+	padding: var(--pb-game-content-padding);
+	padding-block-start: var(--pb-game-board-action-gap);
+	color: var(--pb-text-primary);
+}
+
+.header-actions {
+	display: flex;
+	align-items: center;
+	gap: var(--pb-spacing-xs);
+}
+
+.header-actions a {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 32px;
+	min-height: 32px;
+	font-size: 1.25rem;
+}
+
+.back-link { transform: rotate(180deg); }
+
+.game-meta {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--pb-spacing-sm);
+	justify-content: space-between;
+	align-items: baseline;
+}
+
+h2, h3 {
+	font-size: var(--pb-font-size-title-m);
+	font-weight: var(--pb-font-weight-bold);
+}
+
+:is(.quiz-hints, .help-quiz-hints) {
+	--pb-effectiveness-row-padding-block: var(--pb-spacing-xs);
+}
+
+.no-type {
+	font-size: var(--pb-font-size-body-sm);
+	color: var(--pb-text-muted);
+}
+
+@media (width <= 420px) {
+	:is(.quiz-hints, .help-quiz-hints) {
+		--pb-effectiveness-row-gap: var(--pb-spacing-sm);
+		--pb-effectiveness-row-padding-inline: var(--pb-spacing-md);
+		--pb-effectiveness-multiplier-width: 40px;
+		--pb-effectiveness-type-gap: var(--pb-spacing-xs);
+	}
+}
+
+@media (width < 380px) {
+	:is(.quiz-hints, .help-quiz-hints) {
+		--pb-effectiveness-row-padding-inline: var(--pb-spacing-sm);
+		--pb-effectiveness-row-gap: var(--pb-spacing-xs);
+		--pb-effectiveness-multiplier-width: 32px;
+		--pb-effectiveness-multiplier-font-size: var(--pb-font-size-body-xs);
+	}
+}
+
+@media (width < 360px) {
+	:is(.quiz-hints, .help-quiz-hints) { --pb-chip-compact-size: 20px; }
+}
+
+.answer, .history {
+	display: grid;
+	gap: var(--pb-spacing-sm);
+}
+
+.answer {
+	grid-template-columns: minmax(0, 1fr) auto;
+	align-items: stretch;
+	flex: none;
+	position: sticky;
+	bottom: 0;
+	z-index: 3;
+	padding-block: var(--pb-spacing-sm) var(--pb-spacing-md);
+	min-height: calc(var(--pb-control-height) + var(--pb-spacing-sm) + var(--pb-spacing-md));
+	background: var(--pb-background-canvas);
+}
+
+.answer > button {
+	min-height: var(--pb-control-height);
+}
+
+.quiz-hints { flex: none; }
+
+.history {
+	display: block;
+	flex: none;
+}
+
+.history > pb-card {
+	overflow: visible;
+}
+
+.status-message {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+
+table {
+	--pb-guess-cell-size: 64px;
+
+	width: 100%;
+	table-layout: fixed;
+	border-collapse: collapse;
+	border-spacing: 0;
+	font-size: var(--pb-font-size-body-sm);
+}
+
+th, td {
+	text-align: center;
+	vertical-align: middle;
+	overflow-wrap: anywhere;
+	padding: 0;
+}
+
+th + th,
+th + td,
+td + td {
+	border-inline-start: 1px solid var(--pb-border-strong);
+}
+
+.pokemon-column { width: var(--pb-guess-cell-size); }
+
+@media (width >= 390px) {
+	table {
+		--pb-guess-cell-size: 72px;
+	}
+}
+
+@media (width >= 616px) {
+	table {
+		--pb-guess-cell-size: 80px;
+	}
+}
+
+@media (height <= 520px) {
+	.history table {
+		--pb-guess-cell-size: 56px;
+	}
+}
+
+thead th {
+	font-size: var(--pb-font-size-body-xs);
+	font-weight: var(--pb-font-weight-bold);
+	color: var(--pb-text-secondary);
+	padding: var(--pb-spacing-xs) 0;
+	border-bottom: 1px solid var(--pb-border-strong);
+}
+
+.pokemon-cell {
+	height: var(--pb-guess-cell-size);
+	padding: 0;
+	font-size: var(--pb-font-size-body-xs);
+	line-height: var(--pb-line-height-tight);
+}
+
+.pokemon-cell img {
+	display: block;
+	margin: auto;
+	width: var(--pb-guess-cell-size);
+	height: var(--pb-guess-cell-size);
+	object-fit: contain;
+	image-rendering: pixelated;
+}
+
+.sprite-fallback {
+	display: block;
+	padding: var(--pb-spacing-xs);
+	overflow-wrap: anywhere;
+}
+
+.visually-hidden {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+.empty-slot td {
+	height: calc(var(--pb-guess-cell-size) + 1px);
+}
+
+tbody tr {
+	height: calc(var(--pb-guess-cell-size) + 1px);
+	background: var(--pb-background-surface);
+}
+
+tbody:nth-of-type(even) tr {
+	background: var(--pb-background-subtle);
+}
+
+tbody + tbody :is(th, td) {
+	border-top: 1px solid var(--pb-border-strong);
+}
+
+:is(.guess-row, .example-row) td:has(pb-feedback-cell[data-feedback='green']) { background: var(--pb-feedback-match-bg); }
+:is(.guess-row, .example-row) td:has(pb-feedback-cell[data-feedback='yellow']) { background: var(--pb-feedback-near-bg); }
+:is(.guess-row, .example-row) td:has(pb-feedback-cell[data-feedback='gray']) { background: var(--pb-feedback-miss-bg); }
+
+.help-content {
+	display: grid;
+	gap: var(--pb-spacing-md);
+}
+
+.help-content ul {
+	list-style: disc;
+	padding-left: var(--pb-spacing-lg);
+}
+
+.help-section-heading {
+	padding-bottom: var(--pb-spacing-xs);
+	border-bottom: 1px solid var(--pb-border-strong);
+}
+
+tbody tr.example-label {
+	height: auto;
+
+	th {
+		padding: var(--pb-spacing-xs) var(--pb-spacing-sm);
+		text-align: left;
+		background: var(--pb-background-subtle);
+		border-block: 1px solid var(--pb-border-strong);
+	}
+}
+
+.example-answer td {
+	font-weight: var(--pb-font-weight-bold);
+}
+
+.help-rules {
+	font-size: var(--pb-font-size-body-xs);
+
+	thead th { color: var(--pb-text-primary); }
+	.rule-match { background: var(--pb-feedback-match-bg); }
+	.rule-near { background: var(--pb-feedback-near-bg); }
+	.rule-miss { background: var(--pb-feedback-miss-bg); }
+
+	tbody tr {
+		height: auto;
+		border-top: 1px solid var(--pb-border-strong);
+	}
+
+	:is(th, td) { padding: var(--pb-spacing-sm) var(--pb-spacing-xs); }
+}
+
+.help-directions { font-size: var(--pb-font-size-body-xs); }
+
+.pokemon-result {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	color: var(--pb-text-primary);
+	font-size: var(--pb-font-size-body-md);
+}
+
+.pokemon-result img {
+	image-rendering: pixelated;
+	object-fit: contain;
+}
+
+.result-turns {
+	margin-top: var(--pb-spacing-sm);
+	font-size: var(--pb-font-size-body-sm);
+	color: var(--pb-text-secondary);
+}
+
+fieldset label {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--pb-spacing-xs);
+	min-height: 44px;
+	margin-right: var(--pb-spacing-lg);
+}
+
+.settings-actions {
+	display: flex;
+	gap: var(--pb-spacing-sm);
+	justify-content: flex-end;
+}
+
+.type-key {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+	gap: var(--pb-spacing-xs);
+	margin-top: var(--pb-spacing-sm);
+}
+
+.type-key li {
+	display: flex;
+	align-items: center;
+	gap: var(--pb-spacing-xs);
+}

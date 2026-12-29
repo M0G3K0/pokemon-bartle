@@ -1,0 +1,26 @@
+<pb-form-field [controlId]="controlId" [label]="label" [hideLabel]="true">
+	<input #searchInput [id]="controlId" type="text" inputmode="text" enterkeyhint="done" role="combobox" autocomplete="off" spellcheck="false" autocapitalize="none"
+		aria-autocomplete="list" [attr.aria-controls]="showSuggestions ? listId : null" [attr.aria-expanded]="showSuggestions"
+		[attr.aria-activedescendant]="showSuggestions && active >= 0 ? optionId(active) : null"
+		(input)="update($any($event.target).value, $any($event))" (keydown)="onKey($event)"
+		(compositionstart)="startComposition()" (compositionend)="endComposition($any($event.target).value)"
+		(focus)="open = true" [placeholder]="placeholder">
+</pb-form-field>
+@if (showSuggestions) {
+	<div class="suggestions" [id]="listId" role="listbox" aria-label="候補" (keydown.escape)="input?.nativeElement?.focus(); open = false; $event.preventDefault()">
+		@for (item of options; track item.id; let index = $index) {
+			<button type="button" role="option" data-track-name="select-search-option" [id]="optionId(index)" [attr.aria-selected]="active === index"
+				[attr.aria-label]="item.accessibleLabel || item.name" [class.with-sprite]="item.spriteUrl"
+				(pointerdown)="$event.preventDefault()" (click)="choose(item)">
+				@if (item.spriteUrl) {
+					<img [src]="item.spriteUrl" alt="" width="40" height="40" loading="lazy" referrerpolicy="no-referrer" (error)="$any($event.target).style.visibility = 'hidden'">
+				}
+				<span>{{ item.name }}</span>
+			</button>
+		}
+		@if (!options.length) { <div class="no-match">候補なし</div> }
+	</div>
+}
+@if (query) {
+	<pb-icon-button class="clear-search" label="入力をクリア" icon="x" size="m" shape="circle" (action)="clear()"></pb-icon-button>
+}

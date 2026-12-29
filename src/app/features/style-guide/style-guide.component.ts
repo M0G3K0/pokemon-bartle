@@ -12,6 +12,15 @@ import { CatalogItemComponent } from '../../core/components/catalog-item/catalog
 import { LayoutComponent } from '../../core/components/layout/layout.component';
 import { ButtonComponent } from '../../core/components/button/button.component';
 import { ModalComponent } from '../../core/components/modal/modal.component';
+import { FeedbackCellComponent } from '../../core/components/feedback-cell/feedback-cell.component';
+import { EffectivenessRowComponent } from '../../core/components/effectiveness-row/effectiveness-row.component';
+import { FormFieldComponent } from '../../core/components/form-field/form-field.component';
+import { SearchComboboxComponent } from '../../core/components/search-combobox/search-combobox.component';
+import { ResultModalComponent } from '../../core/components/result-modal/result-modal.component';
+import { GameHeaderComponent } from '../../core/components/game-header/game-header.component';
+import { DifficultySettingsComponent } from '../../core/components/difficulty-settings/difficulty-settings.component';
+import { NewProblemComponent } from '../../core/components/new-problem/new-problem.component';
+import { CalloutComponent } from '../../core/components/callout/callout.component';
 import { LucideAngularModule, Settings, HelpCircle, Share2, Info } from 'lucide-angular';
 import { SemanticColors, RadiusScale, SpacingScale, ZIndexScale } from '../../../design-system/tokens';
 
@@ -49,13 +58,38 @@ interface LabelChipItem {
 		SubSectionHeaderComponent,
 		CatalogItemComponent,
 		LayoutComponent,
-		ModalComponent
+		ModalComponent,
+		FeedbackCellComponent,
+		EffectivenessRowComponent,
+		FormFieldComponent,
+		SearchComboboxComponent,
+		ResultModalComponent,
+		GameHeaderComponent,
+		DifficultySettingsComponent,
+		NewProblemComponent,
+		CalloutComponent
 	],
 	templateUrl: './style-guide.component.html',
 	styleUrl: './style-guide.component.css'
 })
 export class StyleGuideComponent {
 	isModalOpen = false;
+	demoDifficultyOpen = false;
+	demoResultOpen = false;
+	demoResultWon = true;
+	demoDifficulty = 'normal';
+	demoQuery = '';
+	demoSelectedId: number | null = null;
+	readonly demoSearchOptions = [{ id: 1, name: 'ピカチュウ' }, { id: 2, name: 'ピチュー' }, { id: 3, name: 'ライチュウ' }];
+	get demoMatches() { return this.demoSearchOptions.filter(item => item.name.includes(this.demoQuery)); }
+	chooseDemoOption(id: number): void {
+		const item = this.demoSearchOptions.find(option => option.id === id);
+		if (item) { this.demoSelectedId = id; this.demoQuery = item.name; }
+	}
+	readonly demoDifficulties = [
+		{ id: 'normal', title: 'NORMAL', description: '10 Turns.' },
+		{ id: 'master', title: 'MASTER', description: '6 Turns.' }
+	];
 
 	openModal() {
 		this.isModalOpen = true;
@@ -104,6 +138,7 @@ export class StyleGuideComponent {
 		'rock', 'ghost', 'dragon', 'dark', 'steel', 'fairy'
 	];
 
+	// eslint-disable-next-line @typescript-eslint/no-magic-numbers -- Named color-scale stops are data.
 	primitiveScales = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950];
 
 	typeTranslations: Record<string, string> = {

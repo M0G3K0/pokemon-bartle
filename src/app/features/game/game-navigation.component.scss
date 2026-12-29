@@ -1,0 +1,236 @@
+.back-link {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 32px;
+	height: 32px;
+	transform: rotate(180deg);
+}
+
+.game-root { min-height: 100dvh; }
+
+.memo-grid {
+	grid-template-columns: repeat(6, minmax(0, 1fr));
+	gap: var(--pb-spacing-xs);
+}
+
+@media (width >= 390px) {
+	.memo-grid { grid-template-columns: repeat(9, minmax(0, 1fr)); }
+}
+
+.memo-chip {
+	width: var(--pb-memo-size, var(--pb-spacing-2xl));
+	height: var(--pb-memo-size, var(--pb-spacing-2xl));
+}
+
+.memo-item .memo-overlay {
+	--pb-battle-effective: var(--pb-color-gray-950);
+	--pb-battle-neutral: var(--pb-color-gray-950);
+	--pb-battle-immune: var(--pb-color-gray-950);
+
+	width: var(--pb-memo-size, var(--pb-spacing-2xl));
+	height: var(--pb-memo-size, var(--pb-spacing-2xl));
+	margin: auto;
+	border-radius: var(--pb-radius-sm);
+	background: transparent;
+	pointer-events: none;
+}
+
+.memo-overlay pb-icon {
+	max-width: calc(var(--pb-memo-size, var(--pb-spacing-2xl)) - var(--pb-spacing-xs));
+	max-height: calc(var(--pb-memo-size, var(--pb-spacing-2xl)) - var(--pb-spacing-xs));
+}
+
+.memo-item:has(.memo-overlay) .memo-chip {
+	--pb-chip-icon-opacity: 0.3;
+}
+
+.modal-content pb-icon { vertical-align: middle; }
+
+.type-keyboard { gap: var(--pb-spacing-sm); }
+
+.game-content {
+	max-width: var(--pb-game-content-max-width);
+	padding: var(--pb-game-content-padding);
+	padding-block-start: var(--pb-game-board-action-gap);
+	gap: var(--pb-spacing-lg);
+}
+.control-area { gap: var(--pb-spacing-sm); }
+
+.type-keyboard .type-chip:focus-visible,
+.type-keyboard button.type-chip.selected[data-pokemon-type]:focus-visible,
+.mode-button:focus-visible {
+	outline: var(--pb-focus-width) solid var(--pb-border-focus);
+	outline-offset: var(--pb-focus-offset);
+}
+
+.reference-content .memo-section.history-section {
+	border-bottom: 0;
+	padding-bottom: 0;
+}
+
+.reference-content .history-separator {
+	background-color: var(--pb-border-strong);
+}
+
+.modal-content pb-callout {
+	margin-top: var(--pb-spacing-xs);
+}
+
+.help-outcome {
+	display: grid;
+	grid-template-columns: 20px minmax(72px, auto) 1fr;
+	align-items: center;
+	gap: var(--pb-spacing-sm);
+}
+
+.modal-content .help-footer {
+	font-size: var(--pb-font-size-body-xs);
+	color: var(--pb-text-muted);
+}
+
+.chart-toolbar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--pb-spacing-xs);
+	margin-bottom: var(--pb-spacing-sm);
+}
+
+.chart-legend {
+	display: flex;
+	align-items: center;
+	gap: var(--pb-spacing-xs);
+	font-size: var(--pb-font-size-body-xs);
+	white-space: nowrap;
+}
+
+.chart-zoom-hint {
+	font-size: var(--pb-font-size-body-xs);
+	color: var(--pb-text-muted);
+	text-align: right;
+}
+
+.touch-zoom-hint { display: none; }
+
+@media (pointer: coarse) {
+	.touch-zoom-hint {
+		display: inline-flex;
+		align-items: center;
+	}
+	.mouse-zoom-hint { display: none; }
+}
+
+.chart-instructions {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+.chart-scroll {
+	flex: 1;
+	min-width: 0;
+	max-width: 100%;
+	overflow: auto;
+	touch-action: pan-x pan-y;
+	user-select: none;
+}
+
+.chart-scroll.zoomed {
+	max-height: min(50dvh, 400px);
+	cursor: grab;
+	overscroll-behavior: contain;
+}
+
+.chart-scroll.zoomed.dragging { cursor: grabbing; }
+
+.chart-scroll.zoomed .type-chart-table-embedded {
+	width: var(--pb-chart-content-width);
+	min-width: var(--pb-chart-content-width);
+	border-collapse: separate;
+	border-spacing: 0;
+}
+
+.chart-scroll.zoomed thead {
+	position: sticky;
+	top: 0;
+	z-index: 2;
+}
+
+.chart-scroll.zoomed tbody th,
+.chart-scroll.zoomed .type-chart-corner-embedded {
+	position: sticky;
+	left: 0;
+	z-index: 1;
+	background-color: var(--pb-background-subtle);
+}
+
+.chart-scroll.zoomed .type-chart-header-embedded pb-label-chip,
+.chart-scroll.zoomed .type-chart-row-header-embedded pb-label-chip {
+	font-size: var(--pb-font-size-body-sm);
+}
+
+.chart-scroll.zoomed .type-chart-cell-embedded .effectiveness-symbol {
+	font-size: var(--pb-font-size-title-l);
+}
+
+.type-chart-cell-embedded .effectiveness-symbol pb-icon {
+	max-width: 85%;
+	max-height: 85%;
+}
+
+.chart-scroll:focus-visible {
+	outline: var(--pb-focus-width) solid var(--pb-border-focus);
+	outline-offset: var(--pb-focus-offset);
+}
+
+.type-chart-table-embedded .type-chart-cell-embedded.highlighted {
+	background-image: linear-gradient(color-mix(in srgb, var(--pb-color-gray-500) 12%, transparent), color-mix(in srgb, var(--pb-color-gray-500) 12%, transparent));
+}
+
+.type-chart-table-embedded .type-chart-cell-embedded.active-cell {
+	box-shadow: inset 0 0 0 var(--pb-focus-width) var(--pb-border-focus);
+}
+
+@media (height <= 740px) {
+	.game-content { gap: var(--pb-spacing-sm); }
+	.control-area { gap: var(--pb-spacing-xs); }
+	.history-area { min-height: 0; }
+	.history-grid { row-gap: var(--pb-spacing-xs); }
+	.history-grid pb-card { height: var(--pb-spacing-2xl); }
+	.memo-container { padding: var(--pb-spacing-xs); }
+
+	.memo-item {
+		height: var(--pb-spacing-2xl);
+		aspect-ratio: auto;
+	}
+
+	.action-row { height: var(--pb-control-height); }
+	.type-keyboard { gap: var(--pb-spacing-xs); }
+}
+
+@media (height <= 650px) and (width <= 420px) {
+	.history-grid pb-card { height: calc(var(--pb-spacing-xl) + var(--pb-spacing-xs)); }
+	.control-area pb-card.select-type { min-height: 44px; }
+	.type-keyboard .type-chip { padding-inline: var(--pb-spacing-sm); }
+	.game-content > pb-card { padding: var(--pb-spacing-xs); }
+	.memo-container { padding: 0; }
+}
+
+@media (height <= 600px) and (width <= 360px) {
+	.game-content {
+		gap: var(--pb-spacing-xs);
+		padding-block-end: 0;
+	}
+	.type-keyboard .type-chip { padding-inline: var(--pb-spacing-xs); }
+
+	.memo-grid {
+		--pb-memo-size: calc(var(--pb-spacing-xl) + var(--pb-spacing-xs));
+
+		grid-template-columns: repeat(9, minmax(0, 1fr));
+	}
+	.memo-item { height: var(--pb-memo-size); }
+}

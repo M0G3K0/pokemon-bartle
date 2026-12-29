@@ -1,5 +1,7 @@
 import { Injectable } from '@angular/core';
 
+const CRITICAL_MULTIPLIER = 4;
+
 export type PokemonType =
 	'normal' | 'fire' | 'water' | 'electric' | 'grass' | 'ice' |
 	'fighting' | 'poison' | 'ground' | 'flying' | 'psychic' | 'bug' |
@@ -44,40 +46,17 @@ export class GameEngineService {
 	 * Valid combinations: 171 total (18 single + 153 dual).
 	 * @param singleTypeOnly If true, only generates single-type configurations (18 total).
 	 */
-	generateTarget(singleTypeOnly = false): PokemonType[] {
-		if (singleTypeOnly) {
-			const index = Math.floor(Math.random() * ALL_TYPES.length);
-			return [ALL_TYPES[index]];
-		}
-
-		// Pick strictly from the 171 pool to be uniform
-		// 18 single, 153 dual. Total 171.
-		// Index 0-170.
-		const index = Math.floor(Math.random() * 171);
-
-		if (index < 18) {
-			// Single types
-			return [ALL_TYPES[index]];
-		} else {
-			// Dual types logic
-			// We need to map 18-170 to unique pairs.
-			// Simple way: shuffle ALL_TYPES and pick 2? No, that's just random pair.
-			// To be uniform over the specific 171 combinations:
-			// Let's iterate and generate the pool.
-			const pool: PokemonType[][] = [];
-			// 1. Single types
-			for (const t of ALL_TYPES) {
-				pool.push([t]); // Size 18
-			}
-			// 2. Dual types (Combination nCr where n=18, r=2 => 153)
+	generateTarget(singleTypeOnly = false, excluded: readonly PokemonType[] = []): PokemonType[] {
+		const pool: PokemonType[][] = ALL_TYPES.map(type => [type]);
+		if (!singleTypeOnly) {
 			for (let i = 0; i < ALL_TYPES.length; i++) {
 				for (let j = i + 1; j < ALL_TYPES.length; j++) {
 					pool.push([ALL_TYPES[i], ALL_TYPES[j]]);
 				}
 			}
-
-			return pool[index];
 		}
+		const candidates = pool.filter(types => types.length !== excluded.length || !types.every(type => excluded.includes(type)));
+		return candidates[Math.floor(Math.random() * candidates.length)];
 	}
 
 	/**
@@ -95,7 +74,7 @@ export class GameEngineService {
 	getEffectivenessLabel(multiplier: number): 'critical' | 'effective' | 'neutral' | 'resisted' | 'immune' {
 		if (multiplier === 0) return 'immune';
 		if (multiplier > 1.0) {
-			return multiplier >= 4 ? 'critical' : 'effective'; // Standard logic usually treats >1 as effective, but spec has 'Critical' for x4.
+			return multiplier >= CRITICAL_MULTIPLIER ? 'critical' : 'effective'; // Standard logic usually treats >1 as effective, but spec has 'Critical' for x4.
 		}
 		if (multiplier < 1.0) return 'resisted';
 		return 'neutral';

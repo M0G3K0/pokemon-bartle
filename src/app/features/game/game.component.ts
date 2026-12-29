@@ -1,11 +1,13 @@
-﻿import { Component, computed, inject, OnInit, signal, ChangeDetectorRef } from '@angular/core';
+﻿import { Component, computed, inject, OnInit, OnDestroy, signal, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { LayoutComponent } from '../../core/components/layout/layout.component';
-import { GlobalHeaderComponent } from '../../core/components/global-header/global-header.component';
+import { GameHeaderComponent } from '../../core/components/game-header/game-header.component';
+import { DifficultySettingsComponent } from '../../core/components/difficulty-settings/difficulty-settings.component';
+import { NewProblemComponent } from '../../core/components/new-problem/new-problem.component';
 import { CardComponent } from '../../core/components/card/card.component';
-import { IconButtonComponent } from '../../core/components/icon-button/icon-button.component';
 import { ChipComponent } from '../../core/components/chip/chip.component';
 import { ModalComponent } from '../../core/components/modal/modal.component';
+import { ResultModalComponent } from '../../core/components/result-modal/result-modal.component';
 import { ButtonComponent } from '../../core/components/button/button.component';
 import { ToastComponent } from '../../core/components/toast/toast.component';
 
@@ -13,9 +15,19 @@ import { GameEngineService, PokemonType, ALL_TYPES } from '../../core/services/g
 import { TYPE_CHART } from '../../core/services/game-engine.service';
 import { AudioService } from '../../core/services/audio.service';
 import { IconComponent } from "../../core/components/icon/icon.component";
-import { SwitchComponent } from '../../core/components/switch/switch.component';
 import { TabsComponent } from '../../core/components/tabs/tabs.component';
+import { ChartZoomDirective } from './chart-zoom.directive';
+import { ClipboardService } from '../../core/services/clipboard.service';
+import { GameStorageService } from '../../core/services/game-storage.service';
+import { GAME_BRAND, GAME_NAMES, GAME_ROUTES, GAME_SHARE_ORIGIN } from '../../core/game-brand';
+import { GameCreditsComponent } from '../../core/components/game-credits/game-credits.component';
+import { CalloutComponent } from '../../core/components/callout/callout.component';
 
+const MASTER_TURNS = 6;
+const NORMAL_TURNS = 10;
+const HISTORY_ROWS_PER_COLUMN = 5;
+const TOAST_DURATION_MS = 3000;
+const MAX_TYPES = 2;
 
 @Component({
   selector: 'pb-game',
@@ -23,29 +35,46 @@ import { TabsComponent } from '../../core/components/tabs/tabs.component';
   imports: [
     CommonModule,
     LayoutComponent,
-    GlobalHeaderComponent,
+    GameHeaderComponent,
+    DifficultySettingsComponent,
+    NewProblemComponent,
     CardComponent,
-    IconButtonComponent,
     ChipComponent,
     ModalComponent,
+    ResultModalComponent,
     ButtonComponent,
     ToastComponent,
     IconComponent,
-    SwitchComponent,
     TabsComponent,
+    ChartZoomDirective,
+    GameCreditsComponent,
+    CalloutComponent,
 
   ],
   templateUrl: './game.component.html',
-  styleUrl: './game.component.scss'
+  styleUrls: ['./game.component.scss', './game-navigation.component.scss']
 })
-export class GameComponent implements OnInit {
+export class GameComponent implements OnInit, OnDestroy {
   private gameEngine = inject(GameEngineService);
-  audioService = inject(AudioService); // Public for template access
+  private readonly clipboard = inject(ClipboardService);
+  private readonly storage = inject(GameStorageService);
+  audioService = inject(AudioService);
+  ngOnDestroy(): void { this.audioService.stopWinSound(); }
   private cdr = inject(ChangeDetectorRef);
 
   // Game Settings & State
   difficulty = signal<'magikarp' | 'pichu' | 'arcanine' | 'garchomp'>('arcanine');
   tempDifficulty = signal<'magikarp' | 'pichu' | 'arcanine' | 'garchomp'>('arcanine'); // For Modal state
+  readonly difficultyOptions = [
+    { id: 'magikarp', title: 'コイキング級', description: 'Single Type only. 10 Turns. Great for beginners.' },
+    { id: 'pichu', title: 'ピチュー級', description: 'Shows exact multipliers (x4, x2). Best for learning.' },
+    { id: 'arcanine', title: 'ウインディ級', description: 'Standard rules. Hides multipliers. 10 Turns.' },
+    { id: 'garchomp', title: 'ガブリアス級', description: 'Hardcore. 6 Turns. One-Shot Answer only.' }
+  ] as const;
+  selectDifficulty(value: string): void {
+    const option = this.difficultyOptions.find(item => item.id === value);
+    if (option) this.tempDifficulty.set(option.id);
+  }
   mode = signal<'attack' | 'solve'>('attack');
 
   // Difficulty display labels and icons
@@ -65,7 +94,7 @@ export class GameComponent implements OnInit {
 
   // Turn State
   currentTurn = signal(1);
-  maxTurns = computed(() => this.difficulty() === 'garchomp' ? 6 : 10);
+  maxTurns = computed(() => this.difficulty() === 'garchomp' ? MASTER_TURNS : NORMAL_TURNS);
   isGameOver = signal(false);
   gameResult = signal<'win' | 'lose' | null>(null);
 
@@ -98,7 +127,9 @@ export class GameComponent implements OnInit {
   // UI State
   isHelpOpen = signal(false);
   isSettingsOpen = signal(false);
+  referenceOpen = signal(false);
   activeHistoryTab = signal<'history' | 'type-chart'>('history');
+  canUseTypeChart = computed(() => this.difficulty() === 'magikarp' || this.difficulty() === 'pichu');
   toastMessage = signal<string | null>(null);
 
   // Type Chart highlight state (for row/column highlight on hover/tap)
@@ -133,10 +164,64 @@ export class GameComponent implements OnInit {
   };
 
   chipStates: Record<string, 'none' | 'cross' | 'circle' | 'double-circle'> = {};
+  hasMemo(): boolean { return this.types.some(type => this.chipStates[type] !== 'none'); }
+  getMemoLabel(type: PokemonType): string {
+    const stateLabels = { none: '未記入', circle: '丸', 'double-circle': '二重丸', cross: 'バツ' };
+    return this.typeLabels[type] + '、' + stateLabels[this.chipStates[type] ?? 'none'];
+  }
 
   ngOnInit() {
     this.initializeChipStates();
-    this.startGame();
+    if (!this.storage.read('type', value => this.restore(value) ? true : null)) this.startGame();
+  }
+
+  private save(): void {
+    this.storage.write('type', { difficulty: this.difficulty(), target: this.target, history: this.history.filter(item => item !== null), chipStates: this.chipStates, result: this.gameResult() });
+  }
+
+  private restore(value: unknown): boolean {
+    if (!value || typeof value !== 'object') return false;
+    const data = value as Record<string, unknown>;
+    const difficulty = this.difficultyOptions.find(option => option.id === data['difficulty'])?.id;
+    const target = data['target'];
+    const history = data['history'];
+    const memo = data['chipStates'];
+    if (!difficulty || !Array.isArray(target) || target.length < 1 || target.length > (difficulty === 'magikarp' ? 1 : MAX_TYPES) || new Set(target).size !== target.length || !target.every(type => this.types.includes(type))) return false;
+    const maximum = difficulty === 'garchomp' ? MASTER_TURNS : NORMAL_TURNS;
+    if (!Array.isArray(history) || history.length > maximum || !memo || typeof memo !== 'object') return false;
+    const memoStates = memo as Record<string, unknown>;
+    if (!this.types.every(type => ['none', 'cross', 'circle', 'double-circle'].includes(memoStates[type] as string))) return false;
+    let result: 'win' | 'lose' | null = null;
+    const restored: NonNullable<(typeof this.history)[number]>[] = [];
+    for (const entry of history) {
+      if (!entry || typeof entry !== 'object' || result) return false;
+      const item = entry as Record<string, unknown>;
+      if ((item['mode'] !== 'attack' && item['mode'] !== 'solve') || typeof item['type'] !== 'string') return false;
+      const types = item['type'].split('/') as PokemonType[];
+      if (!types.length || types.length > (item['mode'] === 'attack' ? 1 : MAX_TYPES) || new Set(types).size !== types.length || !types.every(type => this.types.includes(type))) return false;
+      if (item['mode'] === 'attack') {
+        const multiplier = this.gameEngine.calculateEffectiveness(types[0], target);
+        if (item['multiplier'] !== multiplier || item['outcome'] !== this.gameEngine.getEffectivenessLabel(multiplier)) return false;
+        restored.push({ mode: 'attack', type: item['type'], outcome: item['outcome'] as string, multiplier });
+      } else {
+        const outcome = this.gameEngine.checkSolution(types, target);
+        if (item['outcome'] !== outcome) return false;
+        restored.push({ mode: 'solve', type: item['type'], outcome });
+        if (outcome === '🟩') result = 'win';
+        else if (difficulty === 'garchomp') result = 'lose';
+      }
+    }
+    if (!result && restored.length === maximum) result = 'lose';
+    if (data['result'] !== result) return false;
+    this.difficulty.set(difficulty);
+    this.target = target;
+    this.history = [...restored, ...Array(maximum - restored.length).fill(null)];
+    this.currentTurn.set(result ? restored.length : restored.length + 1);
+    this.isGameOver.set(result !== null);
+    this.gameResult.set(result);
+    this.chipStates = Object.fromEntries(this.types.map(type => [type, memoStates[type]])) as typeof this.chipStates;
+    for (const item of restored) if (item.mode === 'attack') this.updateMemo(item.type as PokemonType, item.outcome);
+    return true;
   }
 
   initializeChipStates() {
@@ -148,11 +233,11 @@ export class GameComponent implements OnInit {
 
 
 
-  startGame() {
+  startGame(excludeCurrent = false) {
     // Stop win sound when starting a new game
     this.audioService.stopWinSound();
 
-    this.target = this.gameEngine.generateTarget(this.difficulty() === 'magikarp');
+    this.target = this.gameEngine.generateTarget(this.difficulty() === 'magikarp', excludeCurrent ? this.target : []);
     this.history = Array(this.maxTurns()).fill(null); // Reset history based on max turns
     this.currentTurn.set(1);
     this.isGameOver.set(false);
@@ -167,7 +252,7 @@ export class GameComponent implements OnInit {
     };
     this.initializeChipStates();
 
-    console.log('Game Started. Target:', this.target); // Debug
+    this.save();
   }
 
   // Settings Logic
@@ -186,7 +271,10 @@ export class GameComponent implements OnInit {
   }
 
   applySettings() {
+    if (this.difficulty() === this.tempDifficulty()) { this.isSettingsOpen.set(false); return; }
     this.difficulty.set(this.tempDifficulty());
+    this.activeHistoryTab.set('history');
+    this.onCellLeave();
     this.startGame(); // Restart on difficulty change
     this.isSettingsOpen.set(false);
   }
@@ -244,6 +332,7 @@ export class GameComponent implements OnInit {
       ...this.chipStates,
       [type]: sequence[current] || 'circle'
     };
+    this.save();
   }
 
   updateStagingPreview() {
@@ -354,6 +443,7 @@ export class GameComponent implements OnInit {
     this.selectedType2.set(null);
     this.stagingOutcome.set(null);
     this.stagingMultiplier.set(null);
+    this.save();
   }
 
   updateMemo(type: PokemonType, outcome: string) {
@@ -382,7 +472,7 @@ export class GameComponent implements OnInit {
   }
 
   onHistoryTabChange(tabId: string) {
-    this.activeHistoryTab.set(tabId as 'history' | 'type-chart');
+    this.activeHistoryTab.set(tabId === 'type-chart' && this.canUseTypeChart() ? 'type-chart' : 'history');
   }
 
   getHistoryTabs() {
@@ -427,7 +517,7 @@ export class GameComponent implements OnInit {
     return compositeKey.split('/');
   }
 
-  shareResult() {
+  async shareResult() {
     const result = this.gameResult();
     const turnCount = this.history.filter(h => h !== null).length;
 
@@ -438,13 +528,13 @@ export class GameComponent implements OnInit {
       statusLine = `Lose... X/${this.maxTurns()}`;
     }
 
-    const title = 'Pokémon Bartle';
+    const title = GAME_BRAND + ' / ' + GAME_NAMES.type;
 
     const rows = [];
     // We always have 5 rows visually (grid-rows-5)
-    for (let i = 0; i < 5; i++) {
+    for (let i = 0; i < HISTORY_ROWS_PER_COLUMN; i++) {
       const left = this.history[i];
-      const right = this.history[i + 5];
+      const right = this.history[i + HISTORY_ROWS_PER_COLUMN];
 
       if (!left) break; // Optimization
 
@@ -456,52 +546,11 @@ export class GameComponent implements OnInit {
     }
 
     const rowsStr = rows.join('\n');
-    const url = '\nhttps://pokemon-bartle.web.app';
+    const url = '\n' + GAME_SHARE_ORIGIN + GAME_ROUTES.type;
     const shareText = `${title}\n${statusLine}\n${rowsStr}${url}`;
 
-    this.copyToClipboard(shareText);
-  }
-
-  // Robust Clipboard Copy with Fallback
-  private copyToClipboard(text: string) {
-    if (navigator.clipboard) {
-      navigator.clipboard.writeText(text).then(() => {
-        this.showToast('🎉 コピーしました！', 'success');
-      }).catch(err => {
-        console.warn('Clipboard API failed, retrying with fallback', err);
-        this.fallbackCopyTextToClipboard(text);
-      });
-    } else {
-      this.fallbackCopyTextToClipboard(text);
-    }
-  }
-
-  private fallbackCopyTextToClipboard(text: string) {
-    const textArea = document.createElement("textarea");
-    textArea.value = text;
-
-    // Ensure strict style to avoid layout shifts
-    textArea.style.position = "fixed";
-    textArea.style.left = "-9999px";
-    textArea.style.top = "0";
-    document.body.appendChild(textArea);
-
-    textArea.focus();
-    textArea.select();
-
-    try {
-      const successful = document.execCommand('copy');
-      if (successful) {
-        this.showToast('🎉 コピーしました！', 'success');
-      } else {
-        this.showToast('コピーに失敗しました', 'error');
-      }
-    } catch (err) {
-      console.error('Fallback copy failed', err);
-      this.showToast('コピーに失敗しました', 'error');
-    }
-
-    document.body.removeChild(textArea);
+    const copied = await this.clipboard.copy(shareText);
+    this.showToast(copied ? '🎉 コピーしました！' : 'コピーに失敗しました', copied ? 'success' : 'error');
   }
 
   // Format move helper - moved to method for scope access
@@ -528,7 +577,7 @@ export class GameComponent implements OnInit {
     setTimeout(() => {
       this.toastMessage.set(null);
       this.cdr.detectChanges();
-    }, 3000);
+    }, TOAST_DURATION_MS);
   }
 
   getTypeShortLabel(type: PokemonType): string {

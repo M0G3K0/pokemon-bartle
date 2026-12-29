@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { StyleGuideComponent } from './style-guide.component';
+import { provideRouter } from '@angular/router';
 
 describe('StyleGuideComponent', () => {
   let component: StyleGuideComponent;
@@ -8,7 +9,8 @@ describe('StyleGuideComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [StyleGuideComponent]
+      imports: [StyleGuideComponent],
+      providers: [provideRouter([])]
     })
     .compileComponents();
     

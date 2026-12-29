@@ -1,0 +1,156 @@
+:host {
+	display: block;
+	position: sticky;
+	top: 0;
+	z-index: var(--pb-z-index-sticky);
+}
+
+.actions {
+	display: flex;
+	align-items: center;
+	gap: var(--pb-spacing-xs);
+}
+
+.back, .sound {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: var(--pb-spacing-xs);
+	min-width: 32px;
+	min-height: 32px;
+	border-radius: var(--pb-radius-full);
+	color: var(--pb-text-primary);
+}
+
+.sound {
+	font-size: var(--pb-font-size-body-sm);
+	color: var(--pb-text-secondary);
+}
+
+@media (hover: hover) and (pointer: fine) {
+	.back:hover { background: var(--pb-button-ghost-bg-hover); }
+}
+
+.back:active { background: var(--pb-button-ghost-bg-hover); }
+
+.actions pb-icon-button {
+	min-width: 32px;
+	min-height: 32px;
+}
+
+.back {
+	border: 0;
+	background: none;
+	padding: 0;
+	cursor: pointer;
+}
+
+.game-nav {
+	display: flex;
+	align-items: center;
+}
+
+.game-menu {
+	position: fixed;
+	inset: auto;
+	top: calc(var(--pb-menu-top) + var(--pb-spacing-xs));
+	left: var(--pb-menu-left);
+	margin: 0;
+	padding: var(--pb-spacing-sm);
+	background: var(--pb-background-surface);
+	border: 1px solid var(--pb-border-default);
+	border-radius: var(--pb-radius-sm);
+	box-shadow: var(--pb-shadow-md);
+	width: 272px;
+	max-width: calc(100vw - 16px);
+}
+
+.game-menu a {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: var(--pb-spacing-xs);
+	padding: var(--pb-spacing-sm);
+	font-size: var(--pb-font-size-body-sm);
+	color: var(--pb-text-primary);
+	border-radius: var(--pb-radius-sm);
+	text-decoration: none;
+	white-space: nowrap;
+}
+
+@media (hover: hover) and (pointer: fine) {
+	.game-menu a:hover { background: var(--pb-background-subtle); }
+}
+
+.game-menu a:active { background: var(--pb-background-subtle); }
+
+.game-menu a.current {
+	background: var(--pb-background-subtle);
+	box-shadow: inset 0 0 0 2px var(--pb-border-strong);
+	font-weight: var(--pb-font-weight-bold);
+}
+
+.game-menu .home-link {
+	justify-content: flex-start;
+	min-height: 40px;
+}
+
+.menu-games {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: var(--pb-spacing-xs);
+	padding-top: var(--pb-spacing-sm);
+	margin-top: var(--pb-spacing-xs);
+	border-top: 1px solid var(--pb-border-default);
+}
+
+.game-menu .game-link {
+	flex-direction: column;
+	min-height: 80px;
+}
+
+.menu-art {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: var(--pb-spacing-xs);
+	height: 48px;
+	font-family: var(--pb-font-display);
+	color: var(--pb-text-secondary);
+}
+
+.pokemon-menu-art {
+	width: auto;
+}
+
+.menu-silhouette {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: var(--pb-spacing-xl);
+	height: var(--pb-spacing-xl);
+	overflow: hidden;
+}
+
+.pokemon-menu-art img {
+	flex: none;
+	max-width: none;
+	filter: brightness(0);
+	opacity: 0.85;
+	object-fit: contain;
+}
+
+
+.back:focus-visible,
+.game-menu a:focus-visible {
+	outline: var(--pb-focus-width) solid var(--pb-border-focus);
+	outline-offset: var(--pb-focus-offset);
+}
+
+@media (width <= 380px) {
+	.sound { font-size: var(--pb-font-size-body-xs); }
+}
+
+@media (width <= 340px) {
+	.actions { gap: 0; }
+}

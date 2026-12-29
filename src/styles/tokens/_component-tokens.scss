@@ -4,6 +4,11 @@
 // ============================================
 
 :root {
+	// Shared game board layout
+	--pb-game-content-max-width: 28rem;
+	--pb-game-content-padding: var(--pb-spacing-sm);
+	--pb-game-board-action-gap: var(--pb-spacing-sm);
+
 	// ----------------------------------------
 	// Button Component - Primary
 	// ----------------------------------------
@@ -41,7 +46,7 @@
 	--pb-button-danger-bg: var(--pb-result-lose-text);
 	--pb-button-danger-bg-hover: var(--pb-color-lose-700);
 	--pb-button-danger-bg-active: var(--pb-color-lose-800);
-	--pb-button-danger-text: #ffffff;
+	--pb-button-danger-text: #fff;
 
 	// ----------------------------------------
 	// Card Component
@@ -66,4 +71,11 @@
 	--pb-input-border-focus: var(--pb-border-focus);
 	--pb-input-text: var(--pb-text-primary);
 	--pb-input-placeholder: var(--pb-text-tertiary);
+	--pb-input-font-size: var(--pb-font-size-body-md);
+	--pb-input-font-size-touch: 1rem;
+	--pb-control-height: calc(var(--pb-spacing-2xl) + var(--pb-spacing-sm));
+}
+
+@media (width <= 360px) {
+	:root { --pb-game-content-padding: var(--pb-spacing-xs); }
 }
