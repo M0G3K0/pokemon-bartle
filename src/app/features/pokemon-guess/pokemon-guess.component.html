@@ -1,5 +1,6 @@
 <pb-game-header (openHelp)="helpOpen.set(true)" (openSettings)="openSettings()"></pb-game-header>
 <div class="guess-game">
+	<pb-new-problem [hasProgress]="state().guesses.length > 0" (resetRequested)="next(true)"></pb-new-problem>
 	<pb-card background="gray" padding="none" class="quiz-hints">
 		<h2 class="visually-hidden">タイプ相性</h2>
 		@for (multiplier of multipliers; track multiplier; let first = $first) {
@@ -144,4 +145,4 @@
 </pb-modal>
 <pb-difficulty-settings [isOpen]="settingsOpen()" [options]="difficultyOptions" [selectedId]="'' + pendingLimit()"
 	[currentId]="'' + limit()" [hasProgress]="state().guesses.length > 0"
-	(optionSelected)="selectDifficulty($event)" (cancelled)="settingsOpen.set(false)" (applied)="applySettings()" (resetRequested)="settingsOpen.set(false); next()"></pb-difficulty-settings>
+	(optionSelected)="selectDifficulty($event)" (cancelled)="settingsOpen.set(false)" (applied)="applySettings()"></pb-difficulty-settings>

@@ -379,7 +379,8 @@
 		<pb-callout heading="難易度による違い"><p>ピチュー級：10回以内に正解。</p><p>ウインディ級：6回以内に正解。</p></pb-callout>
 		<pb-game-header (openSettings)="demoDifficultyOpen = true"></pb-game-header>
 		<pb-difficulty-settings [isOpen]="demoDifficultyOpen" [options]="demoDifficulties" [selectedId]="demoDifficulty" [currentId]="demoDifficulty"
-			(optionSelected)="demoDifficulty = $event" (cancelled)="demoDifficultyOpen = false" (applied)="demoDifficultyOpen = false" (resetRequested)="demoDifficultyOpen = false"></pb-difficulty-settings>
+			(optionSelected)="demoDifficulty = $event" (cancelled)="demoDifficultyOpen = false" (applied)="demoDifficultyOpen = false"></pb-difficulty-settings>
+		<pb-new-problem [hasProgress]="true"></pb-new-problem>
 		<pb-card padding="md">
 			<pb-label-chip type="fire" label="ほのお" size="touch"></pb-label-chip>
 			<pb-label-chip type="water" label="みず" [iconOnly]="true" size="touch"></pb-label-chip>

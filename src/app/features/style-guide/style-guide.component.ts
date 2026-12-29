@@ -19,6 +19,7 @@ import { SearchComboboxComponent } from '../../core/components/search-combobox/s
 import { ResultModalComponent } from '../../core/components/result-modal/result-modal.component';
 import { GameHeaderComponent } from '../../core/components/game-header/game-header.component';
 import { DifficultySettingsComponent } from '../../core/components/difficulty-settings/difficulty-settings.component';
+import { NewProblemComponent } from '../../core/components/new-problem/new-problem.component';
 import { CalloutComponent } from '../../core/components/callout/callout.component';
 import { LucideAngularModule, Settings, HelpCircle, Share2, Info } from 'lucide-angular';
 import { SemanticColors, RadiusScale, SpacingScale, ZIndexScale } from '../../../design-system/tokens';
@@ -65,6 +66,7 @@ interface LabelChipItem {
 		ResultModalComponent,
 		GameHeaderComponent,
 		DifficultySettingsComponent,
+		NewProblemComponent,
 		CalloutComponent
 	],
 	templateUrl: './style-guide.component.html',

@@ -1,0 +1,20 @@
+:host {
+	display: flex;
+	justify-content: flex-end;
+	flex: none;
+}
+
+.new-problem-action {
+	gap: var(--pb-spacing-xs);
+	min-height: 32px;
+	padding: var(--pb-spacing-xs) var(--pb-spacing-sm);
+	font-size: var(--pb-font-size-body-sm);
+	letter-spacing: normal;
+}
+
+.confirmation-actions {
+	width: 100%;
+	display: flex;
+	justify-content: flex-end;
+	gap: var(--pb-spacing-sm);
+}

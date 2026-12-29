@@ -23,6 +23,13 @@ describe('GameEngineService', () => {
 		expect(service.generateTarget()).toEqual(['steel', 'fairy']);
 	});
 
+	it('excludes the previous problem even when the random sample repeats', () => {
+		const service = TestBed.inject(GameEngineService);
+		spyOn(Math, 'random').and.returnValue(0);
+		expect(service.generateTarget(true, ['normal'])).toEqual(['fire']);
+		expect(service.generateTarget(false, ['normal'])).toEqual(['fire']);
+	});
+
 	it('preserves the critical multiplier boundary', () => {
 		expect(service.getEffectivenessLabel(2)).toBe('effective');
 		expect(service.getEffectivenessLabel(4)).toBe('critical');

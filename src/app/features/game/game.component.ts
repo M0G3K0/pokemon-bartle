@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { LayoutComponent } from '../../core/components/layout/layout.component';
 import { GameHeaderComponent } from '../../core/components/game-header/game-header.component';
 import { DifficultySettingsComponent } from '../../core/components/difficulty-settings/difficulty-settings.component';
+import { NewProblemComponent } from '../../core/components/new-problem/new-problem.component';
 import { CardComponent } from '../../core/components/card/card.component';
 import { ChipComponent } from '../../core/components/chip/chip.component';
 import { ModalComponent } from '../../core/components/modal/modal.component';
@@ -36,6 +37,7 @@ const MAX_TYPES = 2;
     LayoutComponent,
     GameHeaderComponent,
     DifficultySettingsComponent,
+    NewProblemComponent,
     CardComponent,
     ChipComponent,
     ModalComponent,
@@ -231,11 +233,11 @@ export class GameComponent implements OnInit, OnDestroy {
 
 
 
-  startGame() {
+  startGame(excludeCurrent = false) {
     // Stop win sound when starting a new game
     this.audioService.stopWinSound();
 
-    this.target = this.gameEngine.generateTarget(this.difficulty() === 'magikarp');
+    this.target = this.gameEngine.generateTarget(this.difficulty() === 'magikarp', excludeCurrent ? this.target : []);
     this.history = Array(this.maxTurns()).fill(null); // Reset history based on max turns
     this.currentTurn.set(1);
     this.isGameOver.set(false);

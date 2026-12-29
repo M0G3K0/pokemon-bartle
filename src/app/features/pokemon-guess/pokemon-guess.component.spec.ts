@@ -69,6 +69,16 @@ describe('PokemonGuessComponent', () => {
 		expect(component.state().guesses.length).toBe(0);
 		fixture.destroy();
 	});
+	it('changes to a different Pokemon when requesting an alternative problem', () => {
+		const fixture = TestBed.createComponent(PokemonGuessComponent);
+		const component = fixture.componentInstance;
+		spyOn(Math, 'random').and.returnValue(0);
+		component.state.set(startGame(component.pool[0], 6, Date.now()));
+		component.next(true);
+		expect(component.state().answer.id).not.toBe(component.pool[0].id);
+		expect(component.state().guesses.length).toBe(0);
+		fixture.destroy();
+	});
 	it('preserves the current round when settings are cancelled and resets only on apply', () => {
 		const fixture = TestBed.createComponent(PokemonGuessComponent);
 		const component = fixture.componentInstance;

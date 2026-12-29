@@ -217,6 +217,7 @@
 
 @media (height <= 600px) and (width <= 360px) {
 	.game-content { gap: var(--pb-spacing-xs); }
+	.type-keyboard .type-chip { padding-inline: var(--pb-spacing-xs); }
 
 	.memo-grid {
 		--pb-memo-size: calc(var(--pb-spacing-xl) + var(--pb-spacing-xs));

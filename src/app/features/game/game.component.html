@@ -6,6 +6,7 @@
 
 	<!-- Main Content -->
 	<div class="game-content">
+		<pb-new-problem [hasProgress]="currentTurn() > 1 || isGameOver() || hasMemo()" (resetRequested)="startGame(true)"></pb-new-problem>
 		<!-- 2. History Area -->
 		<div class="history-area">
 			<!-- Grid Flow Column for Vertical First Filling -->
@@ -439,7 +440,7 @@
 
 <pb-difficulty-settings [isOpen]="isSettingsOpen()" [options]="difficultyOptions" [selectedId]="tempDifficulty()" [currentId]="difficulty()"
 	[hasProgress]="currentTurn() > 1 || isGameOver() || hasMemo()"
-	(optionSelected)="selectDifficulty($event)" (cancelled)="cancelSettings()" (applied)="applySettings()" (resetRequested)="cancelSettings(); startGame()"></pb-difficulty-settings>
+	(optionSelected)="selectDifficulty($event)" (cancelled)="cancelSettings()" (applied)="applySettings()"></pb-difficulty-settings>
 
 <!-- Result Modal -->
 <pb-result-modal [isOpen]="isGameOver()" [won]="gameResult() === 'win'" [shareEnabled]="true"

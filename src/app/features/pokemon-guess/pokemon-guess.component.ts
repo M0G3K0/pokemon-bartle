@@ -4,6 +4,7 @@ import { CardComponent } from '../../core/components/card/card.component';
 import { ChipComponent } from '../../core/components/chip/chip.component';
 import { GameHeaderComponent } from '../../core/components/game-header/game-header.component';
 import { DifficultySettingsComponent } from '../../core/components/difficulty-settings/difficulty-settings.component';
+import { NewProblemComponent } from '../../core/components/new-problem/new-problem.component';
 import { AudioService } from '../../core/services/audio.service';
 import { ModalComponent } from '../../core/components/modal/modal.component';
 import { ResultModalComponent } from '../../core/components/result-modal/result-modal.component';
@@ -63,7 +64,7 @@ const labels: Record<PokemonType, string> = {
 
 @Component({
 	selector: 'pb-pokemon-guess', standalone: true,
-	imports: [ButtonComponent, CardComponent, ChipComponent, GameHeaderComponent, DifficultySettingsComponent, ModalComponent, ResultModalComponent, FeedbackCellComponent, EffectivenessRowComponent, SearchComboboxComponent, ToastComponent, GameCreditsComponent, CalloutComponent],
+	imports: [ButtonComponent, CardComponent, ChipComponent, GameHeaderComponent, DifficultySettingsComponent, NewProblemComponent, ModalComponent, ResultModalComponent, FeedbackCellComponent, EffectivenessRowComponent, SearchComboboxComponent, ToastComponent, GameCreditsComponent, CalloutComponent],
 	templateUrl: './pokemon-guess.component.html', styleUrl: './pokemon-guess.component.scss'
 })
 export class PokemonGuessComponent implements OnDestroy {
@@ -188,10 +189,11 @@ export class PokemonGuessComponent implements OnDestroy {
 		this.settingsOpen.set(false);
 		if (changed) this.next();
 	}
-	next(): void {
+	next(excludeCurrent = false): void {
 		this.audio.stopWinSound();
 		this.toastMessage.set(null);
-		this.state.set(startGame(choosePokemon(this.pool), this.limit(), Date.now()));
+		const pool = excludeCurrent ? this.pool.filter(item => item.id !== this.state().answer.id) : this.pool;
+		this.state.set(startGame(choosePokemon(pool), this.limit(), Date.now()));
 		this.save(this.state());
 		this.updateQuery('');
 		this.announcement.set('新しい問題を始めました');

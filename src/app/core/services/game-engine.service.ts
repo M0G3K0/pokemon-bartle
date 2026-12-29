@@ -1,7 +1,5 @@
 import { Injectable } from '@angular/core';
 
-const TYPE_CONFIGURATION_COUNT = 171;
-const SINGLE_TYPE_COUNT = 18;
 const CRITICAL_MULTIPLIER = 4;
 
 export type PokemonType =
@@ -48,40 +46,17 @@ export class GameEngineService {
 	 * Valid combinations: 171 total (18 single + 153 dual).
 	 * @param singleTypeOnly If true, only generates single-type configurations (18 total).
 	 */
-	generateTarget(singleTypeOnly = false): PokemonType[] {
-		if (singleTypeOnly) {
-			const index = Math.floor(Math.random() * ALL_TYPES.length);
-			return [ALL_TYPES[index]];
-		}
-
-		// Pick strictly from the 171 pool to be uniform
-		// 18 single, 153 dual. Total 171.
-		// Index 0-170.
-		const index = Math.floor(Math.random() * TYPE_CONFIGURATION_COUNT);
-
-		if (index < SINGLE_TYPE_COUNT) {
-			// Single types
-			return [ALL_TYPES[index]];
-		} else {
-			// Dual types logic
-			// We need to map 18-170 to unique pairs.
-			// Simple way: shuffle ALL_TYPES and pick 2? No, that's just random pair.
-			// To be uniform over the specific 171 combinations:
-			// Let's iterate and generate the pool.
-			const pool: PokemonType[][] = [];
-			// 1. Single types
-			for (const t of ALL_TYPES) {
-				pool.push([t]); // Size 18
-			}
-			// 2. Dual types (Combination nCr where n=18, r=2 => 153)
+	generateTarget(singleTypeOnly = false, excluded: readonly PokemonType[] = []): PokemonType[] {
+		const pool: PokemonType[][] = ALL_TYPES.map(type => [type]);
+		if (!singleTypeOnly) {
 			for (let i = 0; i < ALL_TYPES.length; i++) {
 				for (let j = i + 1; j < ALL_TYPES.length; j++) {
 					pool.push([ALL_TYPES[i], ALL_TYPES[j]]);
 				}
 			}
-
-			return pool[index];
 		}
+		const candidates = pool.filter(types => types.length !== excluded.length || !types.every(type => excluded.includes(type)));
+		return candidates[Math.floor(Math.random() * candidates.length)];
 	}
 
 	/**
