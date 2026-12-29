@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { SearchComboboxComponent } from './search-combobox.component';
 
 describe('SearchComboboxComponent', () => {
-	it('does not emit or submit partial IME composition and commits the final value', () => {
+	it('previews IME text without writing it back to the input or submitting prematurely', () => {
 		const fixture = TestBed.createComponent(SearchComboboxComponent);
 		fixture.componentRef.setInput('query', 'えねこ');
 		fixture.componentRef.setInput('selectedId', 1);
@@ -14,13 +14,33 @@ describe('SearchComboboxComponent', () => {
 		input.value = 'えねころろ'; input.dispatchEvent(new Event('input'));
 		fixture.detectChanges();
 		expect(input.value).toBe('えねころろ');
-		expect(component.queryChange.emit).not.toHaveBeenCalled();
+		expect(component.queryChange.emit).toHaveBeenCalledWith('えねころろ');
+		fixture.componentRef.setInput('query', 'えねころ');
+		fixture.detectChanges();
+		expect(input.value).toBe('えねころろ');
 		input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', isComposing: true }));
 		expect(component.submitted.emit).not.toHaveBeenCalled();
 		input.dispatchEvent(new CompositionEvent('compositionend'));
 		expect(component.queryChange.emit).toHaveBeenCalledWith('えねころろ');
 		input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
 		expect(component.submitted.emit).toHaveBeenCalled();
+		fixture.destroy();
+	});
+	it('can choose a live candidate deliberately during composition', () => {
+		const fixture = TestBed.createComponent(SearchComboboxComponent);
+		fixture.componentRef.setInput('query', 'ぴかちゅう');
+		fixture.componentRef.setInput('options', [{ id: 25, name: 'ピカチュウ' }]);
+		fixture.detectChanges();
+		const component = fixture.componentInstance;
+		spyOn(component.optionSelected, 'emit');
+		const input = fixture.nativeElement.querySelector('input') as HTMLInputElement;
+		input.focus();
+		input.dispatchEvent(new CompositionEvent('compositionstart'));
+		fixture.detectChanges();
+		expect(fixture.nativeElement.querySelectorAll('[role="option"]').length).toBe(1);
+		fixture.nativeElement.querySelector('[role="option"]').click();
+		expect(component.optionSelected.emit).toHaveBeenCalledWith(25);
+		expect(component.composing).toBeFalse();
 		fixture.destroy();
 	});
 	it('keeps the list open when focus moves from input to a candidate', () => {
