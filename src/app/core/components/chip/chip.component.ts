@@ -7,7 +7,7 @@ import { TypeIconComponent } from '../type-icon/type-icon.component';
 	standalone: true,
 	imports: [CommonModule, TypeIconComponent],
 	templateUrl: './chip.component.html',
-	styleUrl: './chip.component.scss',
+	styleUrls: ['./chip.component.scss', './chip-touch.component.scss'],
 	host: {
 		'[class]': 'hostClasses',
 		'[style.background-color]': 'typeBackgroundColor',
@@ -23,7 +23,7 @@ export class ChipComponent {
 	@Input() withIcon = false;
 	@Input() iconOnly = false;
 	@Input() radius: 'sm' | 'full' = 'sm';
-	@Input() size: 'xs' | 's' | 'm' = 's';
+	@Input() size: 'xs' | 's' | 'touch' | 'm' = 's';
 
 	@Input() set type(value: string | undefined) {
 		if (value) this._type.set(value.toLowerCase());

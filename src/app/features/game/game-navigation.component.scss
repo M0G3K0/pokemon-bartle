@@ -6,3 +6,17 @@
 	height: 32px;
 	transform: rotate(180deg);
 }
+
+.memo-grid {
+	grid-template-columns: repeat(6, minmax(0, 1fr));
+	gap: var(--pb-spacing-xs);
+}
+
+@media (width >= 440px) {
+	.memo-grid { grid-template-columns: repeat(9, minmax(0, 1fr)); }
+}
+
+.memo-chip {
+	width: var(--pb-spacing-2xl);
+	height: var(--pb-spacing-2xl);
+}

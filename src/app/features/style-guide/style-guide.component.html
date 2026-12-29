@@ -376,7 +376,16 @@
 
 	<section aria-labelledby="guess-components">
 		<h2 id="guess-components">推理ゲームの共通部品</h2>
+		<pb-game-header (openSettings)="demoDifficultyOpen = true"></pb-game-header>
+		<pb-difficulty-settings [isOpen]="demoDifficultyOpen" [options]="demoDifficulties" [selectedId]="demoDifficulty"
+			(optionSelected)="demoDifficulty = $event" (cancelled)="demoDifficultyOpen = false" (applied)="demoDifficultyOpen = false"></pb-difficulty-settings>
 		<pb-card padding="md">
+			<pb-label-chip type="fire" label="ほのお" size="touch"></pb-label-chip>
+			<pb-label-chip type="water" label="みず" [iconOnly]="true" size="touch"></pb-label-chip>
+			<pb-icon name="battle-effective" size="sm"></pb-icon>
+			<pb-icon name="battle-neutral" size="sm"></pb-icon>
+			<pb-icon name="battle-resisted" size="sm"></pb-icon>
+			<pb-icon name="battle-immune" size="sm"></pb-icon>
 			<pb-effectiveness-row [multiplier]="2"><pb-label-chip type="dark" label="あく" [iconOnly]="true"></pb-label-chip></pb-effectiveness-row>
 			<pb-feedback-cell state="green" label="世代" value="8"></pb-feedback-cell>
 			<pb-feedback-cell state="yellow" label="合計種族値" value="220" direction="up"></pb-feedback-cell>

@@ -15,6 +15,8 @@ import { ModalComponent } from '../../core/components/modal/modal.component';
 import { FeedbackCellComponent } from '../../core/components/feedback-cell/feedback-cell.component';
 import { EffectivenessRowComponent } from '../../core/components/effectiveness-row/effectiveness-row.component';
 import { FormFieldComponent } from '../../core/components/form-field/form-field.component';
+import { GameHeaderComponent } from '../../core/components/game-header/game-header.component';
+import { DifficultySettingsComponent } from '../../core/components/difficulty-settings/difficulty-settings.component';
 import { LucideAngularModule, Settings, HelpCircle, Share2, Info } from 'lucide-angular';
 import { SemanticColors, RadiusScale, SpacingScale, ZIndexScale } from '../../../design-system/tokens';
 
@@ -55,13 +57,21 @@ interface LabelChipItem {
 		ModalComponent,
 		FeedbackCellComponent,
 		EffectivenessRowComponent,
-		FormFieldComponent
+		FormFieldComponent,
+		GameHeaderComponent,
+		DifficultySettingsComponent
 	],
 	templateUrl: './style-guide.component.html',
 	styleUrl: './style-guide.component.css'
 })
 export class StyleGuideComponent {
 	isModalOpen = false;
+	demoDifficultyOpen = false;
+	demoDifficulty = 'normal';
+	readonly demoDifficulties = [
+		{ id: 'normal', title: 'NORMAL', description: '10 Turns.' },
+		{ id: 'master', title: 'MASTER', description: '6 Turns.' }
+	];
 
 	openModal() {
 		this.isModalOpen = true;

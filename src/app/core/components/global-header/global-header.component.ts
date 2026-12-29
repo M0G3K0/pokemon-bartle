@@ -11,8 +11,12 @@ export class GlobalHeaderComponent {
   @Input({ required: true }) title!: string;
   @Input() description?: string;
   @Input() variant: 'default' | 'sticky' = 'default';
+  @Input() compact = false;
 
   @HostBinding('class.sticky') get isSticky() {
     return this.variant === 'sticky';
+  }
+  @HostBinding('class.compact-header') get isCompact() {
+    return this.compact;
   }
 }

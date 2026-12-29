@@ -59,4 +59,19 @@ describe('PokemonGuessComponent', () => {
 		expect(fixture.nativeElement.textContent).toContain('エビワラー · 不正解');
 		fixture.destroy();
 	});
+	it('shows the specified number of remaining slots and no live timer', () => {
+		const fixture = TestBed.createComponent(PokemonGuessComponent);
+		const component = fixture.componentInstance;
+		const answer = component.pool.find(item => item.name === 'クスネ')!;
+		component.state.set(startGame(answer, 6, Date.now()));
+		fixture.detectChanges();
+		expect(fixture.nativeElement.querySelectorAll('.empty-slot').length).toBe(6);
+		expect(fixture.nativeElement.querySelector('.game-meta')).toBeNull();
+		const guess = component.pool.find(item => item.name === 'ポチエナ')!;
+		component.updateQuery(guess.name); component.select(String(guess.id)); component.submit();
+		fixture.detectChanges();
+		expect(fixture.nativeElement.querySelectorAll('.empty-slot').length).toBe(5);
+		expect(fixture.nativeElement.querySelectorAll('.name-row').length).toBe(1);
+		fixture.destroy();
+	});
 });

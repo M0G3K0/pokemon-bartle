@@ -1,4 +1,9 @@
-@media (width <= 420px) {
+:host(.compact-header) .title-section {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+@media (width <= 520px) {
 	.header {
 		flex-wrap: wrap;
 		gap: var(--pb-spacing-xs) var(--pb-spacing-sm);
@@ -6,4 +11,20 @@
 	}
 
 	.title-section h1 { white-space: nowrap; }
+
+	:host(.compact-header) .header {
+		flex-wrap: nowrap;
+		gap: var(--pb-spacing-xs);
+		padding: var(--pb-spacing-sm);
+	}
+
+	:host(.compact-header) .title-section h1 {
+		font-size: var(--pb-font-size-body-sm);
+	}
+}
+
+@media (width <= 340px) {
+	:host(.compact-header) .title-section h1 {
+		font-size: var(--pb-font-size-body-xs);
+	}
 }

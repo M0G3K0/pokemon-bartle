@@ -1,16 +1,16 @@
 import { Component, OnDestroy, computed, inject, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import { ButtonComponent } from '../../core/components/button/button.component';
 import { CardComponent } from '../../core/components/card/card.component';
 import { ChipComponent } from '../../core/components/chip/chip.component';
-import { GlobalHeaderComponent } from '../../core/components/global-header/global-header.component';
+import { GameHeaderComponent } from '../../core/components/game-header/game-header.component';
 import { IconComponent } from '../../core/components/icon/icon.component';
-import { IconButtonComponent } from '../../core/components/icon-button/icon-button.component';
+import { DifficultySettingsComponent } from '../../core/components/difficulty-settings/difficulty-settings.component';
+import { AudioService } from '../../core/services/audio.service';
 import { ModalComponent } from '../../core/components/modal/modal.component';
 import { FeedbackCellComponent } from '../../core/components/feedback-cell/feedback-cell.component';
 import { EffectivenessRowComponent } from '../../core/components/effectiveness-row/effectiveness-row.component';
 import { FormFieldComponent } from '../../core/components/form-field/form-field.component';
-import { ALL_TYPES, GameEngineService, PokemonType } from '../../core/services/game-engine.service';
+import { GameEngineService, PokemonType } from '../../core/services/game-engine.service';
 import data from './pokemon-candidate.json';
 import { GAME_LIMITS, Pokemon, choosePokemon, effectivenessHints, judgeGuess, startGame, submitGuess } from './pokemon-guess';
 
@@ -33,11 +33,12 @@ const labels: Record<PokemonType, string> = {
 
 @Component({
 	selector: 'pb-pokemon-guess', standalone: true,
-	imports: [RouterLink, ButtonComponent, CardComponent, ChipComponent, GlobalHeaderComponent, IconComponent, IconButtonComponent, ModalComponent, FeedbackCellComponent, EffectivenessRowComponent, FormFieldComponent],
+	imports: [ButtonComponent, CardComponent, ChipComponent, GameHeaderComponent, DifficultySettingsComponent, IconComponent, ModalComponent, FeedbackCellComponent, EffectivenessRowComponent, FormFieldComponent],
 	templateUrl: './pokemon-guess.component.html', styleUrl: './pokemon-guess.component.scss'
 })
 export class PokemonGuessComponent implements OnDestroy {
 	private readonly engine = inject(GameEngineService);
+	private readonly audio = inject(AudioService);
 	readonly pool = data as Pokemon[];
 	readonly limit = signal<typeof GAME_LIMITS[number]>(GAME_LIMITS[1]);
 	readonly state = signal(startGame(choosePokemon(this.pool), this.limit(), Date.now()));
@@ -46,12 +47,18 @@ export class PokemonGuessComponent implements OnDestroy {
 	readonly settingsOpen = signal(false);
 	readonly helpOpen = signal(false);
 	readonly pendingLimit = signal<typeof GAME_LIMITS[number]>(GAME_LIMITS[1]);
+	readonly difficultyOptions = [
+		{ id: String(GAME_LIMITS[1]), title: 'NORMAL', description: '10 Turns.' },
+		{ id: String(GAME_LIMITS[0]), title: 'MASTER', description: '6 Turns.' }
+	];
+	selectDifficulty(value: string): void {
+		const option = GAME_LIMITS.find(item => String(item) === value);
+		if (option !== undefined) this.pendingLimit.set(option);
+	}
 	readonly announcement = signal('');
-	readonly clock = signal(Date.now());
-	private readonly timer = setInterval(() => this.clock.set(Date.now()), SECOND_MS);
 	readonly groups = computed(() => effectivenessHints(this.state().answer, this.engine));
 	readonly multipliers = [QUADRUPLE, DOUBLE, HALF, QUARTER, 0];
-	readonly types = ALL_TYPES;
+	readonly emptySlots = computed(() => Array.from({ length: Math.max(0, this.state().limit - this.state().guesses.length) }, (_, index) => index));
 	readonly matches = computed(() => {
 		const query = normalizeName(this.query());
 		if (!query) return [];
@@ -60,12 +67,12 @@ export class PokemonGuessComponent implements OnDestroy {
 	});
 	readonly elapsed = computed(() => {
 		const state = this.state();
-		const seconds = Math.max(0, Math.floor(((state.finishedAt ?? this.clock()) - state.startedAt) / SECOND_MS));
+		const seconds = Math.max(0, Math.floor(((state.finishedAt ?? state.startedAt) - state.startedAt) / SECOND_MS));
 		return `${Math.floor(seconds / MINUTE_SECONDS)}:${String(seconds % MINUTE_SECONDS).padStart(TIME_DIGITS, '0')}`;
 	});
 	readonly judge = judgeGuess;
 
-	ngOnDestroy(): void { clearInterval(this.timer); }
+	ngOnDestroy(): void { this.audio.stopWinSound(); }
 	label(type: PokemonType | undefined): string { return type ? labels[type] : 'なし'; }
 	updateQuery(value: string): void { this.query.set(value); this.selection.set(null); }
 	select(value: string): void { this.selection.set(value ? Number(value) : null); }
@@ -77,8 +84,9 @@ export class PokemonGuessComponent implements OnDestroy {
 		if (changed) this.next();
 	}
 	next(): void {
+		this.audio.stopWinSound();
 		this.state.set(startGame(choosePokemon(this.pool), this.limit(), Date.now()));
-		this.query.set(''); this.selection.set(null); this.clock.set(Date.now());
+		this.query.set(''); this.selection.set(null);
 		this.announcement.set('新しい問題を始めました');
 		this.focus('search');
 	}
@@ -92,6 +100,7 @@ export class PokemonGuessComponent implements OnDestroy {
 			this.announcement.set(`${selected.name}は不正解。残り${state.limit - state.guesses.length}回`);
 			this.focus('search');
 		} else {
+			if (state.status === 'won') this.audio.playWinSound();
 			this.announcement.set('');
 			this.focus('result-title');
 		}

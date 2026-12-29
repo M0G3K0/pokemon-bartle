@@ -2,22 +2,7 @@
 <pb-layout type="stack" gap="none" class="game-root">
 
 	<!-- 1. Header (Sticky) -->
-	<pb-global-header title="Pokémon Bartle" variant="sticky">
-		<div actions class="header-actions">
-			<a href="/" class="back-link" aria-label="クイズ選択に戻る" data-track-name="back-to-quiz-home"><pb-icon name="chevron-right" size="sm" aria-hidden="true"></pb-icon></a>
-
-			<!-- Sound Switch with Label -->
-			<div class="sound-switch-group">
-				<span class="sound-label" [style.opacity]="audioService.soundEnabled() ? '1' : '0.5'">Sound</span>
-				<pb-switch size="sm" [checked]="audioService.soundEnabled()"
-					(checkedChange)="audioService.setSoundEnabled($event)">
-				</pb-switch>
-			</div>
-
-			<pb-icon-button icon="help-circle" label="Help" (action)="toggleHelp()"></pb-icon-button>
-			<pb-icon-button icon="settings" label="Settings" (action)="toggleSettings()"></pb-icon-button>
-		</div>
-	</pb-global-header>
+	<pb-game-header [reference]="true" (openReference)="referenceOpen.set(true)" (openHelp)="toggleHelp()" (openSettings)="toggleSettings()"></pb-game-header>
 
 	<!-- Main Content -->
 	<div class="game-content">
@@ -33,7 +18,7 @@
 						<!-- Left: Mode Icon -->
 						<div class="history-mode-icon">
 							<div>
-								{{ item.mode === 'attack' ? '⚔️' : '❓' }}
+								<pb-icon [name]="item.mode === 'attack' ? 'battle-attack' : 'battle-solve'" size="sm"></pb-icon>
 							</div>
 						</div>
 
@@ -59,7 +44,7 @@
 						<div class="history-outcome">
 							@if (item.mode === 'solve') {
 							<!-- Solve Outcomes -->
-							<span>{{ item.outcome }}</span>
+							<pb-icon [name]="item.outcome === '🟩' ? 'battle-correct' : item.outcome === '🟨' ? 'battle-partial' : 'battle-none'" size="sm"></pb-icon>
 							} @else {
 							<!-- Attack Outcomes -->
 							@if (difficulty() === 'pichu' && item.multiplier !== undefined) {
@@ -75,14 +60,14 @@
 							} @else {
 							<!-- Other modes: Show icons -->
 							@if (item.outcome === 'critical') {
-							<span>⭕</span>
+							<span><pb-icon name="battle-effective" size="sm"></pb-icon></span>
 							}
 							@else if (item.outcome === 'effective') {
-							<span>⭕</span>
+							<span><pb-icon name="battle-effective" size="sm"></pb-icon></span>
 							}
-							@else if (item.outcome === 'neutral') { <span class="text-neutral">⚪</span> }
-							@else if (item.outcome === 'resisted') { <span>🔺</span> }
-							@else if (item.outcome === 'immune') { <span>✖</span> }
+							@else if (item.outcome === 'neutral') { <span class="text-neutral"><pb-icon name="battle-neutral" size="sm"></pb-icon></span> }
+							@else if (item.outcome === 'resisted') { <span><pb-icon name="battle-resisted" size="sm"></pb-icon></span> }
+							@else if (item.outcome === 'immune') { <span><pb-icon name="battle-immune" size="sm"></pb-icon></span> }
 							}
 							}
 						</div>
@@ -116,7 +101,7 @@
 					<!-- Left: Mode Icon -->
 					<div class="staging-mode-icon">
 						<div>
-							{{ mode() === 'attack' ? '⚔️' : '❓' }}
+							<pb-icon [name]="mode() === 'attack' ? 'battle-attack' : 'battle-solve'" size="sm"></pb-icon>
 						</div>
 					</div>
 
@@ -153,9 +138,9 @@
 						<span>
 							@if (mode() === 'solve') {
 							<!-- Solve mode: 🟩/🟨/⬛ -->
-							@if (outcome === 'perfect') { 🟩 }
-							@else if (outcome === 'partial') { 🟨 }
-							@else { ⬛ }
+							@if (outcome === 'perfect') { <pb-icon name="battle-correct" size="sm"></pb-icon> }
+							@else if (outcome === 'partial') { <pb-icon name="battle-partial" size="sm"></pb-icon> }
+							@else { <pb-icon name="battle-none" size="sm"></pb-icon> }
 							} @else {
 							<!-- Attack mode -->
 							@if (difficulty() === 'pichu' && stagingMultiplier() !== null) {
@@ -168,11 +153,11 @@
 							@else if (stagingMultiplier() === 0) { ×0 }
 							} @else {
 							<!-- Normal/Master mode: Show icons ⭕/⚪/🔺/✖ -->
-							@if (outcome === 'critical') { ⭕ }
-							@else if (outcome === 'effective') { ⭕ }
-							@else if (outcome === 'neutral') { ⚪ }
-							@else if (outcome === 'resisted') { 🔺 }
-							@else if (outcome === 'immune') { ✖ }
+							@if (outcome === 'critical') { <pb-icon name="battle-effective" size="sm"></pb-icon> }
+							@else if (outcome === 'effective') { <pb-icon name="battle-effective" size="sm"></pb-icon> }
+							@else if (outcome === 'neutral') { <pb-icon name="battle-neutral" size="sm"></pb-icon> }
+							@else if (outcome === 'resisted') { <pb-icon name="battle-resisted" size="sm"></pb-icon> }
+							@else if (outcome === 'immune') { <pb-icon name="battle-immune" size="sm"></pb-icon> }
 							}
 							}
 						</span>
@@ -187,8 +172,8 @@
 			<!-- Type Keyboard (Flex Wrap) -->
 			<div class="type-keyboard">
 				@for (t of types; track t) {
-				<button pb-action-chip [type]="t" [attr.data-pokemon-type]="t" [label]="typeLabels[t]" size="s"
-					class="type-chip" [class.selected]="selectedType1() === t || selectedType2() === t"
+			<button pb-action-chip [type]="t" [attr.data-pokemon-type]="t" [label]="typeLabels[t]" size="touch"
+				class="type-chip" [class.selected]="selectedType1() === t || selectedType2() === t" [attr.aria-pressed]="selectedType1() === t || selectedType2() === t" data-track-name="select-type"
 					(action)="selectType(t)">
 				</button>
 				}
@@ -200,12 +185,12 @@
 				<div class="mode-selector">
 					<button class="mode-button" [class.active]="mode() === 'attack'"
 						[class.inactive]="mode() !== 'attack'" (click)="setMode('attack')">
-						<span>⚔️</span>
+						<span><pb-icon name="battle-attack" size="sm"></pb-icon></span>
 						<span>Attack</span>
 					</button>
 					<button class="mode-button" [class.active]="mode() === 'solve'"
 						[class.inactive]="mode() !== 'solve'" (click)="setMode('solve')">
-						<span>❓</span>
+						<span><pb-icon name="battle-solve" size="sm"></pb-icon></span>
 						<span>Solve</span>
 					</button>
 				</div>
@@ -218,80 +203,16 @@
 			</div>
 		</div>
 
-		<!-- 4. Auto-Memo & Manual Memo Area -->
+		<!-- Manual memo stays visible throughout play. -->
 		<pb-card type="default" background="white" [borderThick]="true" padding="sm">
 			<div class="memo-container">
-				<!-- Tabs -->
-				<pb-tabs [tabs]="getHistoryTabs()" [activeTabId]="activeHistoryTab()"
-					(tabChange)="onHistoryTabChange($event)">
-				</pb-tabs>
-
-				<!-- History + Memo Tab Content -->
-				@if (activeHistoryTab() === 'history') {
-				<!-- Top: Validation History lines -->
-				<div class="memo-section history-section">
-					<h3 class="memo-section-title">History</h3>
-
-					<!-- Critical/Effective -->
-					<div class="history-row">
-						<div class="history-content">
-							<div class="history-emoji">⭕</div>
-							<div class="history-chips">
-								@for (t of memoData.critical; track t) {
-								<pb-label-chip [type]="t" [iconOnly]="true" size="s"></pb-label-chip>
-								}
-								@for (t of memoData.effective; track t) {
-								<pb-label-chip [type]="t" [iconOnly]="true" size="s"></pb-label-chip>
-								}
-							</div>
-						</div>
-						<div class="history-separator"></div>
-					</div>
-					<!-- Neutral -->
-					<div class="history-row">
-						<div class="history-content">
-							<div class="history-emoji">⚪</div>
-							<div class="history-chips">
-								@for (t of memoData.neutral; track t) {
-								<pb-label-chip [type]="t" [iconOnly]="true" size="s"></pb-label-chip>
-								}
-							</div>
-						</div>
-						<div class="history-separator"></div>
-					</div>
-					<!-- Resisted -->
-					<div class="history-row">
-						<div class="history-content">
-							<div class="history-emoji">🔺</div>
-							<div class="history-chips">
-								@for (t of memoData.resisted; track t) {
-								<pb-label-chip [type]="t" [iconOnly]="true" size="s"></pb-label-chip>
-								}
-							</div>
-						</div>
-						<div class="history-separator"></div>
-					</div>
-					<!-- Immune -->
-					<div class="history-row">
-						<div class="history-content">
-							<div class="history-emoji">✖</div>
-							<div class="history-chips">
-								@for (t of memoData.immune; track t) {
-								<pb-label-chip [type]="t" [iconOnly]="true" size="s"></pb-label-chip>
-								}
-							</div>
-						</div>
-						<div class="history-separator"></div>
-					</div>
-				</div>
-
 				<!-- Bottom: Manual Memo Chips -->
 				<div class="memo-section">
 					<h3 class="memo-section-title">Memo</h3>
 					<div class="memo-grid">
 						@for (t of types; track t) {
 						<div class="memo-item">
-							<button pb-action-chip [type]="t" [iconOnly]="true" [label]="typeLabels[t]" size="s"
+							<button pb-action-chip [type]="t" [iconOnly]="true" [label]="getMemoLabel(t)" size="touch" data-track-name="toggle-type-memo"
 								class="memo-chip" (action)="toggleChipState(t)">
 							</button>
 
@@ -314,8 +235,70 @@
 						}
 					</div>
 				</div>
-				}
+			</div>
+		</pb-card>
 
+		<pb-modal [isOpen]="referenceOpen()" title="Reference" (close)="referenceOpen.set(false)">
+			<div class="memo-container reference-content">
+				<pb-tabs [tabs]="getHistoryTabs()" [activeTabId]="activeHistoryTab()" (tabChange)="onHistoryTabChange($event)"></pb-tabs>
+				@if (activeHistoryTab() === 'history') {
+				<!-- Top: Validation History lines -->
+				<div class="memo-section history-section">
+					<h3 class="memo-section-title">History</h3>
+
+					<!-- Critical/Effective -->
+					<div class="history-row">
+						<div class="history-content">
+							<div class="history-emoji"><pb-icon name="battle-effective" size="sm"></pb-icon></div>
+							<div class="history-chips">
+								@for (t of memoData.critical; track t) {
+								<pb-label-chip [type]="t" [iconOnly]="true" size="s"></pb-label-chip>
+								}
+								@for (t of memoData.effective; track t) {
+								<pb-label-chip [type]="t" [iconOnly]="true" size="s"></pb-label-chip>
+								}
+							</div>
+						</div>
+						<div class="history-separator"></div>
+					</div>
+					<!-- Neutral -->
+					<div class="history-row">
+						<div class="history-content">
+							<div class="history-emoji"><pb-icon name="battle-neutral" size="sm"></pb-icon></div>
+							<div class="history-chips">
+								@for (t of memoData.neutral; track t) {
+								<pb-label-chip [type]="t" [iconOnly]="true" size="s"></pb-label-chip>
+								}
+							</div>
+						</div>
+						<div class="history-separator"></div>
+					</div>
+					<!-- Resisted -->
+					<div class="history-row">
+						<div class="history-content">
+							<div class="history-emoji"><pb-icon name="battle-resisted" size="sm"></pb-icon></div>
+							<div class="history-chips">
+								@for (t of memoData.resisted; track t) {
+								<pb-label-chip [type]="t" [iconOnly]="true" size="s"></pb-label-chip>
+								}
+							</div>
+						</div>
+						<div class="history-separator"></div>
+					</div>
+					<!-- Immune -->
+					<div class="history-row">
+						<div class="history-content">
+							<div class="history-emoji"><pb-icon name="battle-immune" size="sm"></pb-icon></div>
+							<div class="history-chips">
+								@for (t of memoData.immune; track t) {
+								<pb-label-chip [type]="t" [iconOnly]="true" size="s"></pb-label-chip>
+								}
+							</div>
+						</div>
+						<div class="history-separator"></div>
+					</div>
+				</div>
+				}
 				<!-- Type Chart Tab Content -->
 				@if (activeHistoryTab() === 'type-chart') {
 				@if (difficulty() === 'arcanine' || difficulty() === 'garchomp') {
@@ -386,7 +369,7 @@
 				}
 				}
 			</div>
-		</pb-card>
+		</pb-modal>
 
 	</div>
 
@@ -403,37 +386,37 @@
 		<section class="help-section">
 			<div>
 				<div class="help-example">
-					<span>e.g.)⚔️Attack</span>
+					<span>e.g.)<pb-icon name="battle-attack" size="sm"></pb-icon>Attack</span>
 					<pb-label-chip type="water" label="みず" size="s"></pb-label-chip>
 				</div>
 				<div class="help-example-desc">
-					<strong>結果：⭕（こうかは　ばつぐんだ！）</strong><br>
+					<strong>結果：<pb-icon name="battle-effective" size="sm"></pb-icon>（こうかは　ばつぐんだ！）</strong><br>
 					<strong>意味：</strong> 相手は「みず」タイプがのわざが弱点のようです。
 				</div>
 				<div class="help-callout">
-					<div><strong>⭕（こうかは　ばつぐんだ！）</strong>: ダメージ2倍以上です。</div>
-					<div><strong>⚪（等倍、なにもなし）</strong>: ダメージは1倍です。</div>
-					<div><strong>🔺（こうかは　いまひとつだ）</strong>: ダメージは半減以下です。</div>
-					<div><strong>✖（こうかは　ないようだ...）</strong>: ダメージはゼロです。</div>
+					<div><strong><pb-icon name="battle-effective" size="sm"></pb-icon>（こうかは　ばつぐんだ！）</strong>: ダメージ2倍以上です。</div>
+					<div><strong><pb-icon name="battle-neutral" size="sm"></pb-icon>（等倍、なにもなし）</strong>: ダメージは1倍です。</div>
+					<div><strong><pb-icon name="battle-resisted" size="sm"></pb-icon>（こうかは　いまひとつだ）</strong>: ダメージは半減以下です。</div>
+					<div><strong><pb-icon name="battle-immune" size="sm"></pb-icon>（こうかは　ないようだ...）</strong>: ダメージはゼロです。</div>
 				</div>
 			</div>
 			<br>
 			<div>
 				<div class="help-example">
-					<span>e.g.)❓Solve</span>
+					<span>e.g.)<pb-icon name="battle-solve" size="sm"></pb-icon>Solve</span>
 					<div class="result-chips">
 						<pb-label-chip type="dragon" label="ドラゴン" size="s"></pb-label-chip>
 						<pb-label-chip type="fairy" label="フェアリー" size="s"></pb-label-chip>
 					</div>
 				</div>
 				<div class="help-example-desc">
-					<strong>結果：🟨 (Close)</strong><br>
+					<strong>結果：<pb-icon name="battle-partial" size="sm"></pb-icon> (Close)</strong><br>
 					<strong>意味：</strong>相手は「ドラゴン」か「フェアリー」の片方だけを持ってます。
 				</div>
 				<div class="help-callout">
-					<div><strong>🟩 (Correct)</strong>: すべてのタイプが一致しました。クリアです🎉</div>
-					<div><strong>🟨 (Close)</strong>: ひとつのタイプだけあってます。</div>
-					<div><strong>⬛ (Miss)</strong>: 選んだタイプは含まれません。</div>
+					<div><strong><pb-icon name="battle-correct" size="sm"></pb-icon> (Correct)</strong>: すべてのタイプが一致しました。クリアです<pb-icon name="battle-win" size="sm"></pb-icon></div>
+					<div><strong><pb-icon name="battle-partial" size="sm"></pb-icon> (Close)</strong>: ひとつのタイプだけあってます。</div>
+					<div><strong><pb-icon name="battle-none" size="sm"></pb-icon> (Miss)</strong>: 選んだタイプは含まれません。</div>
 				</div>
 			</div>
 		</section>
@@ -452,8 +435,8 @@
 			<div class="section-header">難易度による違い</div>
 			<p>
 				<strong>NORMALモード</strong>：10回までに正解を当てることがクリアの条件になります。<br>
-				<strong>MASTERモード</strong>：6回が回数上限になります。また、❓Solveで回答できるのがが1回きりになります。<br>
-				<strong>EASYモード</strong>：⭕/⚪/🔺/✖による表示ではなく、攻撃が通る倍率（×4、×0.5など）が表示されます。また、カンニング用にいつでもタイプ相性表がみられます。
+				<strong>MASTERモード</strong>：6回が回数上限になります。また、<pb-icon name="battle-solve" size="sm"></pb-icon>Solveで回答できるのがが1回きりになります。<br>
+				<strong>EASYモード</strong>：<pb-icon name="battle-effective" size="sm"></pb-icon>/<pb-icon name="battle-neutral" size="sm"></pb-icon>/<pb-icon name="battle-resisted" size="sm"></pb-icon>/<pb-icon name="battle-immune" size="sm"></pb-icon>による表示ではなく、攻撃が通る倍率（×4、×0.5など）が表示されます。また、カンニング用にいつでもタイプ相性表がみられます。
 			</p>
 		</div>
 
@@ -465,46 +448,8 @@
 	</div>
 </pb-modal>
 
-<pb-modal [isOpen]="isSettingsOpen()" title="Settings" [showFooter]="true" (close)="cancelSettings()">
-	<div class="modal-content">
-		<h3 class="settings-section-title">Difficulty</h3>
-		<div class="settings-options">
-			<button class="difficulty-card" [class.selected]="tempDifficulty() === 'magikarp'"
-				(click)="tempDifficulty.set('magikarp')">
-				<div>
-					<div class="difficulty-title">コイキング級</div>
-					<div class="difficulty-desc">Single Type only. 10 Turns. Great for beginners.</div>
-				</div>
-			</button>
-			<button class="difficulty-card" [class.selected]="tempDifficulty() === 'pichu'"
-				(click)="tempDifficulty.set('pichu')">
-				<div>
-					<div class="difficulty-title">ピチュー級</div>
-					<div class="difficulty-desc">Shows exact multipliers (x4, x2). Best for learning.</div>
-				</div>
-			</button>
-			<button class="difficulty-card" [class.selected]="tempDifficulty() === 'arcanine'"
-				(click)="tempDifficulty.set('arcanine')">
-				<div>
-					<div class="difficulty-title">ウインディ級</div>
-					<div class="difficulty-desc">Standard rules. Hides multipliers. 10 Turns.</div>
-				</div>
-			</button>
-			<button class="difficulty-card" [class.selected]="tempDifficulty() === 'garchomp'"
-				(click)="tempDifficulty.set('garchomp')">
-				<div>
-					<div class="difficulty-title">ガブリアス級</div>
-					<div class="difficulty-desc">Hardcore. 6 Turns. One-Shot Answer only.</div>
-				</div>
-			</button>
-		</div>
-	</div>
-
-	<div footer class="modal-footer">
-		<button pb-button color="secondary" pattern="filled" (click)="cancelSettings()">Cancel</button>
-		<button pb-button color="primary" pattern="filled" (click)="applySettings()">Apply</button>
-	</div>
-</pb-modal>
+<pb-difficulty-settings [isOpen]="isSettingsOpen()" [options]="difficultyOptions" [selectedId]="tempDifficulty()"
+	(optionSelected)="selectDifficulty($event)" (cancelled)="cancelSettings()" (applied)="applySettings()"></pb-difficulty-settings>
 
 <!-- Result Modal -->
 <pb-modal [isOpen]="isGameOver()" [title]="gameResult() === 'win' ? 'WINNER!' : 'GAME OVER'" [showHeader]="false"
@@ -513,7 +458,7 @@
 		<!-- Header -->
 		<div class="result-header" [class.win]="gameResult() === 'win'" [class.lose]="gameResult() === 'lose'">
 			<div class="result-emoji">
-				{{ gameResult() === 'win' ? '🎉' : '💀' }}
+				<pb-icon [name]="gameResult() === 'win' ? 'battle-win' : 'battle-lose'" size="xl"></pb-icon>
 			</div>
 			<h2 class="result-title" [class.win]="gameResult() === 'win'" [class.lose]="gameResult() === 'lose'">
 				{{ gameResult() === 'win' ? 'YOU WIN!' : 'GAME OVER' }}

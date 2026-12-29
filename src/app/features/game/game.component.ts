@@ -1,9 +1,9 @@
-﻿import { Component, computed, inject, OnInit, signal, ChangeDetectorRef } from '@angular/core';
+﻿import { Component, computed, inject, OnInit, OnDestroy, signal, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { LayoutComponent } from '../../core/components/layout/layout.component';
-import { GlobalHeaderComponent } from '../../core/components/global-header/global-header.component';
+import { GameHeaderComponent } from '../../core/components/game-header/game-header.component';
+import { DifficultySettingsComponent } from '../../core/components/difficulty-settings/difficulty-settings.component';
 import { CardComponent } from '../../core/components/card/card.component';
-import { IconButtonComponent } from '../../core/components/icon-button/icon-button.component';
 import { ChipComponent } from '../../core/components/chip/chip.component';
 import { ModalComponent } from '../../core/components/modal/modal.component';
 import { ButtonComponent } from '../../core/components/button/button.component';
@@ -13,7 +13,6 @@ import { GameEngineService, PokemonType, ALL_TYPES } from '../../core/services/g
 import { TYPE_CHART } from '../../core/services/game-engine.service';
 import { AudioService } from '../../core/services/audio.service';
 import { IconComponent } from "../../core/components/icon/icon.component";
-import { SwitchComponent } from '../../core/components/switch/switch.component';
 import { TabsComponent } from '../../core/components/tabs/tabs.component';
 
 const MASTER_TURNS = 6;
@@ -27,29 +26,39 @@ const TOAST_DURATION_MS = 3000;
   imports: [
     CommonModule,
     LayoutComponent,
-    GlobalHeaderComponent,
+    GameHeaderComponent,
+    DifficultySettingsComponent,
     CardComponent,
-    IconButtonComponent,
     ChipComponent,
     ModalComponent,
     ButtonComponent,
     ToastComponent,
     IconComponent,
-    SwitchComponent,
     TabsComponent,
 
   ],
   templateUrl: './game.component.html',
   styleUrls: ['./game.component.scss', './game-navigation.component.scss']
 })
-export class GameComponent implements OnInit {
+export class GameComponent implements OnInit, OnDestroy {
   private gameEngine = inject(GameEngineService);
-  audioService = inject(AudioService); // Public for template access
+  audioService = inject(AudioService);
+  ngOnDestroy(): void { this.audioService.stopWinSound(); }
   private cdr = inject(ChangeDetectorRef);
 
   // Game Settings & State
   difficulty = signal<'magikarp' | 'pichu' | 'arcanine' | 'garchomp'>('arcanine');
   tempDifficulty = signal<'magikarp' | 'pichu' | 'arcanine' | 'garchomp'>('arcanine'); // For Modal state
+  readonly difficultyOptions = [
+    { id: 'magikarp', title: 'コイキング級', description: 'Single Type only. 10 Turns. Great for beginners.' },
+    { id: 'pichu', title: 'ピチュー級', description: 'Shows exact multipliers (x4, x2). Best for learning.' },
+    { id: 'arcanine', title: 'ウインディ級', description: 'Standard rules. Hides multipliers. 10 Turns.' },
+    { id: 'garchomp', title: 'ガブリアス級', description: 'Hardcore. 6 Turns. One-Shot Answer only.' }
+  ] as const;
+  selectDifficulty(value: string): void {
+    const option = this.difficultyOptions.find(item => item.id === value);
+    if (option) this.tempDifficulty.set(option.id);
+  }
   mode = signal<'attack' | 'solve'>('attack');
 
   // Difficulty display labels and icons
@@ -102,6 +111,7 @@ export class GameComponent implements OnInit {
   // UI State
   isHelpOpen = signal(false);
   isSettingsOpen = signal(false);
+  referenceOpen = signal(false);
   activeHistoryTab = signal<'history' | 'type-chart'>('history');
   toastMessage = signal<string | null>(null);
 
@@ -137,6 +147,10 @@ export class GameComponent implements OnInit {
   };
 
   chipStates: Record<string, 'none' | 'cross' | 'circle' | 'double-circle'> = {};
+  getMemoLabel(type: PokemonType): string {
+    const stateLabels = { none: '未記入', circle: '丸', 'double-circle': '二重丸', cross: 'バツ' };
+    return this.typeLabels[type] + '、' + stateLabels[this.chipStates[type] ?? 'none'];
+  }
 
   ngOnInit() {
     this.initializeChipStates();
