@@ -11,6 +11,7 @@
 	color: var(--pb-text-primary);
 	text-decoration: none;
 	border-radius: var(--pb-radius-sm);
+	touch-action: manipulation;
 }
 
 .choice-link:focus-visible {
@@ -22,7 +23,7 @@
 	background-image: linear-gradient(var(--pb-action-secondary), var(--pb-action-secondary));
 	background-repeat: no-repeat;
 	background-size: 0 100%;
-	transition: background-size 0.32s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease;
+	transition: background-size 0.32s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, transform 0.12s ease-out;
 }
 
 .choice-arrow { transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1); }
@@ -37,12 +38,20 @@
 }
 
 .choice-link:focus-visible pb-card,
-.choice-link:active pb-card {
+.choice-link:active pb-card,
+.choice-link.pressed pb-card {
 	background-size: 100% 100%;
+}
+
+.choice-link:active pb-card,
+.choice-link.pressed pb-card {
+	transform: scale(0.98);
+	transition-duration: 0.12s;
 }
 
 @media (prefers-reduced-motion: reduce) {
 	.choice-link pb-card, .choice-arrow { transition: none; }
+	.choice-link:active pb-card, .choice-link.pressed pb-card { transform: none; }
 }
 
 .choice-title {
@@ -62,12 +71,16 @@ h2 {
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	gap: clamp(8px, 3vw, 24px);
+	gap: var(--pb-spacing-sm);
 	margin-top: var(--pb-spacing-md);
 	padding: var(--pb-spacing-sm);
 	min-height: 72px;
 	background: var(--pb-background-subtle);
 	border-radius: var(--pb-radius-sm);
+}
+
+@media (width >= 460px) {
+	.preview { gap: var(--pb-spacing-lg); }
 }
 
 .preview-types, .preview-target {
@@ -84,6 +97,23 @@ h2 {
 .preview-target {
 	justify-content: center;
 	min-width: 68px;
+}
+
+.preview-hints {
+	display: grid;
+	gap: var(--pb-spacing-xs);
+}
+
+.preview-hints > div {
+	display: flex;
+	align-items: center;
+	gap: var(--pb-spacing-xs);
+}
+
+.preview-hints strong {
+	width: 32px;
+	font-size: var(--pb-font-size-body-xs);
+	text-align: right;
 }
 
 .mystery {
@@ -122,8 +152,14 @@ h2 {
 	color: var(--pb-text-inverse);
 	text-shadow: 0 1px var(--pb-text-primary);
 	font-weight: var(--pb-font-weight-bold);
+	line-height: 1;
+}
+
+.pokemon-mystery:has(img) .pokemon-marker {
+	transform: translateX(calc(-1 * var(--pb-spacing-xs)));
 }
 
 .pokemon-mystery:not(:has(img)) .pokemon-marker {
 	color: var(--pb-text-primary);
+	text-shadow: none;
 }

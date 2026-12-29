@@ -9,7 +9,13 @@
 
 :host(.compact-header) .title-section h1 {
 	white-space: nowrap;
-	font-size: var(--pb-font-size-body-xs);
+	font-size: var(--pb-font-size-brand-compact);
+}
+
+@container (width >= 364px) {
+	:host(.compact-header) .title-section h1 {
+		font-size: var(--pb-font-size-body-xs);
+	}
 }
 
 @container (width >= 400px) {

@@ -59,8 +59,8 @@ export class PokemonGuessComponent implements OnDestroy {
 	readonly missingSprites = signal<ReadonlySet<number>>(new Set<number>());
 	readonly pendingLimit = signal<typeof GAME_LIMITS[number]>(GAME_LIMITS[0]);
 	readonly difficultyOptions = [
-		{ id: String(GAME_LIMITS[1]), title: 'EASY', description: '10 Turns.' },
-		{ id: String(GAME_LIMITS[0]), title: 'NORMAL', description: '6 Turns.' }
+		{ id: String(GAME_LIMITS[1]), title: 'ピチュー級', description: '10 Turns.' },
+		{ id: String(GAME_LIMITS[0]), title: 'ウインディ級', description: '6 Turns.' }
 	];
 	selectDifficulty(value: string): void {
 		const option = GAME_LIMITS.find(item => String(item) === value);

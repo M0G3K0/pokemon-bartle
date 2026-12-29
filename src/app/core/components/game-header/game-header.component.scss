@@ -28,18 +28,57 @@
 }
 .back:hover { background: var(--pb-button-ghost-bg-hover); }
 
-.back[aria-current="page"] { background: var(--pb-background-subtle); }
+.back {
+	border: 0;
+	background: none;
+	padding: 0;
+	cursor: pointer;
+}
 
-.back:focus-visible {
+.game-nav {
+	display: flex;
+	align-items: center;
+}
+
+.game-menu {
+	position: fixed;
+	inset: auto;
+	top: calc(var(--pb-menu-top) + var(--pb-spacing-xs));
+	left: var(--pb-menu-left);
+	margin: 0;
+	padding: var(--pb-spacing-xs);
+	background: var(--pb-background-surface);
+	border: 1px solid var(--pb-border-default);
+	border-radius: var(--pb-radius-sm);
+	box-shadow: var(--pb-shadow-md);
+	min-width: 160px;
+	max-width: calc(100vw - 16px);
+}
+
+.game-menu a {
+	display: block;
+	padding: var(--pb-spacing-sm) var(--pb-spacing-md);
+	font-size: var(--pb-font-size-body-md);
+	color: var(--pb-text-primary);
+	border-radius: var(--pb-radius-sm);
+	text-decoration: none;
+}
+
+.game-menu a:hover,
+.game-menu a.current { background: var(--pb-background-subtle); }
+
+.game-menu a.current { font-weight: var(--pb-font-weight-bold); }
+
+.back:focus-visible,
+.game-menu a:focus-visible {
 	outline: var(--pb-focus-width) solid var(--pb-border-focus);
 	outline-offset: var(--pb-focus-offset);
 }
 
 @media (width <= 380px) {
-	.sound {
-		flex-direction: column;
-		gap: 0;
-		font-size: var(--pb-font-size-body-xs);
-		line-height: var(--pb-line-height-tight);
-	}
+	.sound { font-size: var(--pb-font-size-body-xs); }
+}
+
+@media (width <= 340px) {
+	.actions { gap: 0; }
 }

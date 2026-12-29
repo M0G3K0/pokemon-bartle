@@ -13,4 +13,19 @@ describe('QuizHomeComponent', () => {
 		expect(fixture.nativeElement.querySelectorAll('a.choice-link').length).toBe(2);
 		expect(fixture.nativeElement.querySelector('a.choice-link button')).toBeNull();
 	});
+	it('shows touch feedback and clears a cancelled press', () => {
+		TestBed.configureTestingModule({ imports: [QuizHomeComponent], providers: [provideRouter([])] });
+		const fixture = TestBed.createComponent(QuizHomeComponent);
+		fixture.detectChanges();
+		const link = fixture.nativeElement.querySelector('a.choice-link') as HTMLAnchorElement;
+		link.dispatchEvent(new PointerEvent('pointerdown', { pointerType: 'touch' }));
+		fixture.detectChanges();
+		expect(link.classList.contains('pressed')).toBeTrue();
+		link.dispatchEvent(new PointerEvent('pointercancel', { pointerType: 'touch' }));
+		fixture.detectChanges();
+		expect(link.classList.contains('pressed')).toBeFalse();
+		link.dispatchEvent(new PointerEvent('pointerdown', { pointerType: 'mouse' }));
+		fixture.detectChanges();
+		expect(link.classList.contains('pressed')).toBeFalse();
+	});
 });

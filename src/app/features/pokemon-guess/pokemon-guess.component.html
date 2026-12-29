@@ -14,6 +14,7 @@
 	</pb-card>
 	<p class="status-message" role="status" aria-live="polite">{{ announcement() }}</p>
 	<section class="history" aria-label="回答履歴">
+		<pb-card padding="none">
 			<table><colgroup><col class="pokemon-column"><col span="5"></colgroup><thead><tr><th scope="col">ポケモン</th><th scope="col">世代</th><th scope="col">合計</th><th scope="col">タイプ1</th><th scope="col">タイプ2</th><th scope="col">段階</th></tr></thead>
 				@for (guess of state().guesses; track guess.id) {
 					<tbody>
@@ -39,6 +40,7 @@
 					<tbody aria-label="未回答の枠"><tr class="empty-slot"><td></td><td></td><td></td><td></td><td></td><td></td></tr></tbody>
 				}
 			</table>
+		</pb-card>
 	</section>
 	@if (state().status === 'playing') {
 		<section class="answer" aria-label="ポケモンを回答">
@@ -63,9 +65,35 @@
 </pb-result-modal>
 <pb-modal [isOpen]="helpOpen()" title="How to Play" (close)="helpOpen.set(false)">
 	<div class="help-content">
-		<h3>Game Rules</h3>
-		<ul><li>タイプ相性をヒントに、ポケモンとその姿を当てよう！</li><li>ポケモンの名前を選んで回答すると、世代・合計種族値・タイプ・進化段階のヒントが得られます。</li><li>黄緑は一致、黄色は近い、グレーは異なる。矢印は正解の値が大きいか小さいかを示します。</li><li>世代と進化段階は差1、合計種族値は差1〜50が近い。タイプの順番が違う場合は黄色です。全て一致しても別のポケモンや姿は不正解です。</li><li>等倍は表示せず、特性や持ち物は考慮しません。</li></ul>
-		<div class="help-callout"><h3>Difficulty</h3><p><strong>EASY</strong>：10回以内に正解。<br><strong>NORMAL</strong>：6回以内に正解。</p></div>
+		<p>ポケモンとその姿を当てる論理パズルゲームです。<br>タイプ相性と回答のヒントから、正解を特定しましょう。</p>
+		<h3 class="help-section-heading">判定方法</h3>
+		<div class="help-example">
+			<strong>e.g.) QUIZ</strong>
+			<div class="help-callout">
+				<pb-effectiveness-row [multiplier]="2"><pb-label-chip type="fighting" label="かくとう" [iconOnly]="true"></pb-label-chip><pb-label-chip type="bug" label="むし" [iconOnly]="true"></pb-label-chip><pb-label-chip type="fairy" label="フェアリー" [iconOnly]="true"></pb-label-chip></pb-effectiveness-row>
+			</div>
+			<p><strong>意味：</strong> 相手は「かくとう・むし・フェアリー」が弱点です。</p>
+		</div>
+		<div class="help-example">
+			<strong>e.g.) ポチエナ</strong>
+			<div class="help-feedback">
+				<div><span>世代</span><pb-feedback-cell label="世代" state="gray" value="3" direction="up"></pb-feedback-cell></div>
+				<div><span>合計</span><pb-feedback-cell label="合計種族値" state="yellow" value="220" direction="up"></pb-feedback-cell></div>
+				<div><span>タイプ1</span><pb-feedback-cell label="タイプ1" state="green" value="あく" iconType="dark"></pb-feedback-cell></div>
+				<div><span>タイプ2</span><pb-feedback-cell label="タイプ2" state="green" value="なし"></pb-feedback-cell></div>
+				<div><span>段階</span><pb-feedback-cell label="進化段階" state="green" value="1"></pb-feedback-cell></div>
+			</div>
+			<p><strong>意味：</strong> 相手は第3世代より後に登場し、合計種族値は220より少し大きい、進化前のあく単タイプです。</p>
+			<div class="help-callout help-legend">
+				<div><span class="help-swatch match"></span><strong>一致</strong><span>正解と同じ</span></div>
+				<div><span class="help-swatch near"></span><strong>近い</strong><span>数値が近い、またはタイプの位置が違う</span></div>
+				<div><span class="help-swatch miss"></span><strong>不一致</strong><span>正解とは異なる</span></div>
+				<p>↑ 正解の値が大きい　↓ 正解の値が小さい</p>
+			</div>
+		</div>
+		<h3 class="help-section-heading">補足ルール</h3>
+		<ul><li>世代と進化段階は差1、合計種族値は差1〜50が「近い」判定です。</li><li>タイプの順番が違う場合は「近い」判定です。全て一致しても別のポケモンや姿は不正解です。</li><li>相性が等倍のタイプは表示しません。特性や持ち物は考慮しません。</li></ul>
+		<div class="help-callout"><h3>難易度による違い</h3><p><strong>ピチュー級：</strong>10回以内に正解。<br><strong>ウインディ級：</strong>6回以内に正解。</p></div>
 	</div>
 </pb-modal>
 <pb-difficulty-settings [isOpen]="settingsOpen()" [options]="difficultyOptions" [selectedId]="'' + pendingLimit()"
