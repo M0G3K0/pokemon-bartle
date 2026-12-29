@@ -19,6 +19,7 @@ import { ChartZoomDirective } from './chart-zoom.directive';
 import { ClipboardService } from '../../core/services/clipboard.service';
 import { GAME_BRAND, GAME_NAMES, GAME_ROUTES, GAME_SHARE_ORIGIN } from '../../core/game-brand';
 import { GameCreditsComponent } from '../../core/components/game-credits/game-credits.component';
+import { CalloutComponent } from '../../core/components/callout/callout.component';
 
 const MASTER_TURNS = 6;
 const NORMAL_TURNS = 10;
@@ -43,6 +44,7 @@ const TOAST_DURATION_MS = 3000;
     TabsComponent,
     ChartZoomDirective,
     GameCreditsComponent,
+    CalloutComponent,
 
   ],
   templateUrl: './game.component.html',

@@ -75,9 +75,10 @@ h2, h3 {
 	align-items: stretch;
 	flex: none;
 	position: sticky;
-	bottom: 0;
+	bottom: var(--pb-spacing-md);
 	z-index: 3;
 	background: var(--pb-background-canvas);
+	scroll-margin-bottom: var(--pb-spacing-md);
 }
 
 .answer > button {
@@ -87,16 +88,27 @@ h2, h3 {
 .quiz-hints { flex: none; }
 
 .history {
+	display: flex;
 	flex: 0 1 auto;
+	min-height: 0;
+}
+
+.history > pb-card {
+	flex: 1;
+	min-height: 0;
+	overflow: hidden;
+}
+
+.history-scroll {
 	min-height: 0;
 	overflow: auto;
 	scrollbar-width: thin;
 	overscroll-behavior: contain;
 }
 
-.history:focus-visible {
+.history-scroll:focus-visible {
 	outline: var(--pb-focus-width) solid var(--pb-border-focus);
-	outline-offset: var(--pb-focus-offset);
+	outline-offset: calc(-1 * var(--pb-focus-width));
 }
 
 .history thead th {
@@ -235,12 +247,6 @@ tbody + tbody :is(th, td) {
 	padding-left: var(--pb-spacing-lg);
 }
 
-.help-callout {
-	padding: var(--pb-spacing-md);
-	background: var(--pb-background-callout);
-	border-radius: var(--pb-radius-sm);
-}
-
 .help-section-heading {
 	padding-bottom: var(--pb-spacing-xs);
 	border-bottom: 1px solid var(--pb-border-strong);
@@ -251,10 +257,14 @@ tbody + tbody :is(th, td) {
 	gap: var(--pb-spacing-sm);
 }
 
-.help-legend {
+.help-explanation {
 	display: grid;
-	gap: var(--pb-spacing-xs);
+	grid-template-columns: max-content minmax(0, 1fr);
+	gap: var(--pb-spacing-xs) var(--pb-spacing-sm);
 }
+
+.help-explanation dt { font-weight: var(--pb-font-weight-bold); }
+.help-explanation dd { margin: 0; }
 
 .help-legend > div {
 	display: grid;

@@ -7,6 +7,8 @@
 	transform: rotate(180deg);
 }
 
+.game-root { min-height: 100dvh; }
+
 .memo-grid {
 	grid-template-columns: repeat(6, minmax(0, 1fr));
 	gap: var(--pb-spacing-xs);
@@ -66,8 +68,8 @@
 	background-color: var(--pb-border-strong);
 }
 
-.modal-content .help-callout {
-	background-color: var(--pb-background-callout);
+.modal-content pb-callout {
+	margin-top: var(--pb-spacing-xs);
 }
 
 .help-outcome {

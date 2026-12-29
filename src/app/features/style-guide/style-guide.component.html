@@ -376,6 +376,7 @@
 
 	<section aria-labelledby="guess-components">
 		<h2 id="guess-components">推理ゲームの共通部品</h2>
+		<pb-callout heading="難易度による違い"><p>ピチュー級：10回以内に正解。</p><p>ウインディ級：6回以内に正解。</p></pb-callout>
 		<pb-game-header (openSettings)="demoDifficultyOpen = true"></pb-game-header>
 		<pb-difficulty-settings [isOpen]="demoDifficultyOpen" [options]="demoDifficulties" [selectedId]="demoDifficulty"
 			(optionSelected)="demoDifficulty = $event" (cancelled)="demoDifficultyOpen = false" (applied)="demoDifficultyOpen = false"></pb-difficulty-settings>

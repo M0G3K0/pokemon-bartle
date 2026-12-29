@@ -386,12 +386,12 @@
 					<strong>結果：<pb-icon name="battle-effective" size="sm"></pb-icon>（こうかは　ばつぐんだ！）</strong><br>
 					<strong>意味：</strong> 相手は「みず」タイプのわざが弱点のようです。
 				</div>
-				<div class="help-callout">
+				<pb-callout>
 				<div class="help-outcome"><pb-icon name="battle-effective" size="md" aria-hidden="true"></pb-icon><strong>2倍以上</strong><span>ばつぐん</span></div>
 				<div class="help-outcome"><pb-icon name="battle-neutral" size="md" aria-hidden="true"></pb-icon><strong>1倍</strong><span>等倍</span></div>
 				<div class="help-outcome"><pb-icon name="battle-resisted" size="md" aria-hidden="true"></pb-icon><strong>0.5倍以下</strong><span>いまひとつ</span></div>
 				<div class="help-outcome"><pb-icon name="battle-immune" size="md" aria-hidden="true"></pb-icon><strong>0倍</strong><span>無効</span></div>
-				</div>
+				</pb-callout>
 			</div>
 			<br>
 			<div>
@@ -406,11 +406,11 @@
 					<strong>結果：🟨 (Close)</strong><br>
 					<strong>意味：</strong>相手は「ドラゴン」か「フェアリー」の片方だけを持ってます。
 				</div>
-				<div class="help-callout">
+				<pb-callout>
 					<div><strong>🟩 (Correct)</strong>: すべてのタイプが一致しました。クリアです🎉</div>
 					<div><strong>🟨 (Close)</strong>: ひとつのタイプだけあってます。</div>
 					<div><strong>⬛ (Miss)</strong>: 選んだタイプは含まれません。</div>
-				</div>
+				</pb-callout>
 			</div>
 		</section>
 
@@ -424,15 +424,14 @@
 			<li>難易度はコイキング級・ピチュー級・ウインディ級・ガブリアス級の4段階です。</li>
 		</ul>
 
-		<div class="help-callout">
-			<div class="section-header">難易度による違い</div>
+		<pb-callout heading="難易度による違い">
 			<p>
 				<strong>コイキング級</strong>：単タイプのみ。10回まで。相性表を参照できます。<br>
 				<strong>ピチュー級</strong>：10回まで。攻撃倍率（×4、×0.5など）を表示し、相性表も参照できます。<br>
 				<strong>ウインディ級</strong>：10回まで。倍率は判定記号で表示します。<br>
 				<strong>ガブリアス級</strong>：6回まで。❓Solveで回答できるのは一度だけです。
 			</p>
-		</div>
+		</pb-callout>
 
 		<pb-game-credits></pb-game-credits>
 	</div>

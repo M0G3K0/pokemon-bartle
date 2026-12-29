@@ -14,6 +14,7 @@ import { GameEngineService, PokemonType } from '../../core/services/game-engine.
 import { ClipboardService } from '../../core/services/clipboard.service';
 import { ToastComponent } from '../../core/components/toast/toast.component';
 import { GameCreditsComponent } from '../../core/components/game-credits/game-credits.component';
+import { CalloutComponent } from '../../core/components/callout/callout.component';
 import { GAME_BRAND, GAME_NAMES, GAME_ROUTES, GAME_SHARE_ORIGIN } from '../../core/game-brand';
 import data from './pokemon-candidate.json';
 import { Colour, GAME_LIMITS, Pokemon, choosePokemon, effectivenessHints, judgeGuess, startGame, submitGuess } from './pokemon-guess';
@@ -61,7 +62,7 @@ const labels: Record<PokemonType, string> = {
 
 @Component({
 	selector: 'pb-pokemon-guess', standalone: true,
-	imports: [ButtonComponent, CardComponent, ChipComponent, GameHeaderComponent, DifficultySettingsComponent, ModalComponent, ResultModalComponent, FeedbackCellComponent, EffectivenessRowComponent, SearchComboboxComponent, ToastComponent, GameCreditsComponent],
+	imports: [ButtonComponent, CardComponent, ChipComponent, GameHeaderComponent, DifficultySettingsComponent, ModalComponent, ResultModalComponent, FeedbackCellComponent, EffectivenessRowComponent, SearchComboboxComponent, ToastComponent, GameCreditsComponent, CalloutComponent],
 	templateUrl: './pokemon-guess.component.html', styleUrl: './pokemon-guess.component.scss'
 })
 export class PokemonGuessComponent implements OnDestroy {
@@ -71,6 +72,32 @@ export class PokemonGuessComponent implements OnDestroy {
 	readonly toastMessage = signal<string | null>(null);
 	readonly toastType = signal<'success' | 'error'>('success');
 	readonly pool = data as Pokemon[];
+	readonly helpExamples = [
+		{
+			guess: 'poochyena', answer: 'nickit', title: '単タイプの例',
+			explanations: [
+				{ label: '世代', text: '3に対して正解は8。2以上違うので灰色、↑は正解の世代が後であることを示します。' },
+				{ label: '合計', text: '220に対して正解は245。合計種族値の差が50以内なので黄色、↑は正解の値が大きいという意味です。' },
+				{ label: 'タイプ1', text: 'どちらも「あく」なので緑色。' },
+				{ label: 'タイプ2', text: 'どちらも単タイプ（なし）なので緑色。' },
+				{ label: '段階', text: 'どちらも進化前の段階1なので緑色。進化しないポケモンも段階1です。' }
+			]
+		},
+		{
+			guess: 'flygon', answer: 'garchomp', title: '複合タイプの例',
+			explanations: [
+				{ label: '世代', text: '3に対して正解は4。差が1なので黄色。' },
+				{ label: '合計', text: '520に対して正解は600。差が50より大きいので灰色。' },
+				{ label: 'タイプ1', text: 'じめんは正解のタイプ2にあるので黄色。' },
+				{ label: 'タイプ2', text: 'ドラゴンは正解のタイプ1にあるので黄色。タイプの順番まで一致したときだけ緑色です。' },
+				{ label: '段階', text: 'どちらも2回進化した段階3なので緑色。段階の差が1なら黄色です。' }
+			]
+		}
+	].flatMap(example => {
+		const guess = this.pool.find(item => item.slug === example.guess);
+		const answer = this.pool.find(item => item.slug === example.answer);
+		return guess && answer ? [{ ...example, guess, answer, result: judgeGuess(answer, guess) }] : [];
+	});
 	readonly limit = signal<typeof GAME_LIMITS[number]>(GAME_LIMITS[0]);
 	readonly state = signal(startGame(choosePokemon(this.pool), this.limit(), Date.now()));
 	readonly query = signal('');
@@ -197,7 +224,7 @@ export class PokemonGuessComponent implements OnDestroy {
 	}
 	private revealLatestAnswer(): void {
 		setTimeout(() => {
-			const history = document.querySelector<HTMLElement>('pb-pokemon-guess .history');
+			const history = document.querySelector<HTMLElement>('pb-pokemon-guess .history-scroll');
 			const rows = history?.querySelectorAll('.guess-row');
 			const row = rows?.length ? rows[rows.length - 1] : null;
 			if (!history || !row) return;
