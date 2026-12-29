@@ -349,6 +349,7 @@
 										[attr.title]="typeLabels[attackType] + ' → ' + typeLabels[defenseType] + '：×' + getTypeEffectiveness(attackType, defenseType)"
 										[attr.aria-label]="'×' + getTypeEffectiveness(attackType, defenseType)"
 										[class.highlighted]="highlightedRow() === attackType || highlightedCol() === defenseType"
+										[class.active-cell]="highlightedRow() === attackType && highlightedCol() === defenseType"
 										(pointerenter)="$event.pointerType !== 'touch' ? onCellEnter(attackType, defenseType) : null" (pointerleave)="$event.pointerType !== 'touch' ? onCellLeave() : null"
 										(click)="onCellTap(attackType, defenseType)">
 										@if (getTypeEffectiveness(attackType, defenseType) === 0) {

@@ -38,9 +38,9 @@
 	--pb-icon-default: var(--pb-color-gray-600); // #4b5563: Default icons
 	--pb-icon-interactive: var(--pb-color-gray-700); // #374151: Interactive icons
 	--pb-icon-subtle: var(--pb-color-gray-400); // #9ca3af: Subtle/disabled icons
-	--pb-battle-effective: var(--pb-color-win-700);
-	--pb-battle-neutral: var(--pb-color-gray-600);
-	--pb-battle-resisted: var(--pb-color-amber-700);
+	--pb-battle-effective: var(--pb-color-lose-600);
+	--pb-battle-neutral: var(--pb-color-gray-500);
+	--pb-battle-resisted: var(--pb-color-type-water-600);
 	--pb-battle-immune: var(--pb-color-gray-900);
 
 	// ----------------------------------------

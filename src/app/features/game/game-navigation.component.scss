@@ -22,16 +22,20 @@
 }
 
 .memo-item .memo-overlay {
-	--pb-battle-effective: var(--pb-text-primary);
-	--pb-battle-neutral: var(--pb-text-primary);
-	--pb-battle-immune: var(--pb-text-primary);
+	--pb-battle-effective: var(--pb-color-gray-950);
+	--pb-battle-neutral: var(--pb-color-gray-950);
+	--pb-battle-immune: var(--pb-color-gray-950);
 
 	width: var(--pb-spacing-2xl);
 	height: var(--pb-spacing-2xl);
 	margin: auto;
 	border-radius: var(--pb-radius-sm);
-	background: color-mix(in srgb, var(--pb-background-surface) 56%, transparent);
+	background: transparent;
 	pointer-events: none;
+}
+
+.memo-item:has(.memo-overlay) .memo-chip {
+	--pb-chip-icon-opacity: 0.3;
 }
 
 .modal-content pb-icon { vertical-align: middle; }
@@ -143,10 +147,9 @@
 }
 
 .type-chart-table-embedded .type-chart-cell-embedded.highlighted {
-	filter: brightness(0.88);
-	box-shadow: inset 0 0 0 1px var(--pb-border-strong);
+	background-image: linear-gradient(color-mix(in srgb, var(--pb-color-gray-500) 12%, transparent), color-mix(in srgb, var(--pb-color-gray-500) 12%, transparent));
 }
 
-.type-chart-table-embedded tr.highlighted .type-chart-cell-embedded.highlighted:hover {
-	box-shadow: inset 0 0 0 2px var(--pb-icon-interactive);
+.type-chart-table-embedded .type-chart-cell-embedded.active-cell {
+	box-shadow: inset 0 0 0 var(--pb-focus-width) var(--pb-border-focus);
 }

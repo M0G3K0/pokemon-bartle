@@ -128,6 +128,7 @@ button:host {
 	display: flex;
 	align-items: center;
 	justify-content: center;
+	opacity: var(--pb-chip-icon-opacity, 1);
 }
 
 /* Icon Sizes */
