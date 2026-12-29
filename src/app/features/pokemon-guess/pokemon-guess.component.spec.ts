@@ -201,7 +201,7 @@ describe('PokemonGuessComponent', () => {
 		expect(lines[1]).toBe('Win! 2/6　クスネ');
 		expect(Array.from(lines[2]).length).toBe(5);
 		expect(lines[3]).toBe('🟩🟩🟩🟩🟩');
-		expect(lines[4]).toBe('https://pokemon-bartle.web.app/pokemon-guess');
+		expect(lines[4]).toBe('https://pokemon-bartle.vercel.app/pokemon-guess');
 		const copy = spyOn(TestBed.inject(ClipboardService), 'copy').and.resolveTo(true);
 		await component.shareResult();
 		expect(copy).toHaveBeenCalledWith(component.getShareText());

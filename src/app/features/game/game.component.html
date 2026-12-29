@@ -6,6 +6,7 @@
 
 	<!-- Main Content -->
 	<div class="game-content">
+		<div class="pb-game-board-intro">
 		<pb-new-problem [hasProgress]="currentTurn() > 1 || isGameOver() || hasMemo()" (resetRequested)="startGame(true)"></pb-new-problem>
 		<!-- 2. History Area -->
 		<div class="history-area">
@@ -88,6 +89,7 @@
 				}
 				}
 			</div>
+		</div>
 		</div>
 
 		<!-- 3. Control Area -->

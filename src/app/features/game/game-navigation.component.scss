@@ -52,6 +52,7 @@
 .game-content {
 	max-width: var(--pb-game-content-max-width);
 	padding: var(--pb-game-content-padding);
+	padding-block-start: var(--pb-game-board-action-gap);
 	gap: var(--pb-spacing-lg);
 }
 .control-area { gap: var(--pb-spacing-sm); }
@@ -220,7 +221,10 @@
 }
 
 @media (height <= 600px) and (width <= 360px) {
-	.game-content { gap: var(--pb-spacing-xs); }
+	.game-content {
+		gap: var(--pb-spacing-xs);
+		padding-block-end: 0;
+	}
 	.type-keyboard .type-chip { padding-inline: var(--pb-spacing-xs); }
 
 	.memo-grid {

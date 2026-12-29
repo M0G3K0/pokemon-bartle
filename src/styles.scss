@@ -23,6 +23,12 @@
 // TYPOGRAPHY UTILITIES
 // ============================================
 @layer components {
+	.pb-game-board-intro {
+		display: flex;
+		flex-direction: column;
+		gap: var(--pb-game-board-action-gap);
+	}
+
 	.text-title-l {
 		font-family: var(--pb-font-display);
 		font-size: var(--pb-font-size-title-l);

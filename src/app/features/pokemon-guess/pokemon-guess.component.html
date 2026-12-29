@@ -1,5 +1,6 @@
 <pb-game-header (openHelp)="helpOpen.set(true)" (openSettings)="openSettings()"></pb-game-header>
 <div class="guess-game">
+	<div class="pb-game-board-intro">
 	<pb-new-problem [hasProgress]="state().guesses.length > 0" (resetRequested)="next(true)"></pb-new-problem>
 	<pb-card background="gray" padding="none" class="quiz-hints">
 		<h2 class="visually-hidden">タイプ相性</h2>
@@ -13,6 +14,7 @@
 				</pb-effectiveness-row>
 		}
 	</pb-card>
+	</div>
 	<p class="status-message" role="status" aria-live="polite">{{ announcement() }}</p>
 	<section class="history" aria-label="回答履歴">
 		<pb-card padding="none">
