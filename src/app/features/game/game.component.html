@@ -206,7 +206,7 @@
 			</div>
 		</div>
 
-		} @else { <pb-result-controls (view)="resultOpen.set(true)" (next)="startGame(true)"></pb-result-controls> }
+		}
 		<!-- Manual memo stays visible throughout play. -->
 		<pb-card type="default" background="white" [borderThick]="true" padding="sm">
 			<div class="memo-container">
@@ -234,6 +234,7 @@
 				</div>
 			</div>
 		</pb-card>
+		@if (isGameOver()) { <pb-result-controls (view)="resultOpen.set(true)" (next)="startGame(true)"></pb-result-controls> }
 
 		<pb-modal [isOpen]="referenceOpen()" title="Reference" (close)="referenceOpen.set(false)">
 			<div class="memo-container reference-content">
