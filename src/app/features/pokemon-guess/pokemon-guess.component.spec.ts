@@ -7,6 +7,27 @@ import { AudioService } from '../../core/services/audio.service';
 
 describe('PokemonGuessComponent', () => {
 	beforeEach(() => { localStorage.removeItem('pokemon-bartle:pokemon'); TestBed.configureTestingModule({ imports: [PokemonGuessComponent], providers: [provideRouter([])] }); });
+	it('shows the approved list of eligible forms in help', () => {
+		const fixture = TestBed.createComponent(PokemonGuessComponent);
+		fixture.detectChanges();
+		const rows = fixture.nativeElement.querySelectorAll('table[aria-label="出題対象"] tbody tr');
+		expect(rows.length).toBe(9);
+		expect(rows[0].textContent).toContain('アルセウス・シルヴァディ');
+		expect(rows[8].textContent).toContain('リージョンフォーム');
+		fixture.destroy();
+	});
+	it('retains the finished answer when closing and reopening the result', () => {
+		const fixture = TestBed.createComponent(PokemonGuessComponent);
+		const game = fixture.componentInstance;
+		game.surrender(); fixture.detectChanges();
+		const answer = game.state().answer.id;
+		game.closeResult(); fixture.detectChanges();
+		expect(game.state().status).toBe('surrendered');
+		expect(game.state().answer.id).toBe(answer);
+		fixture.nativeElement.querySelector('pb-result-controls button').click(); fixture.detectChanges();
+		expect(game.resultOpen()).toBeTrue();
+		fixture.destroy();
+	});
 	it('restores exact form, history, difficulty and finished result without replaying sound', () => {
 		const first = TestBed.createComponent(PokemonGuessComponent);
 		const game = first.componentInstance;

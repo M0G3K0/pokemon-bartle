@@ -41,6 +41,23 @@ describe('GameComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('keeps the finished round and memo when the result is closed and reopened', () => {
+    component.toggleChipState('fire');
+    component.surrender();
+    fixture.detectChanges();
+    const target = [...component.target];
+    component.resultOpen.set(false); fixture.detectChanges();
+    expect(component.isGameOver()).toBeTrue();
+    expect(component.chipStates['fire']).toBe('circle');
+    component.toggleChipState('fire');
+    expect(component.chipStates['fire']).toBe('circle');
+    expect(fixture.nativeElement.querySelectorAll('button.memo-chip').length).toBe(0);
+    expect(fixture.nativeElement.querySelectorAll('pb-label-chip.memo-chip').length).toBe(18);
+    fixture.nativeElement.querySelector('pb-result-controls button').click(); fixture.detectChanges();
+    expect(component.resultOpen()).toBeTrue();
+    expect(component.target).toEqual(target);
+  });
+
   it('keeps the same turn limits for standard and master difficulties', () => {
     component.difficulty.set('arcanine');
     expect(component.maxTurns()).toBe(10);

@@ -4,8 +4,15 @@
 }
 
 .result-header {
+	position: relative;
 	padding: var(--pb-spacing-xl);
 	text-align: center;
+}
+
+.result-close {
+	position: absolute;
+	top: var(--pb-spacing-xs);
+	right: var(--pb-spacing-xs);
 }
 
 .result-header.win { background: var(--pb-result-win-bg); }

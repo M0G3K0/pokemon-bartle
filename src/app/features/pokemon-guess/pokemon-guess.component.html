@@ -1,7 +1,7 @@
 <pb-game-header [reference]="true" referenceLabel="相性表" referenceTooltip="相性表" (openReference)="referenceOpen.set(true)" (openHelp)="helpOpen.set(true)" (openSettings)="openSettings()"></pb-game-header>
 <div class="guess-game">
 	<div class="pb-game-board-intro">
-	<pb-new-problem [disabled]="state().status !== 'playing'" (surrenderRequested)="surrender()"></pb-new-problem>
+	@if (state().status === 'playing') { <pb-new-problem (surrenderRequested)="surrender()"></pb-new-problem> } @else { <pb-result-status [won]="state().status === 'won'"></pb-result-status> }
 	<pb-card background="gray" padding="none" class="quiz-hints">
 		<h2 class="visually-hidden">タイプ相性</h2>
 		@for (multiplier of multipliers; track multiplier; let first = $first) {
@@ -52,9 +52,9 @@
 				(optionSelected)="chooseAnswer($event)" (submitted)="submit()" (compositionChange)="composing.set($event)"></pb-search-combobox>
 			<button pb-button type="button" data-track-name="submit-pokemon-guess" [attr.disabled]="selection() === null || composing() ? '' : null" (click)="submit()">決定</button>
 		</section>
-	}
+	} @else { <section class="answer"><pb-result-controls (view)="resultOpen.set(true)" (next)="next(true)"></pb-result-controls></section> }
 </div>
-<pb-result-modal [isOpen]="state().status !== 'playing'" [won]="state().status === 'won'" [surrendered]="state().status === 'surrendered'" [shareEnabled]="true" (playAgain)="next(true)" (share)="shareResult()">
+<pb-result-modal [isOpen]="resultOpen()" [won]="state().status === 'won'" [surrendered]="state().status === 'surrendered'" [shareEnabled]="true" (closed)="closeResult()" (playAgain)="next(true)" (share)="shareResult()">
 	<div result-target class="pokemon-result">
 		@if (state().status !== 'playing' && !missingSprites().has(state().answer.id)) {
 			<img [src]="'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/' + state().answer.pokemonId + '.png'"
@@ -144,6 +144,23 @@
 		<p class="help-directions">↑ 正解の値が大きい　↓ 正解の値が小さい<br>段階：進化前・進化なしは1、進化するごとに＋1。</p>
 		<h3 class="help-section-heading">補足ルール</h3>
 		<ul><li>全てのヒントが一致しても別のポケモンや姿なら不正解です。</li><li>相性が等倍のタイプは表示しません。特性や持ち物は考慮しません。</li></ul>
+		<h3 class="help-section-heading">出題対象</h3>
+		<pb-card padding="none">
+			<table class="help-rules eligible-forms" aria-label="出題対象">
+				<thead><tr><th scope="col">ポケモン</th><th scope="col">対象</th></tr></thead>
+				<tbody>
+					<tr><th scope="row">アルセウス・シルヴァディ</th><td>ノーマルのみ</td></tr>
+					<tr><th scope="row">ポワルン</th><td>通常のみ</td></tr>
+					<tr><th scope="row">ヨワシ</th><td>たんどくのすがた</td></tr>
+					<tr><th scope="row">イルカマン</th><td>ナイーブフォルム</td></tr>
+					<tr><th scope="row">ギルガルド</th><td>シールドフォルム</td></tr>
+					<tr><th scope="row">ジガルデ</th><td>50%フォルム</td></tr>
+					<tr><th scope="row">相棒ピカチュウ・イーブイ</th><td>対象外</td></tr>
+					<tr><th scope="row">メガシンカ</th><td>対象外</td></tr>
+					<tr><th scope="row">その他の姿・<wbr><span class="form-name">リージョンフォーム</span></th><td>対象</td></tr>
+				</tbody>
+			</table>
+		</pb-card>
 		<pb-callout heading="難易度による違い"><p><strong>ピチュー級：</strong>10回以内に正解。<br><strong>ウインディ級：</strong>6回以内に正解。<br>どちらも相性表を参照できます。</p></pb-callout>
 		<pb-game-credits></pb-game-credits>
 	</div>
