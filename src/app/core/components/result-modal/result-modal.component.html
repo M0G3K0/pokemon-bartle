@@ -1,7 +1,7 @@
 <pb-modal [isOpen]="isOpen" [title]="won ? 'YOU WIN!' : 'GAME OVER'" [showHeader]="false" [showFooter]="true" (close)="closed.emit()">
 	<div class="result-content">
 		<header class="result-header" [class.win]="won" [class.lose]="!won">
-			<pb-icon-button class="result-close" label="閉じる" icon="x" shape="circle" (action)="closed.emit()"></pb-icon-button>
+			<pb-icon-button class="result-close" label="閉じる" icon="x" shape="circle" data-track-name="close-result" (action)="closed.emit()"></pb-icon-button>
 			<div class="result-emoji" aria-hidden="true">{{ won ? '🎉' : '💀' }}</div>
 			<h2 class="result-title" [class.win]="won" [class.lose]="!won">{{ won ? 'YOU WIN!' : 'GAME OVER' }}</h2>
 			<p class="result-subtitle">{{ won ? 'Target Captured!' : surrendered ? 'You gave up...' : 'Target Escaped...' }}</p>

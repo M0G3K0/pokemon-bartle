@@ -8,6 +8,8 @@ describe('ResultControlsComponent', () => {
 		spyOn(fixture.componentInstance.next, 'emit');
 		fixture.detectChanges();
 		const buttons = fixture.nativeElement.querySelectorAll('button');
+		expect(buttons[0].getAttribute('data-track-name')).toBe('view-result');
+		expect(buttons[1].getAttribute('data-track-name')).toBe('next-problem');
 		buttons[0].click();
 		expect(fixture.componentInstance.view.emit).toHaveBeenCalled();
 		expect(fixture.componentInstance.next.emit).not.toHaveBeenCalled();
