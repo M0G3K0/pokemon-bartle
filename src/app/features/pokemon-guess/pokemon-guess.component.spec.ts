@@ -7,6 +7,15 @@ import { AudioService } from '../../core/services/audio.service';
 
 describe('PokemonGuessComponent', () => {
 	beforeEach(() => { localStorage.removeItem('pokemon-bartle:pokemon'); TestBed.configureTestingModule({ imports: [PokemonGuessComponent], providers: [provideRouter([])] }); });
+	it('shows the approved list of eligible forms in help', () => {
+		const fixture = TestBed.createComponent(PokemonGuessComponent);
+		fixture.detectChanges();
+		const rows = fixture.nativeElement.querySelectorAll('table[aria-label="出題対象"] tbody tr');
+		expect(rows.length).toBe(9);
+		expect(rows[0].textContent).toContain('アルセウス・シルヴァディ');
+		expect(rows[8].textContent).toContain('リージョンフォーム');
+		fixture.destroy();
+	});
 	it('retains the finished answer when closing and reopening the result', () => {
 		const fixture = TestBed.createComponent(PokemonGuessComponent);
 		const game = fixture.componentInstance;

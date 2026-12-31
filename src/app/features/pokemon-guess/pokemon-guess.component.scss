@@ -292,6 +292,13 @@ tbody tr.example-label {
 
 .help-directions { font-size: var(--pb-font-size-body-xs); }
 
+.eligible-forms th:first-child {
+	width: 65%;
+	overflow-wrap: normal;
+}
+
+.eligible-forms .form-name { white-space: nowrap; }
+
 .pokemon-result {
 	display: flex;
 	flex-direction: column;
