@@ -1,7 +1,7 @@
 <pb-game-header [reference]="true" referenceLabel="相性表" referenceTooltip="相性表" (openReference)="referenceOpen.set(true)" (openHelp)="helpOpen.set(true)" (openSettings)="openSettings()"></pb-game-header>
 <div class="guess-game">
 	<div class="pb-game-board-intro">
-	<pb-new-problem [disabled]="state().status !== 'playing'" (surrenderRequested)="surrender()"></pb-new-problem>
+	@if (state().status === 'playing') { <pb-new-problem (surrenderRequested)="surrender()"></pb-new-problem> } @else { <pb-result-status [won]="state().status === 'won'"></pb-result-status> }
 	<pb-card background="gray" padding="none" class="quiz-hints">
 		<h2 class="visually-hidden">タイプ相性</h2>
 		@for (multiplier of multipliers; track multiplier; let first = $first) {
@@ -52,9 +52,9 @@
 				(optionSelected)="chooseAnswer($event)" (submitted)="submit()" (compositionChange)="composing.set($event)"></pb-search-combobox>
 			<button pb-button type="button" data-track-name="submit-pokemon-guess" [attr.disabled]="selection() === null || composing() ? '' : null" (click)="submit()">決定</button>
 		</section>
-	}
+	} @else { <section class="answer"><pb-result-controls (view)="resultOpen.set(true)" (next)="next(true)"></pb-result-controls></section> }
 </div>
-<pb-result-modal [isOpen]="state().status !== 'playing'" [won]="state().status === 'won'" [surrendered]="state().status === 'surrendered'" [shareEnabled]="true" (playAgain)="next(true)" (share)="shareResult()">
+<pb-result-modal [isOpen]="resultOpen()" [won]="state().status === 'won'" [surrendered]="state().status === 'surrendered'" [shareEnabled]="true" (closed)="closeResult()" (playAgain)="next(true)" (share)="shareResult()">
 	<div result-target class="pokemon-result">
 		@if (state().status !== 'playing' && !missingSprites().has(state().answer.id)) {
 			<img [src]="'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/' + state().answer.pokemonId + '.png'"

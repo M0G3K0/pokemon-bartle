@@ -8,6 +8,7 @@ import { CardComponent } from '../../core/components/card/card.component';
 import { ChipComponent } from '../../core/components/chip/chip.component';
 import { ModalComponent } from '../../core/components/modal/modal.component';
 import { ResultModalComponent } from '../../core/components/result-modal/result-modal.component';
+import { ResultControlsComponent, ResultStatusComponent } from '../../core/components/result-controls/result-controls.component';
 import { ButtonComponent } from '../../core/components/button/button.component';
 import { ToastComponent } from '../../core/components/toast/toast.component';
 
@@ -41,6 +42,8 @@ const MAX_TYPES = 2;
     ChipComponent,
     ModalComponent,
     ResultModalComponent,
+    ResultControlsComponent,
+    ResultStatusComponent,
     ButtonComponent,
     ToastComponent,
     IconComponent,
@@ -95,6 +98,12 @@ export class GameComponent implements OnInit, OnDestroy {
   currentTurn = signal(1);
   maxTurns = computed(() => this.difficulty() === 'garchomp' ? MASTER_TURNS : NORMAL_TURNS);
   isGameOver = signal(false);
+  resultOpen = signal(false);
+  closeResult(): void {
+    this.resultOpen.set(false);
+    this.audioService.stopWinSound();
+    setTimeout(() => document.querySelector<HTMLButtonElement>('pb-result-controls button')?.focus());
+  }
   gameResult = signal<'win' | 'lose' | 'surrender' | null>(null);
   answeredTurns(): number { return this.history.filter(Boolean).length; }
 
@@ -162,6 +171,7 @@ export class GameComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.initializeChipStates();
     if (!this.storage.read('type', value => this.restore(value) ? true : null)) this.startGame();
+    this.resultOpen.set(this.isGameOver());
   }
 
   private save(): void {
@@ -231,6 +241,7 @@ export class GameComponent implements OnInit, OnDestroy {
     this.history = Array(this.maxTurns()).fill(null); // Reset history based on max turns
     this.currentTurn.set(1);
     this.isGameOver.set(false);
+    this.resultOpen.set(false);
     this.gameResult.set(null);
     this.selectedType1.set(null);
     this.selectedType2.set(null);
@@ -249,6 +260,7 @@ export class GameComponent implements OnInit, OnDestroy {
     if (this.isGameOver()) return;
     this.gameResult.set('surrender');
     this.isGameOver.set(true);
+    this.resultOpen.set(true);
     this.currentTurn.set(this.answeredTurns());
     this.selectedType1.set(null);
     this.selectedType2.set(null);
@@ -321,6 +333,7 @@ export class GameComponent implements OnInit, OnDestroy {
   }
 
   toggleChipState(type: PokemonType) {
+    if (this.isGameOver()) return;
     const current = this.chipStates[type];
     const sequence: Record<string, 'none' | 'cross' | 'circle' | 'double-circle'> = {
       'none': 'circle',
@@ -440,6 +453,7 @@ export class GameComponent implements OnInit, OnDestroy {
     }
 
     // Clear selections immediately after submission
+    if (this.isGameOver()) this.resultOpen.set(true);
     this.selectedType1.set(null);
     this.selectedType2.set(null);
     this.stagingOutcome.set(null);

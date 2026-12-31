@@ -8,6 +8,7 @@ import { NewProblemComponent } from '../../core/components/new-problem/new-probl
 import { AudioService } from '../../core/services/audio.service';
 import { ModalComponent } from '../../core/components/modal/modal.component';
 import { ResultModalComponent } from '../../core/components/result-modal/result-modal.component';
+import { ResultControlsComponent, ResultStatusComponent } from '../../core/components/result-controls/result-controls.component';
 import { FeedbackCellComponent } from '../../core/components/feedback-cell/feedback-cell.component';
 import { EffectivenessRowComponent } from '../../core/components/effectiveness-row/effectiveness-row.component';
 import { SearchComboboxComponent } from '../../core/components/search-combobox/search-combobox.component';
@@ -65,7 +66,7 @@ const labels: Record<PokemonType, string> = {
 
 @Component({
 	selector: 'pb-pokemon-guess', standalone: true,
-	imports: [ButtonComponent, CardComponent, ChipComponent, GameHeaderComponent, DifficultySettingsComponent, NewProblemComponent, ModalComponent, ResultModalComponent, FeedbackCellComponent, EffectivenessRowComponent, SearchComboboxComponent, ToastComponent, GameCreditsComponent, CalloutComponent, TypeChartComponent],
+	imports: [ResultControlsComponent, ResultStatusComponent, ButtonComponent, CardComponent, ChipComponent, GameHeaderComponent, DifficultySettingsComponent, NewProblemComponent, ModalComponent, ResultModalComponent, FeedbackCellComponent, EffectivenessRowComponent, SearchComboboxComponent, ToastComponent, GameCreditsComponent, CalloutComponent, TypeChartComponent],
 	templateUrl: './pokemon-guess.component.html', styleUrl: './pokemon-guess.component.scss'
 })
 export class PokemonGuessComponent implements OnDestroy {
@@ -88,6 +89,12 @@ export class PokemonGuessComponent implements OnDestroy {
 	});
 	readonly limit = signal<typeof GAME_LIMITS[number]>(GAME_LIMITS[0]);
 	readonly state = signal(this.initialState());
+	readonly resultOpen = signal(this.state().status !== 'playing');
+	closeResult(): void {
+		this.resultOpen.set(false);
+		this.audio.stopWinSound();
+		setTimeout(() => document.querySelector<HTMLButtonElement>('pb-result-controls button')?.focus());
+	}
 	readonly query = signal('');
 	readonly composing = signal(false);
 	readonly settingsOpen = signal(false);
@@ -210,6 +217,7 @@ export class PokemonGuessComponent implements OnDestroy {
 		this.legacyRules.set(false);
 		const pool = excludeCurrent ? this.newGamePool.filter(item => item.id !== this.state().answer.id) : this.newGamePool;
 		this.state.set(startGame(choosePokemon(pool), this.limit(), Date.now()));
+		this.resultOpen.set(false);
 		this.save(this.state());
 		this.updateQuery('');
 		this.announcement.set('新しい問題を始めました');
@@ -218,6 +226,7 @@ export class PokemonGuessComponent implements OnDestroy {
 	surrender(): void {
 		if (this.state().status !== 'playing') return;
 		this.state.update(state => surrenderGame(state, Date.now()));
+		this.resultOpen.set(true);
 		this.save(this.state());
 		this.updateQuery('');
 		this.announcement.set('');
@@ -255,6 +264,7 @@ export class PokemonGuessComponent implements OnDestroy {
 			this.revealLatestAnswer();
 			this.focus('search');
 		} else {
+			this.resultOpen.set(true);
 			if (state.status === 'won') this.audio.playWinSound();
 			this.announcement.set('');
 		}

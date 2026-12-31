@@ -7,6 +7,18 @@ import { AudioService } from '../../core/services/audio.service';
 
 describe('PokemonGuessComponent', () => {
 	beforeEach(() => { localStorage.removeItem('pokemon-bartle:pokemon'); TestBed.configureTestingModule({ imports: [PokemonGuessComponent], providers: [provideRouter([])] }); });
+	it('retains the finished answer when closing and reopening the result', () => {
+		const fixture = TestBed.createComponent(PokemonGuessComponent);
+		const game = fixture.componentInstance;
+		game.surrender(); fixture.detectChanges();
+		const answer = game.state().answer.id;
+		game.closeResult(); fixture.detectChanges();
+		expect(game.state().status).toBe('surrendered');
+		expect(game.state().answer.id).toBe(answer);
+		fixture.nativeElement.querySelector('pb-result-controls button').click(); fixture.detectChanges();
+		expect(game.resultOpen()).toBeTrue();
+		fixture.destroy();
+	});
 	it('restores exact form, history, difficulty and finished result without replaying sound', () => {
 		const first = TestBed.createComponent(PokemonGuessComponent);
 		const game = first.componentInstance;
