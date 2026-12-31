@@ -37,7 +37,7 @@ import { GAME_BRAND, GAME_NAMES } from '../../game-brand';
 			</nav>
 			<div actions class="actions">
 				@if (reference) {
-					<pb-icon-button icon="reference" label="Reference" tooltip="履歴・相性表" size="m" (action)="openReference.emit()"></pb-icon-button>
+					<pb-icon-button icon="reference" [label]="referenceLabel" [tooltip]="referenceTooltip" size="m" (action)="openReference.emit()"></pb-icon-button>
 				}
 				@if (!home) {
 					<pb-icon-button icon="help-circle" label="Help" tooltip="How to Play" size="m" (action)="openHelp.emit()"></pb-icon-button>
@@ -56,6 +56,8 @@ export class GameHeaderComponent {
 	readonly gameNames = GAME_NAMES;
 	readonly audio = inject(AudioService);
 	@Input() reference = false;
+	@Input() referenceLabel = 'Reference';
+	@Input() referenceTooltip = '履歴・相性表';
 	@Input() home = false;
 	@Output() openHelp = new EventEmitter<void>();
 	@Output() openSettings = new EventEmitter<void>();

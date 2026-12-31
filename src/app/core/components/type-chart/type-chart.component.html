@@ -1,0 +1,67 @@
+<div class="type-chart-embedded">
+	<div class="chart-toolbar">
+		<span class="chart-legend"><pb-icon name="battle-effective" size="sm" aria-hidden="true"></pb-icon> 2倍 <pb-icon name="battle-resisted" size="sm" aria-hidden="true"></pb-icon> 半減 <pb-icon name="battle-immune" size="sm" aria-hidden="true"></pb-icon> 0倍</span>
+		<span class="chart-zoom-hint" aria-hidden="true"><span class="touch-zoom-hint"><pb-icon name="gesture-spread" size="lg" aria-hidden="true"></pb-icon></span><span class="mouse-zoom-hint">Ctrl＋ホイール</span></span>
+		<span [id]="instructionsId" class="chart-instructions">ピンチ、ダブルタップまたはダブルクリック、Ctrl＋ホイールで拡大・縮小。キーボードは＋、－、0で操作できます。</span>
+	</div>
+	<!-- Top Header Label -->
+	<div class="type-chart-header-label">防御する側のポケモンのタイプ</div>
+
+	<div class="type-chart-wrapper">
+		<!-- Left Side Label (Vertical) -->
+		<div class="type-chart-side-label">攻撃する側のわざのタイプ</div>
+
+		<div class="chart-scroll" [pbChartZoom]="open" tabindex="0" role="region" aria-label="タイプ相性表" [attr.aria-describedby]="instructionsId">
+		<table class="type-chart-table-embedded" aria-label="攻撃側と防御側のタイプ相性">
+			<thead>
+				<tr>
+					<th class="type-chart-corner-embedded"></th>
+					@for (defenseType of types; track defenseType) {
+					<th scope="col" class="type-chart-header-embedded" [attr.data-col]="defenseType" [attr.aria-label]="typeLabels[defenseType]"
+						[class.highlighted]="highlightedCol() === defenseType"
+						(pointerenter)="$event.pointerType !== 'touch' ? highlightedCol.set(defenseType) : null"
+						(pointerleave)="$event.pointerType !== 'touch' ? highlightedCol.set(null) : null"
+						(click)="highlightedCol() === defenseType ? highlightedCol.set(null) : highlightedCol.set(defenseType)">
+						<pb-label-chip [type]="defenseType" [label]="typeShortLabels[defenseType]"
+							size="xs"></pb-label-chip>
+					</th>
+					}
+				</tr>
+			</thead>
+			<tbody>
+				@for (attackType of types; track attackType) {
+				<tr [attr.data-type]="attackType" [class.highlighted]="highlightedRow() === attackType">
+					<th scope="row" class="type-chart-row-header-embedded" [attr.aria-label]="typeLabels[attackType]"
+						[class.highlighted]="highlightedRow() === attackType"
+						(pointerenter)="$event.pointerType !== 'touch' ? highlightedRow.set(attackType) : null"
+						(pointerleave)="$event.pointerType !== 'touch' ? highlightedRow.set(null) : null"
+						(click)="highlightedRow() === attackType ? highlightedRow.set(null) : highlightedRow.set(attackType)">
+						<pb-label-chip [type]="attackType" [label]="typeShortLabels[attackType]"
+							size="xs"></pb-label-chip>
+					</th>
+					@for (defenseType of types; track defenseType) {
+					<td class="type-chart-cell-embedded"
+						[attr.data-effectiveness]="getTypeEffectiveness(attackType, defenseType)"
+						[attr.data-col]="defenseType"
+						[attr.title]="typeLabels[attackType] + ' → ' + typeLabels[defenseType] + '：×' + getTypeEffectiveness(attackType, defenseType)"
+						[attr.aria-label]="'×' + getTypeEffectiveness(attackType, defenseType)"
+						[class.highlighted]="highlightedRow() === attackType || highlightedCol() === defenseType"
+						[class.active-cell]="highlightedRow() === attackType && highlightedCol() === defenseType"
+						(pointerenter)="$event.pointerType !== 'touch' ? onCellEnter(attackType, defenseType) : null" (pointerleave)="$event.pointerType !== 'touch' ? onCellLeave() : null"
+						(click)="onCellTap(attackType, defenseType)">
+						@if (getTypeEffectiveness(attackType, defenseType) === 0) {
+						<span class="effectiveness-symbol zero"><pb-icon name="battle-immune" size="lg" aria-hidden="true"></pb-icon></span>
+						} @else if (getTypeEffectiveness(attackType, defenseType) >= 2) {
+						<span class="effectiveness-symbol effective"><pb-icon name="battle-effective" size="lg" aria-hidden="true"></pb-icon></span>
+						} @else if (getTypeEffectiveness(attackType, defenseType) < 1) { <span
+							class="effectiveness-symbol not-effective"><pb-icon name="battle-resisted" size="lg" aria-hidden="true"></pb-icon></span>
+							}
+					</td>
+					}
+				</tr>
+				}
+			</tbody>
+		</table>
+		</div>
+	</div>
+</div>

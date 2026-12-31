@@ -209,6 +209,36 @@ describe('PokemonGuessComponent', () => {
 		fixture.destroy();
 	});
 
+	it('opens the shared reference chart at either difficulty without changing the current answer', () => {
+		const fixture = TestBed.createComponent(PokemonGuessComponent);
+		const component = fixture.componentInstance;
+		const target = component.pool.find(item => item.name === 'クスネ')!;
+		const guess = component.pool.find(item => item.name === 'ポチエナ')!;
+		for (const limit of [6, 10] as const) {
+			component.limit.set(limit);
+			const state = submitGuess(startGame(target, limit, 1), guess, 2);
+			component.state.set(state);
+			component.updateQuery('ピカチュウ');
+			fixture.detectChanges();
+			const headerButton = fixture.nativeElement.querySelector('pb-icon-button[aria-label="相性表"]') as HTMLElement;
+			headerButton.click();
+			fixture.detectChanges();
+			expect(component.referenceOpen()).toBeTrue();
+			const chart = fixture.nativeElement.querySelector('pb-type-chart') as HTMLElement;
+			expect(chart.querySelectorAll('tbody td').length).toBe(324);
+			const viewport = chart.querySelector('.chart-scroll') as HTMLElement;
+			viewport.dispatchEvent(new KeyboardEvent('keydown', { key: '+' }));
+			fixture.detectChanges();
+			expect(viewport.classList.contains('zoomed')).toBeTrue();
+			component.referenceOpen.set(false);
+			fixture.detectChanges();
+			expect(viewport.classList.contains('zoomed')).toBeFalse();
+			expect(component.state()).toBe(state);
+			expect(component.query()).toBe('ピカチュウ');
+		}
+		fixture.destroy();
+	});
+
 	it('illustrates three answers against one real Flygon target', () => {
 		const fixture = TestBed.createComponent(PokemonGuessComponent);
 		const component = fixture.componentInstance;
