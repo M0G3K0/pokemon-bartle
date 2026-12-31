@@ -126,6 +126,9 @@ describe('GameComponent', () => {
     const restored = TestBed.createComponent(GameComponent);
     restored.detectChanges();
     expect(restored.componentInstance.gameResult()).toBe('surrender');
+		expect(restored.componentInstance.resultOpen()).toBeFalse();
+		restored.nativeElement.querySelector('pb-result-controls button').click(); restored.detectChanges();
+		expect(restored.componentInstance.resultOpen()).toBeTrue();
     expect(restored.componentInstance.target).toEqual(['fire']);
     expect(restored.componentInstance.answeredTurns()).toBe(1);
     expect(restored.componentInstance.chipStates['grass']).toBe('circle');
