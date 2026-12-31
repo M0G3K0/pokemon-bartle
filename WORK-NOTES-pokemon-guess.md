@@ -167,3 +167,7 @@
 - 両ゲームで結果を閉じ、履歴を残して再表示・次の問題を選べる。TypeGuess の終了後メモは変更不可。結果画面を閉じる際に勝利音を停止し、結果を見るボタンへフォーカスを戻す。
 - 独立 Chrome で 320/390/768/1280 幅、両ゲームの降参後の閉じる・再表示・再読込・次問と、保存済み勝敗の共有・閉じる・再表示・次問を検証。音声要求は遮断し再生を模擬。実端末の操作・画面読み上げは未確認。
 - 検証スクリプトは `C:/Users/hikari/Documents/project_MGK/check-finished-games.cjs` と `check-finished-outcomes.cjs`。最初の stylelint は複数宣言の1行記法で失敗し、改行後に成功。
+# 終了後画面の余白とメモ
+
+- PokéGuess の結果操作を入力領域の両列に広げ、共通ボタンを既存の40px操作高に統一。TypeGuess の終了後メモは操作ボタンではなく読み取り専用チップで表示。
+- 320px の独立 Chrome で両ゲームの背景クリック→フォーカス復帰→結果再表示を確認。ボタン高は両ゲームとも40px、PokéGuess の左右余白は12px。TypeGuess のメモ色・幅・記号を操作前後で比較し一致。音声要求は遮断・再生は模擬。検証スクリプトは `C:/Users/hikari/Documents/project_MGK/check-finished-backdrop.cjs`。

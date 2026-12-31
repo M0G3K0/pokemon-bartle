@@ -118,6 +118,8 @@ h2, h3 {
 	min-height: var(--pb-control-height);
 }
 
+.answer > pb-result-controls { grid-column: 1 / -1; }
+
 .quiz-hints { flex: none; }
 
 .history {

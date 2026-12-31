@@ -216,9 +216,12 @@
 					<div class="memo-grid">
 						@for (t of types; track t) {
 						<div class="memo-item">
+							@if (isGameOver()) {
+							<pb-label-chip [type]="t" [iconOnly]="true" [label]="getMemoLabel(t)" size="touch" class="memo-chip"></pb-label-chip>
+							} @else {
 							<button pb-action-chip [type]="t" [iconOnly]="true" [label]="getMemoLabel(t)" size="touch" data-track-name="toggle-type-memo"
-								class="memo-chip" [disabled]="isGameOver()" (action)="toggleChipState(t)">
-							</button>
+								class="memo-chip" (action)="toggleChipState(t)"></button>
+							}
 
 							@if (chipStates[t] !== 'none') {
 								<div class="memo-overlay" aria-hidden="true">

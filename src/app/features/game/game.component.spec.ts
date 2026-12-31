@@ -51,6 +51,8 @@ describe('GameComponent', () => {
     expect(component.chipStates['fire']).toBe('circle');
     component.toggleChipState('fire');
     expect(component.chipStates['fire']).toBe('circle');
+    expect(fixture.nativeElement.querySelectorAll('button.memo-chip').length).toBe(0);
+    expect(fixture.nativeElement.querySelectorAll('pb-label-chip.memo-chip').length).toBe(18);
     fixture.nativeElement.querySelector('pb-result-controls button').click(); fixture.detectChanges();
     expect(component.resultOpen()).toBeTrue();
     expect(component.target).toEqual(target);
