@@ -68,9 +68,42 @@ export interface GameState {
 	answer: Pokemon;
 	limit: GameLimit;
 	guesses: Pokemon[];
-	status: 'playing' | 'won' | 'lost';
+	status: 'playing' | 'won' | 'lost' | 'surrendered';
 	startedAt: number;
 	finishedAt: number | null;
+}
+
+// Keep the source catalogue intact; only the game candidate policy changes.
+// Each listed species uses its ordinary representative ID and unqualified name.
+const CASTFORM = 351;
+const ARCEUS = 493;
+const AEGISLASH = 681;
+const ZYGARDE = 718;
+const WISHIWASHI = 746;
+const SILVALLY = 773;
+const PALAFIN = 964;
+const REPRESENTATIVE_BY_SPECIES = new Map([
+	[CASTFORM, 'castform'],
+	[ARCEUS, 'arceus-normal'],
+	[AEGISLASH, 'aegislash-shield'],
+	[ZYGARDE, 'zygarde-50'],
+	[WISHIWASHI, 'wishiwashi-solo'],
+	[SILVALLY, 'silvally-normal'],
+	[PALAFIN, 'palafin-zero']
+]);
+const EXCLUDED_SLUGS = new Set(['pikachu-starter', 'eevee-starter']);
+
+export function playablePokemon(catalogue: readonly Pokemon[]): Pokemon[] {
+	return catalogue.flatMap(pokemon => {
+		if (EXCLUDED_SLUGS.has(pokemon.slug)) return [];
+		const representative = REPRESENTATIVE_BY_SPECIES.get(pokemon.speciesId);
+		if (representative === undefined) return [pokemon];
+		return pokemon.slug === representative ? [{ ...pokemon, name: pokemon.baseName }] : [];
+	});
+}
+
+export function surrenderGame(state: GameState, now: number): GameState {
+	return state.status === 'playing' ? { ...state, status: 'surrendered', finishedAt: now } : state;
 }
 
 export function choosePokemon(pool: readonly Pokemon[], random: () => number = Math.random): Pokemon {

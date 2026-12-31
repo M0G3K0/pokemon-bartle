@@ -79,6 +79,63 @@ describe('PokemonGuessComponent', () => {
 		expect(component.state().guesses.length).toBe(0);
 		fixture.destroy();
 	});
+	it('keeps all source rows, but uses only the ordinary representatives and excludes the two partner forms for new rounds', () => {
+		const fixture = TestBed.createComponent(PokemonGuessComponent);
+		const component = fixture.componentInstance;
+		expect(component.pool.length).toBe(1186);
+		expect(component.newGamePool.length).toBe(1142);
+		for (const name of ['ヨワシ', 'イルカマン', 'ギルガルド', 'ジガルデ', 'アルセウス', 'シルヴァディ', 'ポワルン']) {
+			const forms = component.newGamePool.filter(item => item.baseName === name);
+			expect(forms.length).toBe(1);
+			expect(forms[0].name).toBe(name);
+			component.updateQuery(name);
+			expect(component.selection()).toBe(forms[0].id);
+		}
+		expect(component.newGamePool.some(item => item.slug.endsWith('-starter'))).toBeFalse();
+		component.updateQuery('オドリドリ');
+		expect(component.formOptions().length).toBe(4);
+		fixture.destroy();
+	});
+	it('restores a pre-policy round, all its forms and prior guesses, and uses the current policy only on the next round', () => {
+		localStorage.setItem('pokemon-bartle:pokemon', JSON.stringify({ version: 1, data: {
+			answerId: 10046, guesses: [10317], limit: 6, status: 'playing', startedAt: 1, finishedAt: null
+		} }));
+		const fixture = TestBed.createComponent(PokemonGuessComponent);
+		const component = fixture.componentInstance;
+		expect(component.state().answer.slug).toBe('arceus-fire');
+		expect(component.state().guesses[0].slug).toBe('pikachu-starter');
+		component.updateQuery('アルセウス');
+		expect(component.formOptions().length).toBe(18);
+		component.chooseAnswer(10046);
+		expect(component.state().status).toBe('won');
+		fixture.destroy();
+		const restored = TestBed.createComponent(PokemonGuessComponent);
+		expect(restored.componentInstance.state().status).toBe('won');
+		expect(restored.componentInstance.state().answer.slug).toBe('arceus-fire');
+		restored.componentInstance.next(true);
+		restored.componentInstance.updateQuery('アルセウス');
+		expect(restored.componentInstance.answerOptions().map(option => option.name)).toEqual(['アルセウス']);
+		restored.destroy();
+	});
+	it('surrenders without consuming a guess and restores the result and target', () => {
+		const fixture = TestBed.createComponent(PokemonGuessComponent);
+		const component = fixture.componentInstance;
+		const answer = component.newGamePool.find(item => item.name === 'クスネ')!;
+		component.state.set(startGame(answer, 6, 1));
+		component.updateQuery('ポチエナ'); component.submit();
+		component.surrender();
+		fixture.detectChanges();
+		expect(component.state().status).toBe('surrendered');
+		expect(component.state().guesses.length).toBe(1);
+		expect(component.getShareText()).toContain('Give up... 1/6　クスネ');
+		expect(fixture.nativeElement.querySelector('.pokemon-result strong').textContent).toBe('クスネ');
+		fixture.destroy();
+		const restored = TestBed.createComponent(PokemonGuessComponent);
+		expect(restored.componentInstance.state().status).toBe('surrendered');
+		expect(restored.componentInstance.state().answer.id).toBe(answer.id);
+		expect(restored.componentInstance.state().guesses.length).toBe(1);
+		restored.destroy();
+	});
 	it('preserves the current round when settings are cancelled and resets only on apply', () => {
 		const fixture = TestBed.createComponent(PokemonGuessComponent);
 		const component = fixture.componentInstance;

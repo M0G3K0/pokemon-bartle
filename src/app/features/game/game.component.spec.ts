@@ -86,4 +86,22 @@ describe('GameComponent', () => {
     result.querySelector('.result-btn').click();
     expect(component.isGameOver()).toBeFalse();
   });
+  it('surrenders, reveals the current answer, and restores it with the exact number of turns', () => {
+    component.target = ['fire'];
+    component.selectType('water'); component.submitAction();
+    component.toggleChipState('grass');
+    component.surrender();
+    fixture.detectChanges();
+    expect(component.gameResult()).toBe('surrender');
+    expect(component.answeredTurns()).toBe(1);
+    expect(fixture.nativeElement.querySelector('pb-result-modal .result-chips').textContent).toContain('ほのお');
+    fixture.destroy();
+    const restored = TestBed.createComponent(GameComponent);
+    restored.detectChanges();
+    expect(restored.componentInstance.gameResult()).toBe('surrender');
+    expect(restored.componentInstance.target).toEqual(['fire']);
+    expect(restored.componentInstance.answeredTurns()).toBe(1);
+    expect(restored.componentInstance.chipStates['grass']).toBe('circle');
+    restored.destroy();
+  });
 });

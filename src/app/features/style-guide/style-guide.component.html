@@ -380,7 +380,7 @@
 		<pb-game-header (openSettings)="demoDifficultyOpen = true"></pb-game-header>
 		<pb-difficulty-settings [isOpen]="demoDifficultyOpen" [options]="demoDifficulties" [selectedId]="demoDifficulty" [currentId]="demoDifficulty"
 			(optionSelected)="demoDifficulty = $event" (cancelled)="demoDifficultyOpen = false" (applied)="demoDifficultyOpen = false"></pb-difficulty-settings>
-		<pb-new-problem [hasProgress]="true"></pb-new-problem>
+		<pb-new-problem></pb-new-problem>
 		<pb-card padding="md">
 			<pb-label-chip type="fire" label="ほのお" size="touch"></pb-label-chip>
 			<pb-label-chip type="water" label="みず" [iconOnly]="true" size="touch"></pb-label-chip>
