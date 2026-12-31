@@ -13,6 +13,7 @@ import { IconComponent } from '../icon/icon.component';
 export class ResultModalComponent {
 	@Input() isOpen = false;
 	@Input() won = false;
+	@Input() surrendered = false;
 	@Input() shareEnabled = false;
 	@Output() playAgain = new EventEmitter<void>();
 	@Output() share = new EventEmitter<void>();

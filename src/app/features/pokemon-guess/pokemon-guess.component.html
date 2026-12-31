@@ -1,7 +1,7 @@
 <pb-game-header [reference]="true" referenceLabel="相性表" referenceTooltip="相性表" (openReference)="referenceOpen.set(true)" (openHelp)="helpOpen.set(true)" (openSettings)="openSettings()"></pb-game-header>
 <div class="guess-game">
 	<div class="pb-game-board-intro">
-	<pb-new-problem [hasProgress]="state().guesses.length > 0" (resetRequested)="next(true)"></pb-new-problem>
+	<pb-new-problem [disabled]="state().status !== 'playing'" (surrenderRequested)="surrender()"></pb-new-problem>
 	<pb-card background="gray" padding="none" class="quiz-hints">
 		<h2 class="visually-hidden">タイプ相性</h2>
 		@for (multiplier of multipliers; track multiplier; let first = $first) {
@@ -54,7 +54,7 @@
 		</section>
 	}
 </div>
-<pb-result-modal [isOpen]="state().status !== 'playing'" [won]="state().status === 'won'" [shareEnabled]="true" (playAgain)="next()" (share)="shareResult()">
+<pb-result-modal [isOpen]="state().status !== 'playing'" [won]="state().status === 'won'" [surrendered]="state().status === 'surrendered'" [shareEnabled]="true" (playAgain)="next(true)" (share)="shareResult()">
 	<div result-target class="pokemon-result">
 		@if (state().status !== 'playing' && !missingSprites().has(state().answer.id)) {
 			<img [src]="'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/' + state().answer.pokemonId + '.png'"

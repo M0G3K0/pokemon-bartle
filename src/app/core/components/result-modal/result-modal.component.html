@@ -1,16 +1,17 @@
-<pb-modal [isOpen]="isOpen" [title]="won ? 'YOU WIN!' : 'GAME OVER'" [showHeader]="false" [dismissible]="false">
+<pb-modal [isOpen]="isOpen" [title]="won ? 'YOU WIN!' : 'GAME OVER'" [showHeader]="false" [showFooter]="true" [dismissible]="false">
 	<div class="result-content">
 		<header class="result-header" [class.win]="won" [class.lose]="!won">
 			<div class="result-emoji" aria-hidden="true">{{ won ? '🎉' : '💀' }}</div>
 			<h2 class="result-title" [class.win]="won" [class.lose]="!won">{{ won ? 'YOU WIN!' : 'GAME OVER' }}</h2>
-			<p class="result-subtitle">{{ won ? 'Target Captured!' : 'Target Escaped...' }}</p>
+			<p class="result-subtitle">{{ won ? 'Target Captured!' : surrendered ? 'You gave up...' : 'Target Escaped...' }}</p>
 		</header>
 		<div class="result-details">
 			<p class="result-label">TARGET WAS</p>
 			<div class="result-target"><ng-content select="[result-target]"></ng-content></div>
 			<ng-content select="[result-stats]"></ng-content>
 		</div>
-		<div class="result-actions">
+	</div>
+		<div footer class="result-actions">
 			<button pb-button color="primary" pattern="filled" class="result-btn" type="button" data-track-name="play-again" (click)="playAgain.emit()">PLAY AGAIN</button>
 			@if (shareEnabled) {
 				<button pb-button color="secondary" pattern="outline" class="result-btn" type="button" data-track-name="share-result" (click)="share.emit()">
@@ -18,6 +19,5 @@
 				</button>
 			}
 		</div>
-	</div>
 	<div overlay><ng-content select="[result-overlay]"></ng-content></div>
 </pb-modal>

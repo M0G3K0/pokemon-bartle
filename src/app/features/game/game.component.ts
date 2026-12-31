@@ -95,7 +95,8 @@ export class GameComponent implements OnInit, OnDestroy {
   currentTurn = signal(1);
   maxTurns = computed(() => this.difficulty() === 'garchomp' ? MASTER_TURNS : NORMAL_TURNS);
   isGameOver = signal(false);
-  gameResult = signal<'win' | 'lose' | null>(null);
+  gameResult = signal<'win' | 'lose' | 'surrender' | null>(null);
+  answeredTurns(): number { return this.history.filter(Boolean).length; }
 
   // Secret Target
   target: PokemonType[] = [];
@@ -179,7 +180,7 @@ export class GameComponent implements OnInit, OnDestroy {
     if (!Array.isArray(history) || history.length > maximum || !memo || typeof memo !== 'object') return false;
     const memoStates = memo as Record<string, unknown>;
     if (!this.types.every(type => ['none', 'cross', 'circle', 'double-circle'].includes(memoStates[type] as string))) return false;
-    let result: 'win' | 'lose' | null = null;
+    let result: 'win' | 'lose' | 'surrender' | null = null;
     const restored: NonNullable<(typeof this.history)[number]>[] = [];
     for (const entry of history) {
       if (!entry || typeof entry !== 'object' || result) return false;
@@ -200,6 +201,7 @@ export class GameComponent implements OnInit, OnDestroy {
       }
     }
     if (!result && restored.length === maximum) result = 'lose';
+    if (!result && data['result'] === 'surrender') result = 'surrender';
     if (data['result'] !== result) return false;
     this.difficulty.set(difficulty);
     this.target = target;
@@ -240,6 +242,18 @@ export class GameComponent implements OnInit, OnDestroy {
     };
     this.initializeChipStates();
 
+    this.save();
+  }
+
+  surrender(): void {
+    if (this.isGameOver()) return;
+    this.gameResult.set('surrender');
+    this.isGameOver.set(true);
+    this.currentTurn.set(this.answeredTurns());
+    this.selectedType1.set(null);
+    this.selectedType2.set(null);
+    this.stagingOutcome.set(null);
+    this.stagingMultiplier.set(null);
     this.save();
   }
 
@@ -485,6 +499,8 @@ export class GameComponent implements OnInit, OnDestroy {
     let statusLine = '';
     if (result === 'win') {
       statusLine = `Win! ${turnCount}/${this.maxTurns()}`;
+    } else if (result === 'surrender') {
+      statusLine = `Give up... ${turnCount}/${this.maxTurns()}`;
     } else {
       statusLine = `Lose... X/${this.maxTurns()}`;
     }

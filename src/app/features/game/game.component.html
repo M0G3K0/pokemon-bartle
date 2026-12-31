@@ -7,7 +7,7 @@
 	<!-- Main Content -->
 	<div class="game-content">
 		<div class="pb-game-board-intro">
-		<pb-new-problem [hasProgress]="currentTurn() > 1 || isGameOver() || hasMemo()" (resetRequested)="startGame(true)"></pb-new-problem>
+		<pb-new-problem [disabled]="isGameOver()" (surrenderRequested)="surrender()"></pb-new-problem>
 		<!-- 2. History Area -->
 		<div class="history-area">
 			<!-- Grid Flow Column for Vertical First Filling -->
@@ -379,13 +379,16 @@
 	(optionSelected)="selectDifficulty($event)" (cancelled)="cancelSettings()" (applied)="applySettings()"></pb-difficulty-settings>
 
 <!-- Result Modal -->
-<pb-result-modal [isOpen]="isGameOver()" [won]="gameResult() === 'win'" [shareEnabled]="true"
-	(playAgain)="startGame()" (share)="shareResult()">
+<pb-result-modal [isOpen]="isGameOver()" [won]="gameResult() === 'win'" [surrendered]="gameResult() === 'surrender'" [shareEnabled]="true"
+	(playAgain)="startGame(true)" (share)="shareResult()">
 	<div result-target class="result-chips">
 		@for (t of target; track t) {
 			<pb-label-chip [type]="t" [label]="typeLabels[t]" size="m"></pb-label-chip>
 		}
 	</div>
+	@if (gameResult() === 'surrender') {
+		<p result-stats>{{ answeredTurns() }} / {{ maxTurns() }} TURNS</p>
+	}
 	@if (toastMessage()) {
 		<pb-toast result-overlay [type]="toastType()" [message]="toastMessage()!" [duration]="3000" [dismissible]="false"
 			(dismiss)="toastMessage.set(null)"></pb-toast>

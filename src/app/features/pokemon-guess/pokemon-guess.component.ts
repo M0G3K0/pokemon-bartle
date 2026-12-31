@@ -20,7 +20,7 @@ import { CalloutComponent } from '../../core/components/callout/callout.componen
 import { TypeChartComponent } from '../../core/components/type-chart/type-chart.component';
 import { GAME_BRAND, GAME_NAMES, GAME_ROUTES, GAME_SHARE_ORIGIN } from '../../core/game-brand';
 import data from './pokemon-candidate.json';
-import { Colour, GAME_LIMITS, GameState, Pokemon, choosePokemon, effectivenessHints, judgeGuess, startGame, submitGuess } from './pokemon-guess';
+import { Colour, GAME_LIMITS, GameState, Pokemon, choosePokemon, effectivenessHints, judgeGuess, playablePokemon, startGame, submitGuess, surrenderGame } from './pokemon-guess';
 
 const QUADRUPLE = 4;
 const DOUBLE = 2;
@@ -76,6 +76,9 @@ export class PokemonGuessComponent implements OnDestroy {
 	readonly toastMessage = signal<string | null>(null);
 	readonly toastType = signal<'success' | 'error'>('success');
 	readonly pool = data as Pokemon[];
+	readonly newGamePool = playablePokemon(this.pool);
+	private readonly legacyRules = signal(false);
+	private readonly candidates = computed(() => this.legacyRules() ? this.pool : this.newGamePool);
 	readonly helpAnswer = this.pool.find(item => item.slug === 'flygon');
 	readonly helpGroups = this.helpAnswer ? effectivenessHints(this.helpAnswer, this.engine) : null;
 	readonly helpExamples = ['garchomp', 'trapinch', 'noivern'].flatMap(slug => {
@@ -109,12 +112,12 @@ export class PokemonGuessComponent implements OnDestroy {
 		const query = normalizeName(this.query());
 		if (!query) return [];
 		const used = new Set(this.state().guesses.map(item => item.id));
-		return this.pool.filter(item => !used.has(item.id) && pokemonNames(item).includes(query));
+		return this.candidates().filter(item => !used.has(item.id) && pokemonNames(item).includes(query));
 	});
 	readonly exactSpeciesForms = computed(() => {
 		const query = normalizeName(this.query());
 		if (!query) return [];
-		const forms = this.pool.filter(item => normalizeName(item.baseName) === query);
+		const forms = this.candidates().filter(item => normalizeName(item.baseName) === query);
 		return forms.length > 1 ? forms : [];
 	});
 	readonly formOptions = computed(() => {
@@ -148,7 +151,7 @@ export class PokemonGuessComponent implements OnDestroy {
 	readonly displayName = displayPokemonName;
 	private initialState(): GameState {
 		const restored = this.storage.read('pokemon', value => this.restore(value));
-		const state = restored ?? startGame(choosePokemon(this.pool), this.limit(), Date.now());
+		const state = restored ?? startGame(choosePokemon(this.newGamePool), this.limit(), Date.now());
 		this.limit.set(state.limit);
 		this.save(state);
 		return state;
@@ -157,19 +160,28 @@ export class PokemonGuessComponent implements OnDestroy {
 		if (!value || typeof value !== 'object') return null;
 		const data = value as Record<string, unknown>;
 		if ((data['limit'] !== GAME_LIMITS[0] && data['limit'] !== GAME_LIMITS[1]) || !Array.isArray(data['guesses']) || typeof data['startedAt'] !== 'number' || !Number.isFinite(data['startedAt']) || data['startedAt'] < 0 || (data['finishedAt'] !== null && (typeof data['finishedAt'] !== 'number' || !Number.isFinite(data['finishedAt']) || data['finishedAt'] < data['startedAt']))) return null;
-		const answer = this.pool.find(item => item.id === data['answerId']);
+		// All pre-policy rounds retain their original catalogue until the next game.
+		// This avoids both invalidating saved answers and revealing a removed answer
+		// by admitting only that one excluded form back into the suggestions.
+		const legacy = data['candidatePolicy'] !== 'standard-form-v1';
+		const candidates = legacy ? this.pool : this.newGamePool;
+		const answer = candidates.find(item => item.id === data['answerId']);
 		if (!answer) return null;
 		let state = startGame(answer, data['limit'], data['startedAt'] as number);
 		for (const id of data['guesses']) {
-			const guess = this.pool.find(item => item.id === id);
+			const guess = candidates.find(item => item.id === id);
 			if (!guess || state.status !== 'playing' || state.guesses.some(item => item.id === id)) return null;
 			state = submitGuess(state, guess, data['finishedAt'] as number ?? state.startedAt);
 		}
+		if (data['status'] === 'surrendered' && state.status === 'playing' && typeof data['finishedAt'] === 'number') {
+			state = surrenderGame(state, data['finishedAt']);
+		}
 		if (state.status !== data['status'] || (state.status === 'playing') !== (data['finishedAt'] === null)) return null;
+		this.legacyRules.set(legacy);
 		return state;
 	}
 	private save(state: GameState): void {
-		this.storage.write('pokemon', { answerId: state.answer.id, guesses: state.guesses.map(item => item.id), limit: state.limit, status: state.status, startedAt: state.startedAt, finishedAt: state.finishedAt });
+		this.storage.write('pokemon', { answerId: state.answer.id, guesses: state.guesses.map(item => item.id), limit: state.limit, status: state.status, startedAt: state.startedAt, finishedAt: state.finishedAt, candidatePolicy: this.legacyRules() ? 'legacy' : 'standard-form-v1' });
 	}
 	markSpriteMissing(id: number): void {
 		this.missingSprites.update(ids => new Set([...ids, id]));
@@ -182,7 +194,7 @@ export class PokemonGuessComponent implements OnDestroy {
 	}
 	chooseAnswer(id: number): void {
 		const option = this.answerOptions().find(item => item.id === id);
-		const pokemon = option && this.pool.find(item => item.id === id);
+		const pokemon = option && this.candidates().find(item => item.id === id);
 		if (pokemon) this.submitPokemon(pokemon);
 	}
 	openSettings(): void { this.pendingLimit.set(this.limit()); this.settingsOpen.set(true); }
@@ -195,16 +207,24 @@ export class PokemonGuessComponent implements OnDestroy {
 	next(excludeCurrent = false): void {
 		this.audio.stopWinSound();
 		this.toastMessage.set(null);
-		const pool = excludeCurrent ? this.pool.filter(item => item.id !== this.state().answer.id) : this.pool;
+		this.legacyRules.set(false);
+		const pool = excludeCurrent ? this.newGamePool.filter(item => item.id !== this.state().answer.id) : this.newGamePool;
 		this.state.set(startGame(choosePokemon(pool), this.limit(), Date.now()));
 		this.save(this.state());
 		this.updateQuery('');
 		this.announcement.set('新しい問題を始めました');
 		this.focus('search');
 	}
+	surrender(): void {
+		if (this.state().status !== 'playing') return;
+		this.state.update(state => surrenderGame(state, Date.now()));
+		this.save(this.state());
+		this.updateQuery('');
+		this.announcement.set('');
+	}
 	getShareText(): string {
 		const state = this.state();
-		const status = state.status === 'won' ? `Win! ${state.guesses.length}/${state.limit}` : `Lose... X/${state.limit}`;
+		const status = state.status === 'won' ? `Win! ${state.guesses.length}/${state.limit}` : state.status === 'surrendered' ? `Give up... ${state.guesses.length}/${state.limit}` : `Lose... X/${state.limit}`;
 		const symbols: Record<Colour, string> = { green: '🟩', yellow: '🟨', gray: '⬜' };
 		const rows = state.guesses.map(guess => {
 			const result = judgeGuess(state.answer, guess);
