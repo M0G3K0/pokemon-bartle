@@ -17,6 +17,7 @@ import { GameStorageService } from '../../core/services/game-storage.service';
 import { ToastComponent } from '../../core/components/toast/toast.component';
 import { GameCreditsComponent } from '../../core/components/game-credits/game-credits.component';
 import { CalloutComponent } from '../../core/components/callout/callout.component';
+import { TypeChartComponent } from '../../core/components/type-chart/type-chart.component';
 import { GAME_BRAND, GAME_NAMES, GAME_ROUTES, GAME_SHARE_ORIGIN } from '../../core/game-brand';
 import data from './pokemon-candidate.json';
 import { Colour, GAME_LIMITS, GameState, Pokemon, choosePokemon, effectivenessHints, judgeGuess, startGame, submitGuess } from './pokemon-guess';
@@ -64,7 +65,7 @@ const labels: Record<PokemonType, string> = {
 
 @Component({
 	selector: 'pb-pokemon-guess', standalone: true,
-	imports: [ButtonComponent, CardComponent, ChipComponent, GameHeaderComponent, DifficultySettingsComponent, NewProblemComponent, ModalComponent, ResultModalComponent, FeedbackCellComponent, EffectivenessRowComponent, SearchComboboxComponent, ToastComponent, GameCreditsComponent, CalloutComponent],
+	imports: [ButtonComponent, CardComponent, ChipComponent, GameHeaderComponent, DifficultySettingsComponent, NewProblemComponent, ModalComponent, ResultModalComponent, FeedbackCellComponent, EffectivenessRowComponent, SearchComboboxComponent, ToastComponent, GameCreditsComponent, CalloutComponent, TypeChartComponent],
 	templateUrl: './pokemon-guess.component.html', styleUrl: './pokemon-guess.component.scss'
 })
 export class PokemonGuessComponent implements OnDestroy {
@@ -88,6 +89,8 @@ export class PokemonGuessComponent implements OnDestroy {
 	readonly composing = signal(false);
 	readonly settingsOpen = signal(false);
 	readonly helpOpen = signal(false);
+	readonly referenceOpen = signal(false);
+	readonly typeLabels = labels;
 	readonly missingSprites = signal<ReadonlySet<number>>(new Set<number>());
 	readonly pendingLimit = signal<typeof GAME_LIMITS[number]>(GAME_LIMITS[0]);
 	readonly difficultyOptions = [

@@ -12,11 +12,10 @@ import { ButtonComponent } from '../../core/components/button/button.component';
 import { ToastComponent } from '../../core/components/toast/toast.component';
 
 import { GameEngineService, PokemonType, ALL_TYPES } from '../../core/services/game-engine.service';
-import { TYPE_CHART } from '../../core/services/game-engine.service';
 import { AudioService } from '../../core/services/audio.service';
 import { IconComponent } from "../../core/components/icon/icon.component";
 import { TabsComponent } from '../../core/components/tabs/tabs.component';
-import { ChartZoomDirective } from './chart-zoom.directive';
+import { TypeChartComponent } from '../../core/components/type-chart/type-chart.component';
 import { ClipboardService } from '../../core/services/clipboard.service';
 import { GameStorageService } from '../../core/services/game-storage.service';
 import { GAME_BRAND, GAME_NAMES, GAME_ROUTES, GAME_SHARE_ORIGIN } from '../../core/game-brand';
@@ -46,7 +45,7 @@ const MAX_TYPES = 2;
     ToastComponent,
     IconComponent,
     TabsComponent,
-    ChartZoomDirective,
+    TypeChartComponent,
     GameCreditsComponent,
     CalloutComponent,
 
@@ -131,10 +130,6 @@ export class GameComponent implements OnInit, OnDestroy {
   activeHistoryTab = signal<'history' | 'type-chart'>('history');
   canUseTypeChart = computed(() => this.difficulty() === 'magikarp' || this.difficulty() === 'pichu');
   toastMessage = signal<string | null>(null);
-
-  // Type Chart highlight state (for row/column highlight on hover/tap)
-  highlightedRow = signal<string | null>(null);
-  highlightedCol = signal<string | null>(null);
   toastType = signal<'success' | 'error' | 'info'>('success');
 
   // Data
@@ -144,13 +139,6 @@ export class GameComponent implements OnInit, OnDestroy {
     normal: 'ノーマル', fire: 'ほのお', water: 'みず', electric: 'でんき', grass: 'くさ', ice: 'こおり',
     fighting: 'かくとう', poison: 'どく', ground: 'じめん', flying: 'ひこう', psychic: 'エスパー', bug: 'むし',
     rock: 'いわ', ghost: 'ゴースト', dragon: 'ドラゴン', dark: 'あく', steel: 'はがね', fairy: 'フェアリー'
-  };
-
-  // Short labels for type chart (1-2 chars)
-  typeShortLabels: Record<PokemonType, string> = {
-    normal: 'ノ', fire: '炎', water: '水', electric: '電', grass: '草', ice: '氷',
-    fighting: '闘', poison: '毒', ground: '地', flying: '飛', psychic: '超', bug: '虫',
-    rock: '岩', ghost: '霊', dragon: '竜', dark: '悪', steel: '鋼', fairy: '妖'
   };
 
   history: ({ mode: string, type: string, outcome: string, multiplier?: number } | null)[] = [];
@@ -274,7 +262,6 @@ export class GameComponent implements OnInit, OnDestroy {
     if (this.difficulty() === this.tempDifficulty()) { this.isSettingsOpen.set(false); return; }
     this.difficulty.set(this.tempDifficulty());
     this.activeHistoryTab.set('history');
-    this.onCellLeave();
     this.startGame(); // Restart on difficulty change
     this.isSettingsOpen.set(false);
   }
@@ -480,32 +467,6 @@ export class GameComponent implements OnInit, OnDestroy {
       { id: 'history', label: 'History', disabled: false },
       { id: 'type-chart', label: '相性表', disabled: false }
     ];
-  }
-
-  getTypeEffectiveness(attackType: PokemonType, defenseType: PokemonType): number {
-    return TYPE_CHART[attackType][defenseType];
-  }
-
-  // Type Chart cell hover/tap handlers
-  onCellEnter(row: string, col: string) {
-    this.highlightedRow.set(row);
-    this.highlightedCol.set(col);
-  }
-
-  onCellLeave() {
-    this.highlightedRow.set(null);
-    this.highlightedCol.set(null);
-  }
-
-  onCellTap(row: string, col: string) {
-    // Toggle highlight on tap (for mobile)
-    if (this.highlightedRow() === row && this.highlightedCol() === col) {
-      this.highlightedRow.set(null);
-      this.highlightedCol.set(null);
-    } else {
-      this.highlightedRow.set(row);
-      this.highlightedCol.set(col);
-    }
   }
 
   // Template Helpers
