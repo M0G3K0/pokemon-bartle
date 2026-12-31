@@ -1,4 +1,4 @@
-<pb-game-header [reference]="true" referenceTooltip="相性表" (openReference)="referenceOpen.set(true)" (openHelp)="helpOpen.set(true)" (openSettings)="openSettings()"></pb-game-header>
+<pb-game-header [reference]="true" referenceLabel="相性表" referenceTooltip="相性表" (openReference)="referenceOpen.set(true)" (openHelp)="helpOpen.set(true)" (openSettings)="openSettings()"></pb-game-header>
 <div class="guess-game">
 	<div class="pb-game-board-intro">
 	<pb-new-problem [hasProgress]="state().guesses.length > 0" (resetRequested)="next(true)"></pb-new-problem>

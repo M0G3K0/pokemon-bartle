@@ -220,7 +220,7 @@ describe('PokemonGuessComponent', () => {
 			component.state.set(state);
 			component.updateQuery('ピカチュウ');
 			fixture.detectChanges();
-			const headerButton = fixture.nativeElement.querySelector('pb-icon-button[aria-label="Reference"]') as HTMLElement;
+			const headerButton = fixture.nativeElement.querySelector('pb-icon-button[aria-label="相性表"]') as HTMLElement;
 			headerButton.click();
 			fixture.detectChanges();
 			expect(component.referenceOpen()).toBeTrue();
