@@ -171,7 +171,6 @@ export class GameComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.initializeChipStates();
     if (!this.storage.read('type', value => this.restore(value) ? true : null)) this.startGame();
-    this.resultOpen.set(this.isGameOver());
   }
 
   private save(): void {

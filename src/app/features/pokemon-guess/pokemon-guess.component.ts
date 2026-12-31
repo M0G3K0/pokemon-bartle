@@ -89,7 +89,7 @@ export class PokemonGuessComponent implements OnDestroy {
 	});
 	readonly limit = signal<typeof GAME_LIMITS[number]>(GAME_LIMITS[0]);
 	readonly state = signal(this.initialState());
-	readonly resultOpen = signal(this.state().status !== 'playing');
+	readonly resultOpen = signal(false);
 	closeResult(): void {
 		this.resultOpen.set(false);
 		this.audio.stopWinSound();

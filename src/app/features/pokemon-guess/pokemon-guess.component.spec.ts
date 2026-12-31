@@ -48,6 +48,8 @@ describe('PokemonGuessComponent', () => {
 		expect(third.componentInstance.state().status).toBe('won');
 		expect(third.componentInstance.getShareText()).toBe(share);
 		expect(sound).not.toHaveBeenCalled();
+		expect((third.nativeElement.querySelector('pb-result-modal dialog') as HTMLDialogElement).open).toBeFalse();
+		third.nativeElement.querySelector('pb-result-controls button').click(); third.detectChanges();
 		expect((third.nativeElement.querySelector('pb-result-modal dialog') as HTMLDialogElement).open).toBeTrue();
 		third.destroy();
 	});

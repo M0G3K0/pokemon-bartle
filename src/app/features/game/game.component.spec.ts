@@ -41,6 +41,16 @@ describe('GameComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('keeps play controls before memo and places finished controls after memo', () => {
+    const root = fixture.nativeElement as HTMLElement;
+    const memo = root.querySelector('.memo-grid')!;
+    expect(root.querySelector('.control-area')!.compareDocumentPosition(memo) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(root.querySelector('pb-result-controls')).toBeNull();
+    component.surrender(); fixture.detectChanges();
+    expect(root.querySelector('.control-area')).toBeNull();
+    expect(memo.compareDocumentPosition(root.querySelector('pb-result-controls')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
   it('keeps the finished round and memo when the result is closed and reopened', () => {
     component.toggleChipState('fire');
     component.surrender();
@@ -116,6 +126,9 @@ describe('GameComponent', () => {
     const restored = TestBed.createComponent(GameComponent);
     restored.detectChanges();
     expect(restored.componentInstance.gameResult()).toBe('surrender');
+		expect(restored.componentInstance.resultOpen()).toBeFalse();
+		restored.nativeElement.querySelector('pb-result-controls button').click(); restored.detectChanges();
+		expect(restored.componentInstance.resultOpen()).toBeTrue();
     expect(restored.componentInstance.target).toEqual(['fire']);
     expect(restored.componentInstance.answeredTurns()).toBe(1);
     expect(restored.componentInstance.chipStates['grass']).toBe('circle');
